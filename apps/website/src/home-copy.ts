@@ -27,8 +27,10 @@ const kg = site.maxWeightKg;
 
 export const homeCopy: Record<Lang, HomeCopy> = {
   ar: {
-    title: "أحزمة وسط حريمي من جلد PU | فيكونا",
-    description: `فيكونا ماركة أحزمة وسط حريمي من جلد PU مستورد، بخمسة تصميمات وألوان كثيرة: إكسسوار بنات يكمّل كل إطلالة. توصيل خلال ${d} أيام واسترجاع خلال ${r} يومًا.`,
+    // Title and description of the belts page, aimed at what people in Egypt search (Google suggestions, 2026-11-10):
+    // "أحزمة وسط حريمي", "احزمه حريمي عريضه", "حزام عريض برباط", "حزام فستان سواريه".
+    title: "أحزمة وسط حريمي عريضة للفساتين والسواريه | فيكونا",
+    description: `أحزمة وسط حريمي عريضة من جلد PU مستورد: حزام عريض برباط، دانتيل، كشكشة وبنقشة مميزة، لفستان السواريه والخطوبة والمناسبات. توصيل خلال ${d} أيام واسترجاع ${r} يومًا.`,
     eyebrow: "فيكونا · أحزمة خصر نسائية",
     h1: "أحزمة وسط نسائية",
     lead: "من جلد PU مستورد، بخمسة تصميمات وألوان كثيرة، للفستان والبلوزة والجاكيت: إكسسوار بنات يغيّر شكل الإطلالة. توصيل لكل محافظات مصر.",
@@ -52,8 +54,8 @@ export const homeCopy: Record<Lang, HomeCopy> = {
     ],
   },
   en: {
-    title: "Vicuna | Women's PU leather waist belts",
-    description: `Women's waist belts in PU leather, in five designs and many colours. Delivery to every governorate in ${d} working days, returns within ${r} days.`,
+    title: "Women's wide waist belts for dresses | Vicuna",
+    description: `Women's wide waist belts in PU leather for dresses and occasions: wide tie, thin tie, lace, ruffle and pattern. Delivery in ${d} working days, ${r}-day returns.`,
     eyebrow: "Vicuna · Women's waist belts",
     h1: "Women's waist belts",
     lead: "In PU leather, in five designs and many colours, for dresses, blouses and jackets. Delivery to every governorate in Egypt.",
