@@ -6,6 +6,7 @@ import Base from "../layouts/Base.astro";
 import Collection from "./Collection.astro";
 import { beltsUrl, coverOf, hasHigherPrices, imageOf, price, productsOfStyle, styleText } from "../store.ts";
 import { colourCount } from "../lib/designs.ts";
+import { productListOf } from "../lib/product-list.ts";
 import { langPath, site } from "../site.ts";
 import type { Lang } from "../site.ts";
 
@@ -29,6 +30,6 @@ const jsonLd = serializeJsonLd(
 );
 ---
 
-<Base title={title} description={description} lang={lang} jsonLd={jsonLd} image={imageOf(coverOf(styleId))} howto>
+<Base title={title} description={description} lang={lang} jsonLd={jsonLd} listJsonLd={productListOf(lang, list)} image={imageOf(coverOf(styleId))} howto>
   <Collection lang={lang} styleId={styleId} />
 </Base>

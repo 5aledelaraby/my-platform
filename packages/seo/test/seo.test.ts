@@ -7,9 +7,11 @@ import {
   organizationJsonLd,
   parseDeployEnvironment,
   productJsonLd,
+  productListJsonLd,
   robotsDirective,
   serializeJsonLd,
   websiteJsonLd,
+  withoutListed,
 } from "../src/index.ts";
 
 describe("robotsDirective", () => {
@@ -119,6 +121,47 @@ describe("productJsonLd", () => {
       merchantReturnDays: 14,
       returnFees: "https://schema.org/FreeReturn",
     });
+  });
+});
+
+describe("productListJsonLd / withoutListed", () => {
+  const p = (id: string, price: number) => ({ name: id, url: `https://vicuna-eg.com/c/${id}/`, image: `https://vicuna-eg.com/i/${id}.webp`, brand: "Vicuna", price, currency: "EGP" });
+  const list = productListJsonLd([p("a", 200), p("b", 120), p("c", 700)]);
+
+  it("lists every product in page order, each a Product with an in-stock offer, and no ratings", () => {
+    const els = list["itemListElement"] as Array<Record<string, unknown>>;
+    assert.equal(list["@type"], "ItemList");
+    assert.deepEqual(els.map((e) => e["position"]), [1, 2, 3]);
+    assert.deepEqual(els[1], {
+      "@type": "ListItem",
+      position: 2,
+      item: {
+        "@type": "Product",
+        name: "b",
+        url: "https://vicuna-eg.com/c/b/",
+        image: ["https://vicuna-eg.com/i/b.webp"],
+        brand: { "@type": "Brand", name: "Vicuna" },
+        offers: { "@type": "Offer", url: "https://vicuna-eg.com/c/b/", price: "120.00", priceCurrency: "EGP", availability: "https://schema.org/InStock" },
+      },
+    });
+    assert.doesNotMatch(JSON.stringify(list), /aggregateRating|review/);
+  });
+
+  it("drops the products asked for and numbers the rest again; other data passes unchanged", () => {
+    const cases: Array<[string[], string[]]> = [
+      [[], ["a", "b", "c"]],
+      [["b"], ["a", "c"]],
+      [["a", "c"], ["b"]],
+      [["a", "b", "c"], []],
+    ];
+    for (const [drop, keep] of cases) {
+      const out = withoutListed(list, (url) => drop.some((id) => url.endsWith(`/${id}/`)));
+      const els = out["itemListElement"] as Array<{ position: number; item: { name: string } }>;
+      assert.deepEqual(els.map((e) => e.item.name), keep, drop.join(","));
+      assert.deepEqual(els.map((e) => e.position), keep.map((_, i) => i + 1));
+    }
+    const crumbs = { "@type": "BreadcrumbList", itemListElement: [] };
+    assert.equal(withoutListed(crumbs, () => true), crumbs);
   });
 });
 

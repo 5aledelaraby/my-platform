@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { catalog } from "@platform/commerce";
 import { designPath, hideSoldOut, isSoldOut, productFromPath, productIdFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "../src/lib/availability.ts";
+import { productListOf } from "../src/lib/product-list.ts";
 import worker from "../src/worker.ts";
 
 const B = "/collections/vicuna-belts/";
@@ -52,6 +53,20 @@ describe("hiding sold-out belts", () => {
     assert.match(out, /data-product="ruffle-brown"/);
     assert.match(out, /href="\/collections\/vicuna-belts\/ruffle-brown\/"/);
     assert.equal(hideSoldOut(html, []), html);
+  });
+
+  it("takes sold-out belts out of the page's product list (structured data) and numbers the rest again", () => {
+    const list = productListOf("ar", catalog.products.filter((p) => p.style === "ruffle"));
+    const html = `<head><script type="application/ld+json">{"@type":"BreadcrumbList"}</script><script type="application/ld+json" data-product-list>${list}</script></head>`;
+    const out = hideSoldOut(html, ["ruffle-red"]);
+    const body = /data-product-list>([\s\S]*?)<\/script>/.exec(out)![1]!;
+    const els = (JSON.parse(body) as { itemListElement: Array<{ position: number; item: { url: string } }> }).itemListElement;
+    assert.deepEqual(els.map((e) => e.item.url), [`https://vicuna-eg.com/ar${B}ruffle-brown/`]);
+    assert.deepEqual(els.map((e) => e.position), [1]);
+    assert.match(out, /\{"@type":"BreadcrumbList"\}/, "other structured data is untouched");
+    assert.equal(hideSoldOut(html, []), html);
+    const broken = '<script type="application/ld+json" data-product-list>{not json</script>';
+    assert.equal(hideSoldOut(broken, ["ruffle-red"]), broken, "a list it cannot read is left as it is");
   });
 
   it("product photo arrows skip sold-out colours; with no other colour left, arrows and counter go", () => {

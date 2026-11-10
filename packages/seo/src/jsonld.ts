@@ -156,6 +156,52 @@ export function productJsonLd(input: ProductInput): JsonLd {
   };
 }
 
+export interface ListedProduct {
+  name: string;
+  /** Absolute URL of the product page. */
+  url: string;
+  /** Absolute URL of the product photo. */
+  image: string;
+  brand: string;
+  /** Price in pounds (major units). */
+  price: number;
+  currency: string;
+}
+
+/**
+ * The products shown on a listing page (a design or all belts), in page order: an ItemList whose items are Products
+ * with an offer (Google's product carousel format for category pages; Ahrefs reports listing pages without it).
+ * Pages list in-stock belts only, so every offer is InStock; the site Worker removes sold-out belts (withoutListed).
+ */
+export function productListJsonLd(items: readonly ListedProduct[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: p.name,
+        url: p.url,
+        image: [p.image],
+        brand: { "@type": "Brand", name: p.brand },
+        offers: { "@type": "Offer", url: p.url, price: p.price.toFixed(2), priceCurrency: p.currency, availability: "https://schema.org/InStock" },
+      },
+    })),
+  };
+}
+
+/** The same list without the products whose URL `drop` matches, numbered again from 1. Anything else is returned as given. */
+export function withoutListed(data: JsonLd, drop: (url: string) => boolean): JsonLd {
+  if (data["@type"] !== "ItemList" || !Array.isArray(data["itemListElement"])) return data;
+  const kept = (data["itemListElement"] as JsonLd[]).filter((el) => {
+    const item = el["item"] as JsonLd | undefined;
+    return !(typeof item?.["url"] === "string" && drop(item["url"]));
+  });
+  return { ...data, itemListElement: kept.map((el, i) => ({ ...el, position: i + 1 })) };
+}
+
 export interface ArticleInput {
   headline: string;
   description: string;

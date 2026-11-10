@@ -17,6 +17,11 @@ interface Props {
   lang?: Lang;
   /** Optional JSON-LD, already serialized with serializeJsonLd. */
   jsonLd?: string;
+  /**
+   * Listing pages: the belts on the page as an ItemList (productListJsonLd), serialized. Its own script tag, marked
+   * data-product-list, so the site Worker can take sold-out belts out of it (lib/availability.ts).
+   */
+  listJsonLd?: string;
   /** Pages that must never be indexed even in production (thank-you page). */
   noindex?: boolean;
   /** Social preview image, site-relative. Defaults to the lace white photo (owner, 2026-10-19). */
@@ -32,7 +37,7 @@ interface Props {
   alternates?: readonly { lang: Lang; href: string }[];
 }
 
-const { title, description, lang = "en", jsonLd, noindex = false, image = "/img/looks/lace-white-1200.webp", lcpImage, lcpSrcset, overlayHeader = false, howto = false, alternates: given = [] } = Astro.props;
+const { title, description, lang = "en", jsonLd, listJsonLd, noindex = false, image = "/img/looks/lace-white-1200.webp", lcpImage, lcpSrcset, overlayHeader = false, howto = false, alternates: given = [] } = Astro.props;
 
 // Only the production build may be indexed (ADR 0005). DEPLOY_ENV is required at build time (see deploy-env.ts).
 const env = deployEnvironment();
@@ -76,6 +81,7 @@ const announce = ar ? `شحن مجاني من ${formatEgp(SHIPPING.freeOver)} ج
     <link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     {lang === "ar" && <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />}
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+    {listJsonLd && <script type="application/ld+json" data-product-list set:html={listJsonLd} />}
     {/* Browsers that support it fetch a page in the background as soon as a finger or the mouse rests on its link,
         so opening it feels instant. Prefetch only (no prerender): no page runs before it is really opened. */}
     <script type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/api/*" } }] }, eagerness: "moderate" }] })} />

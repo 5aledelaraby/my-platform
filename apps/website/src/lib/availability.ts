@@ -5,6 +5,7 @@
 // When the owner adds stock again, it comes back by itself. No rebuild is needed either way.
 import { catalog } from "@platform/commerce";
 import type { CatalogProduct } from "@platform/commerce";
+import { serializeJsonLd, withoutListed } from "@platform/seo";
 
 const BY_ID = new Map(catalog.products.map((p) => [p.id, p]));
 const PRODUCT_PATH = /^\/(ar\/)?collections\/vicuna-belts\/([a-z0-9-]+)\/?$/;
@@ -33,8 +34,12 @@ export function isSoldOut(stock: Readonly<Record<string, unknown>>, id: string):
 /** Where a sold-out product page sends the visitor: its design's page, in the same language. */
 export const designPath = (p: CatalogProduct, ar: boolean): string => `${ar ? "/ar" : ""}${BELTS}${p.style}/`;
 
-/** Removes product cards and colour swatches of sold-out products from a built page. */
+/** The listing pages' structured data (Base listJsonLd): the belts on the page, as an ItemList. */
+const PRODUCT_LIST = /(<script type="application\/ld\+json" data-product-list[^>]*>)([\s\S]*?)(<\/script>)/;
+
+/** Removes product cards, colour swatches and the structured-data list entries of sold-out products from a built page. */
 export function hideSoldOut(html: string, soldOut: readonly string[]): string {
+  if (soldOut.length === 0) return html;
   let out = html;
   for (const id of soldOut) {
     const q = escapeRe(id);
@@ -42,7 +47,14 @@ export function hideSoldOut(html: string, soldOut: readonly string[]): string {
       .replace(new RegExp(`<article class="card[^"]*"[^>]*\\bdata-product="${q}"[\\s\\S]*?</article>`, "g"), "")
       .replace(new RegExp(`<a class="swatch[^"]*" href="(?:/ar)?${escapeRe(BELTS)}${q}/"[^>]*></a>`, "g"), "");
   }
-  return out;
+  return out.replace(PRODUCT_LIST, (all, open: string, body: string, close: string) => {
+    try {
+      const list = withoutListed(JSON.parse(body) as Record<string, unknown>, (url) => soldOut.some((id) => url.endsWith(`${BELTS}${id}/`)));
+      return `${open}${serializeJsonLd(list)}${close}`;
+    } catch {
+      return all; // never break the page over its structured data
+    }
+  });
 }
 
 /**

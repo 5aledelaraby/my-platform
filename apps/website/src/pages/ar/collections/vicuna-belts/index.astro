@@ -4,7 +4,8 @@ import Base from "../../../../layouts/Base.astro";
 import BeltsHome from "../../../../components/BeltsHome.astro";
 import { homeCopy } from "../../../../home-copy.ts";
 import { langPath, site } from "../../../../site.ts";
-import { beltsUrl } from "../../../../store.ts";
+import { beltsUrl, products } from "../../../../store.ts";
+import { productListOf } from "../../../../lib/product-list.ts";
 
 const c = homeCopy.ar;
 const jsonLd = serializeJsonLd(
@@ -15,6 +16,6 @@ const jsonLd = serializeJsonLd(
 );
 ---
 
-<Base title={c.title} description={c.description} lang="ar" jsonLd={jsonLd} howto>
+<Base title={c.title} description={c.description} lang="ar" jsonLd={jsonLd} listJsonLd={productListOf("ar", products)} howto>
   <BeltsHome lang="ar" />
 </Base>
