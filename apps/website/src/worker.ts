@@ -6,7 +6,7 @@
 // so nothing can be ordered that is not in stock.
 import { catalog } from "@platform/commerce";
 import { designPath, hideSoldOut, isSoldOut, productFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "./lib/availability.ts";
-import { FEED_PATH, LOCAL_FEED_PATH, feedWithStock } from "./lib/feed.ts";
+import { AR_FEED_PATH, FEED_PATH, LOCAL_FEED_PATH, feedWithStock } from "./lib/feed.ts";
 
 /** The slice of a Workers service binding / assets binding this code uses. */
 interface Fetcher {
@@ -100,7 +100,7 @@ export default {
     // The site is English only at the root (owner, 2026-10-19): the old /en/ addresses move there for good.
     const enMove = englishRootRedirect(url) ?? shortcutRedirect(url);
     if (enMove) return new Response(null, { status: 301, headers: { Location: enMove, "Cache-Control": "public, max-age=86400" } });
-    const isFeed = url.pathname === FEED_PATH || url.pathname === LOCAL_FEED_PATH;
+    const isFeed = url.pathname === FEED_PATH || url.pathname === AR_FEED_PATH || url.pathname === LOCAL_FEED_PATH;
     const isSitemap = url.pathname === "/sitemap.xml";
     const isBelts = BELTS_PREFIX.test(url.pathname);
     if (request.method !== "GET" || !(isFeed || isSitemap || isBelts)) return untransformed(await env.ASSETS.fetch(request), request);

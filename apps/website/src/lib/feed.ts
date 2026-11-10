@@ -2,11 +2,16 @@
 // /catalog/products.csv like on the old site, with the same columns. Product ids are the catalogue ids, the same ids
 // the Pixel sends as content_ids and the product pages use as sku, so catalog ads match each visitor's belts.
 // Every row is "in stock": the site Worker drops sold-out rows when it serves the file (ADR 0013).
+// An Arabic copy for Google Merchant Center (owner, 2026-11-10; ADR 0017) is served at /catalog/products-ar.csv: the same
+// ids, prices and photos, with Arabic titles, descriptions, colours and product types, linking to the Arabic pages (/ar/).
+// Merchant Center reads it as its own product source (language Arabic, country Egypt). Meta keeps the English file.
 import { productName, shadeName, styleText } from "../store.ts";
+import type { Lang } from "../site.ts";
 import { PIASTERS_PER_EGP, catalog, priceOf } from "@platform/commerce";
 import type { CatalogProduct } from "@platform/commerce";
 
 export const FEED_PATH = "/catalog/products.csv";
+export const AR_FEED_PATH = "/catalog/products-ar.csv";
 export const FEED_HEADER = [
   "id", "title", "description", "availability", "condition", "price", "link", "image_link", "additional_image_link",
   "brand", "google_product_category", "fb_product_category", "product_type", "item_group_id", "color", "material", "gender", "age_group",
@@ -28,15 +33,29 @@ export interface FeedOptions {
   siteUrl: string;
   brand: string;
   productUrl: (p: CatalogProduct) => string;
+  /** The language of the titles, descriptions, colours and product types. English unless given. */
+  lang?: Lang;
 }
 
+/**
+ * The words that change with the feed's language. The fixed values Google and Meta read (availability, condition,
+ * gender, age group, the categories) stay as they are in every language.
+ */
+const FEED_WORDS: Record<Lang, { title: (name: string) => string; material: string; type: (design: string) => string }> = {
+  // e.g. "Thin Tie Croc Black Waist Belt"
+  en: { title: (name) => `${name} Waist Belt`, material: "PU leather", type: (design) => `Belts > ${design}` },
+  // e.g. "حزام خصر رباط رفيع أحمر من جلد PU" (AGENTS.md: "حزام خصر", and regular belts are "جلد PU")
+  ar: { title: (name) => `حزام خصر ${name} من جلد PU`, material: "جلد PU", type: (design) => `أحزمة الخصر > ${design}` },
+};
+
 export function buildFeedCsv(o: FeedOptions): string {
-  // English (owner, 2026-10-19: the site is English only), e.g. "Thin Tie Croc Black Waist Belt".
+  const lang = o.lang ?? "en";
+  const words = FEED_WORDS[lang];
   const rows = catalog.products.filter((p) => !NOT_IN_FEED.has(p.style)).map((p) => {
-    const st = styleText("en", p.style);
+    const st = styleText(lang, p.style);
     return [
       p.id,
-      `${productName("en", p)} Waist Belt`,
+      words.title(productName(lang, p)),
       `${st.headline}. ${st.intro}`,
       "in stock",
       "new",
@@ -47,10 +66,10 @@ export function buildFeedCsv(o: FeedOptions): string {
       o.brand,
       "169",
       "Clothing & Accessories > Accessories > Belts",
-      `Belts > ${st.name}`,
+      words.type(st.name),
       p.style,
-      shadeName("en", p),
-      "PU leather",
+      shadeName(lang, p),
+      words.material,
       "female",
       "adult",
       IDENTIFIER_EXISTS,
