@@ -1,7 +1,7 @@
 ---
 lang: "en"
 translation: "belt-trends-2026"
-title: "Waist belt trends 2026: wide belts, bows and texture are back"
+title: "Waist belt trends 2026: wide belts, bows, texture"
 slug: "waist-belt-trends-2026"
 description: "The waist belt is one of 2026's key accessories. The trends to know: statement wide belts, bows, earthy tones and burgundy, croc texture and soft ruffles."
 datePublished: "2026-10-20"

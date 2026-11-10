@@ -1,7 +1,7 @@
 ---
 lang: "en"
 translation: "waist-belt-size-material-guide"
-title: "Waist belts: a complete guide to sizes and materials"
+title: "Waist belts: a guide to sizes and materials"
 slug: "waist-belt-size-and-material-guide"
 description: "Waist belt sizes, how to measure for a custom size, the materials we use (plain PU leather, lace and croc), how to care for each, and a quick comparison."
 datePublished: "2026-10-20"

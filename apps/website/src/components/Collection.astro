@@ -8,20 +8,31 @@ import ProductCard from "./ProductCard.astro";
 import Guides from "./Guides.astro";
 import { beltsUrl, getProduct, productName, productsOfStyle, products, styleText, styles } from "../store.ts";
 import { looksOf } from "../lib/looks.ts";
+import { designNotes } from "../lib/design-copy.ts";
+import { getOccasion, occasions, productsOfOccasion } from "../lib/occasions.ts";
 import { langPath } from "../site.ts";
 import type { Lang } from "../site.ts";
 
-interface Props { lang: Lang; styleId?: string }
-const { lang, styleId } = Astro.props;
+// One of: all belts (neither id), one design (styleId), or the belts picked for an occasion (occasionId; ADR 0018).
+interface Props { lang: Lang; styleId?: string; occasionId?: string }
+const { lang, styleId, occasionId } = Astro.props;
 const ar = lang === "ar";
-const list = styleId ? productsOfStyle(styleId) : products;
-const name = styleId ? styleText(lang, styleId).name : ar ? "أحزمة الخصر" : "Waist belts";
+const occasion = occasionId ? getOccasion(occasionId)?.text[lang] : undefined;
+const list = occasionId ? productsOfOccasion(occasionId) : styleId ? productsOfStyle(styleId) : products;
+const style = styleId ? styleText(lang, styleId) : undefined;
+const all = ar ? "أحزمة الخصر" : "Waist belts";
+// Breadcrumbs and tabs keep the short names; the heading says the kind of product in the words people search for
+// (owner, 2026-11-11): "حزام وسط دانتيل", "Lace waist belts".
+const name = occasion?.name ?? style?.name ?? all;
+const heading = occasion?.h1 ?? (style ? (ar ? `حزام وسط ${style.name}` : `${style.name} waist belts`) : ar ? "أحزمة وسط حريمي" : "Women's waist belts");
+const lead = occasion?.lead ?? style?.intro;
+const notes = styleId ? designNotes(lang, styleId) : undefined;
 const crumbs = [
   { name: ar ? "الرئيسية" : "Home", href: langPath(lang, "/") },
-  ...(styleId ? [{ name: ar ? "أحزمة الخصر" : "Waist belts", href: beltsUrl(lang) }] : []),
+  ...(styleId || occasionId ? [{ name: all, href: beltsUrl(lang) }] : []),
   { name },
 ];
-const photos = styleId
+const photos = styleId || occasionId
   ? []
   : [
       { id: "pattern-brown", n: 2, alt: ar ? "مع كيمونو زيتي" : "worn with an olive kimono" },
@@ -30,6 +41,13 @@ const photos = styleId
       const look = p ? looksOf(p)[n - 1] : undefined;
       return p && look ? [{ href: beltsUrl(lang, id), name: productName(lang, p), alt: `${productName(lang, p)}, ${alt}`, look }] : [];
     });
+// The tabs are the designs, or the occasions on an occasion page; the other set is linked under the belts.
+const designTabs = styles.map((s) => ({ href: beltsUrl(lang, s.id), name: styleText(lang, s.id).name, current: s.id === styleId }));
+const occasionTabs = occasions.map((o) => ({ href: beltsUrl(lang, o.id), name: o.text[lang].name, current: o.id === occasionId }));
+const tabs = occasionId ? occasionTabs : designTabs;
+const more = occasionId
+  ? { title: ar ? "تسوّقي حسب التصميم" : "Shop by design", links: designTabs }
+  : { title: ar ? "تسوّقي حسب المناسبة" : "Shop by occasion", links: occasionTabs };
 ---
 
 <div class="collection">
@@ -43,10 +61,11 @@ const photos = styleId
     </div>
   )}
   <Breadcrumbs items={crumbs} lang={lang} />
-  <h1 class="collection-title">{name}</h1>
-  <nav class="collection-tabs" aria-label={ar ? "التصميمات" : "Designs"}>
-    <a href={beltsUrl(lang)} aria-current={!styleId ? "page" : undefined}>{ar ? "الكل" : "All"}</a>
-    {styles.map((s) => <a href={beltsUrl(lang, s.id)} aria-current={s.id === styleId ? "page" : undefined}>{styleText(lang, s.id).name}</a>)}
+  <h1 class:list={["collection-title", lead && "has-lead"]}>{heading}</h1>
+  {lead && <p class="collection-lead">{lead}</p>}
+  <nav class="collection-tabs" aria-label={occasionId ? (ar ? "المناسبات" : "Occasions") : ar ? "التصميمات" : "Designs"}>
+    <a href={beltsUrl(lang)} aria-current={!styleId && !occasionId ? "page" : undefined}>{ar ? "الكل" : "All"}</a>
+    {tabs.map((t) => <a href={t.href} aria-current={t.current ? "page" : undefined}>{t.name}</a>)}
   </nav>
   <div class="wrap">
     <p class="collection-count">{ar ? `${list.length} منتج` : `Showing ${list.length} products`}</p>
@@ -54,5 +73,29 @@ const photos = styleId
       {list.map((p, i) => <ProductCard product={p} lang={lang} index={i} heading="h2" />)}
     </div>
   </div>
-  <Guides lang={lang} ids={styleId ? [styleId, ...list.map((p) => p.id)] : []} />
+  {notes && (
+    <section class="wrap collection-notes">
+      <h2>{notes.heading}</h2>
+      <p>{notes.wear}</p>
+      <div class="more-info">
+        {notes.rows.map(([t, d], i) => <details open={i === 0 || undefined}><summary>{t}</summary><p>{d}</p></details>)}
+      </div>
+    </section>
+  )}
+  {occasion && (
+    <section class="wrap collection-notes">
+      <h2>{ar ? "كيف تختارين" : "How to choose"}</h2>
+      <p>{occasion.about}</p>
+      <ul>
+        {occasion.tips.map((t) => <li>{t}</li>)}
+      </ul>
+    </section>
+  )}
+  <nav class="wrap shop-by" aria-labelledby="shop-by-title">
+    <h2 id="shop-by-title">{more.title}</h2>
+    <ul>
+      {more.links.map((l) => <li><a class="text-btn" href={l.href}>{l.name}</a></li>)}
+    </ul>
+  </nav>
+  <Guides lang={lang} ids={occasionId ? [occasionId, ...list.map((p) => p.id)] : styleId ? [styleId, ...list.map((p) => p.id)] : []} />
 </div>

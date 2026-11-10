@@ -1,7 +1,7 @@
 ---
 lang: "en"
 translation: "belt-with-abaya"
-title: "How to wear a belt with an abaya: 6 easy, elegant ways"
+title: "How to wear a belt with an abaya: 6 elegant ways"
 slug: "how-to-wear-a-belt-with-an-abaya"
 description: "How to belt an open or closed abaya, a kimono or a long cardigan: six easy ways, and how to choose the belt's colour and width for each."
 datePublished: "2026-10-20"

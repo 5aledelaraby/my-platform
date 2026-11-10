@@ -1,14 +1,18 @@
 ---
 import ProductPage from "../../../../components/ProductPage.astro";
 import DesignPage from "../../../../components/DesignPage.astro";
+import OccasionPage from "../../../../components/OccasionPage.astro";
 import { getProduct, products, styles } from "../../../../store.ts";
+import { getOccasion, occasions } from "../../../../lib/occasions.ts";
 
 export function getStaticPaths() {
-  return [...styles.map((s) => ({ params: { slug: s.id } })), ...products.map((p) => ({ params: { slug: p.id } }))];
+  // Designs, belts and occasions share one namespace under the belts collection (ADR 0009, ADR 0018).
+  return [...styles, ...products, ...occasions].map((x) => ({ params: { slug: x.id } }));
 }
 
 const { slug } = Astro.params;
 const product = getProduct(slug!);
+const occasion = getOccasion(slug!);
 ---
 
-{product ? <ProductPage lang="ar" product={product} /> : <DesignPage lang="ar" styleId={slug!} />}
+{product ? <ProductPage lang="ar" product={product} /> : occasion ? <OccasionPage lang="ar" occasionId={occasion.id} /> : <DesignPage lang="ar" styleId={slug!} />}

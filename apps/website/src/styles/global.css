@@ -184,6 +184,15 @@ dialog.menu::backdrop { background: rgb(17 17 17 / .5); }
 .collection-tabs a[aria-current="page"] { border-bottom-color: var(--ink); color: var(--ink); }
 .collection-count { margin: 0 0 16px; color: var(--text); font-size: 12px; }
 .collection .card-grid { padding-bottom: var(--space); }
+.collection-title.has-lead { margin-bottom: 14px; }
+.collection-lead { max-width: 560px; margin: 0 auto clamp(24px, 7vw, 64px); padding: 0 var(--gutter); color: var(--text); line-height: 1.7; text-align: center; }
+.collection-notes { max-width: 720px; padding-bottom: var(--space); }
+:is(.collection-notes, .shop-by) h2 { margin-bottom: 14px; font-size: 16px; letter-spacing: -.02em; }
+.collection-notes > p, .collection-notes li { color: var(--text); line-height: 1.7; }
+.collection-notes ul { margin: 12px 0 0; padding-inline-start: 18px; }
+.collection-notes .more-info { border-top: 1px solid var(--line); }
+.shop-by { padding-bottom: var(--space); }
+.shop-by ul { display: flex; flex-wrap: wrap; gap: 14px 24px; margin: 0; padding: 8px 0 0; list-style: none; }
 
 /* ---------- product cards ---------- */
 .card-grid, .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 12px; }
@@ -241,6 +250,7 @@ dialog.menu::backdrop { background: rgb(17 17 17 / .5); }
 .pdp-info { display: grid; gap: 14px; align-content: start; }
 .pdp-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .pdp-title-row h1 { flex: 1; font-size: 21px; letter-spacing: -.02em; text-transform: uppercase; }
+.pdp-kind { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; letter-spacing: 0; }
 .pdp-fav { position: static; flex: none; width: 40px; height: 40px; background: none; }
 .product .price { color: var(--text); font-size: 15px; letter-spacing: .04em; }
 .pdp-intro { color: var(--text); }

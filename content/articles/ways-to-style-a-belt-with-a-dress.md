@@ -1,10 +1,11 @@
 ---
 lang: "en"
 translation: "dress-belt-styling-ideas"
-title: "5 ways to style a belt with a dress, for every occasion"
+title: "5 ways to style a belt with a dress"
 slug: "ways-to-style-a-belt-with-a-dress"
 description: "Five easy ways to wear a waist belt with a dress, from a small bow for daytime to a double wrap for evenings, plus how to choose the right colour."
 datePublished: "2026-10-20"
+dateModified: "2026-11-11"
 image: "/img/looks/thin-tie-green-1200.webp"
 imageWidth: 1200
 imageHeight: 1500
@@ -54,7 +55,7 @@ Calm colours such as the [Wide Tie White](/collections/vicuna-belts/wide-tie-whi
 
 ## How to choose the right colour
 
-- **Plain dress:** the belt can stand out. Choose a contrast, such as red on black or gold on navy.
+- **Plain dress:** the belt can stand out. Choose a contrast, such as red on black or white on navy.
 - **Printed dress:** pick a colour from the print itself, so the look feels coordinated.
 - **With your bag and shoes:** they need not match, but keep them in the same family, warm with warm or cool with cool.
 - **If in doubt:** black, camel and beige are safe with most dresses.

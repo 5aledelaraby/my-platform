@@ -1,10 +1,11 @@
 ---
 lang: "en"
 translation: "evening-dress-belt"
-title: "The belt for an evening dress: how it changes the whole look"
+title: "Evening dress belts: how one changes the whole look"
 slug: "belt-for-an-evening-dress"
 description: "How a waist belt transforms an evening dress: choosing it by fabric and colour, the right belt for an engagement, wedding or dinner, and one dress, four looks."
 datePublished: "2026-10-20"
+dateModified: "2026-11-11"
 image: "/img/looks/pattern-brown-3-1200.webp"
 imageWidth: 1200
 imageHeight: 1500
@@ -47,9 +48,11 @@ A dress with sequins or heavy embroidery needs no competition. Choose a plain be
 
 ### A note on colour
 
-- Black dress: anything goes, but gold, silver and red feel the most like evening.
-- White or off-white dress: try gold, caramel, or black for a strong contrast.
-- Coloured dress: stay with black or metallics, or a deeper shade from the same family.
+- Black dress: anything goes, but red, burgundy and white feel the most like evening.
+- White or off-white dress: try camel, burgundy, or black for a strong contrast.
+- Coloured dress: stay with black or white, or a deeper shade from the same family.
+
+See every belt we picked for evening in one place: [waist belts for soirée and evening dresses](/collections/vicuna-belts/soiree-belts/).
 
 ## The right belt for each occasion
 

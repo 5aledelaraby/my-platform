@@ -1,0 +1,31 @@
+---
+// A "shop by occasion" page (owner, 2026-11-11; ADR 0018): the collection layout with the belts picked for one kind of
+// occasion (lib/occasions.ts), under the belts collection like the design pages, in both languages.
+import { breadcrumbJsonLd, serializeJsonLd } from "@platform/seo";
+import Base from "../layouts/Base.astro";
+import Collection from "./Collection.astro";
+import { beltsUrl, imageOf } from "../store.ts";
+import { getOccasion, productsOfOccasion } from "../lib/occasions.ts";
+import { productListOf } from "../lib/product-list.ts";
+import { langPath, site } from "../site.ts";
+import type { Lang } from "../site.ts";
+
+interface Props { lang: Lang; occasionId: string }
+const { lang, occasionId } = Astro.props;
+const ar = lang === "ar";
+const occasion = getOccasion(occasionId);
+if (!occasion) throw new Error(`Unknown occasion ${occasionId}`);
+const t = occasion.text[lang];
+const list = productsOfOccasion(occasionId);
+const jsonLd = serializeJsonLd(
+  breadcrumbJsonLd([
+    { name: ar ? "الرئيسية" : "Home", url: `${site.url}${langPath(lang, "/")}` },
+    { name: ar ? "أحزمة الخصر" : "Waist belts", url: `${site.url}${beltsUrl(lang)}` },
+    { name: t.name, url: `${site.url}${beltsUrl(lang, occasionId)}` },
+  ]),
+);
+---
+
+<Base title={t.title} description={t.description} lang={lang} jsonLd={jsonLd} listJsonLd={productListOf(lang, list)} image={imageOf(list[0]!)} howto>
+  <Collection lang={lang} occasionId={occasionId} />
+</Base>

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { SHIPPING, priceOf } from "@platform/commerce";
+import { occasions } from "../src/lib/occasions.ts";
 import { products, styles } from "../src/store.ts";
 
 const dir = new URL("../../../content/articles/", import.meta.url);
@@ -12,7 +13,10 @@ const files = readdirSync(dir).filter((f) => f.endsWith(".md"));
 const read = (f: string) => readFileSync(new URL(f, dir), "utf8");
 const field = (text: string, key: string) => new RegExp(`^${key}: "([^"]*)"$`, "m").exec(text)?.[1];
 
-const ids = new Set([...styles.map((s) => s.id), ...products.map((p) => p.id)]);
+// Pages under the belts collection an article may link to: designs, belts and occasions (ADR 0018).
+const ids = new Set([...styles.map((s) => s.id), ...products.map((p) => p.id), ...occasions.map((o) => o.id)]);
+// What the frontmatter `products` may list: designs and belts only.
+const beltIds = new Set([...styles.map((s) => s.id), ...products.map((p) => p.id)]);
 // Every amount an article may name, in pounds: belt prices and the shipping fees.
 const pounds = (piasters: number) => String(piasters / 100);
 const amounts = new Set([
@@ -36,9 +40,9 @@ describe("journal guides", () => {
   for (const f of files) {
     const text = read(f);
     describe(f, () => {
-      it("links only to belts and designs that exist", () => {
-        for (const m of text.matchAll(/\/collections\/vicuna-belts\/([a-z0-9-]+)\//g)) assert.ok(ids.has(m[1]!), `unknown belt or design "${m[1]}"`);
-        for (const m of text.matchAll(/^ {2}- ([a-z0-9-]+)$/gm)) assert.ok(ids.has(m[1]!), `products: unknown belt "${m[1]}"`);
+      it("links only to belts, designs and occasions that exist", () => {
+        for (const m of text.matchAll(/\/collections\/vicuna-belts\/([a-z0-9-]+)\//g)) assert.ok(ids.has(m[1]!), `unknown belt, design or occasion "${m[1]}"`);
+        for (const m of text.matchAll(/^ {2}- ([a-z0-9-]+)$/gm)) assert.ok(beltIds.has(m[1]!), `products: unknown belt "${m[1]}"`);
       });
       it("names only current prices and fees", () => {
         const found = [...text.matchAll(/(\d[\d,]*)\s*جنيه|(?:EGP|LE)\s*(\d[\d,]*)/g)].map((m) => (m[1] ?? m[2] ?? "").replace(/,/g, ""));

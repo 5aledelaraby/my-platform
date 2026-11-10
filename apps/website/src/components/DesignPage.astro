@@ -16,7 +16,7 @@ const ar = lang === "ar";
 const t = styleText(lang, styleId);
 const list = productsOfStyle(styleId);
 const from = hasHigherPrices(styleId);
-const title = ar ? `حزام وسط ${t.name} | حزام خصر حريمي | فيكونا` : `${t.name} waist belt | Vicuna`;
+const title = ar ? `حزام وسط ${t.name} | حزام خصر حريمي | فيكونا` : `${t.name} waist belts for women | Vicuna`;
 // At least 100 characters (Ahrefs "Meta description too short", 2026-11-10): the design, its colours and price, delivery and returns.
 const description = ar
   ? `${t.headline}. ${colourCount(lang, list.length)} بسعر ${from ? "يبدأ من " : ""}${price(styleId)} جنيه. توصيل لكل محافظات مصر خلال ${site.deliveryDays} أيام عمل، واسترجاع خلال ${site.returnDays} يومًا.`

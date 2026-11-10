@@ -1,7 +1,7 @@
 ---
 lang: "en"
 translation: "belt-for-curvy-women"
-title: "Waist belts for curvy women: how to choose and wear one"
+title: "Waist belts for curvy women: how to choose one"
 slug: "waist-belts-for-curvy-women"
 description: "A simple guide to waist belts for curvy bodies: the right width, where to tie it, colours that work and a soft material that stays comfortable all day."
 datePublished: "2026-10-20"
