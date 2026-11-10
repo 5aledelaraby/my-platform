@@ -94,6 +94,21 @@ export function shortcutRedirect(url: URL): string | null {
   return to ? `${to}${url.search}` : null;
 }
 
+/**
+ * Cloudflare's asset handling adds a missing trailing slash ("/ar" -> "/ar/") or drops "index.html" with a 307, a
+ * temporary redirect. The move is for good, so it leaves as a 301: search engines and SEO crawlers then keep only the
+ * address with the slash instead of reporting a temporary redirect. Any other response passes unchanged.
+ */
+export function permanentSlash(res: Response, url: URL): Response {
+  if (res.status !== 307) return res;
+  const location = res.headers.get("Location");
+  if (!location) return res;
+  const to = new URL(location, url);
+  const same = to.origin === url.origin && (to.pathname === `${url.pathname}/` || to.pathname === url.pathname.replace(/index\.html$/, ""));
+  if (!same) return res;
+  return new Response(null, { status: 301, headers: { Location: location, "Cache-Control": "public, max-age=86400" } });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -103,11 +118,11 @@ export default {
     const isFeed = url.pathname === FEED_PATH || url.pathname === AR_FEED_PATH || url.pathname === LOCAL_FEED_PATH;
     const isSitemap = url.pathname === "/sitemap.xml";
     const isBelts = BELTS_PREFIX.test(url.pathname);
-    if (request.method !== "GET" || !(isFeed || isSitemap || isBelts)) return untransformed(await env.ASSETS.fetch(request), request);
+    if (request.method !== "GET" || !(isFeed || isSitemap || isBelts)) return untransformed(permanentSlash(await env.ASSETS.fetch(request), url), request);
 
     const page = productFromPath(url.pathname);
     const [file, soldOut] = await Promise.all([freshAsset(request, env), soldOutIds(env, url)]);
-    if (!soldOut || file.status !== 200) return untransformed(file, request);
+    if (!soldOut || file.status !== 200) return untransformed(permanentSlash(file, url), request);
 
     if (page && soldOut.includes(page.product.id)) {
       return new Response(null, { status: 302, headers: { Location: designPath(page.product, page.ar), "Cache-Control": "no-store" } });

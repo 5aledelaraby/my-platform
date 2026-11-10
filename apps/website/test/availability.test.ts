@@ -133,6 +133,23 @@ describe("site Worker", () => {
     assert.equal(plain.status, 200, "only /en and /en/... move");
   });
 
+  it("the assets' 307 that adds the trailing slash leaves as a permanent 301; other redirects pass unchanged", async () => {
+    const redirect = (status: number, location: string) => ({ fetch: async () => new Response(null, { status, headers: { Location: location } }) });
+    for (const [from, to] of [["/ar", "/ar/"], ["/about", "/about/"], [`${B}lace`, `${B}lace/`], ["/journal/style-guides/x/index.html", "/journal/style-guides/x/"]] as const) {
+      const res = await worker.fetch(get(from), { ASSETS: redirect(307, to), API: api({}) });
+      assert.equal(res.status, 301, from);
+      assert.equal(res.headers.get("Location"), to);
+    }
+    const absolute = await worker.fetch(get("/faq"), { ASSETS: redirect(307, "https://staging.vicuna-eg.com/faq/"), API: api({}) });
+    assert.equal(absolute.status, 301, "an absolute Location on the same host counts too");
+    const elsewhere = await worker.fetch(get("/about"), { ASSETS: redirect(307, "/contact/"), API: api({}) });
+    assert.equal(elsewhere.status, 307, "a move to another page is not touched");
+    const otherHost = await worker.fetch(get("/about"), { ASSETS: redirect(307, "https://example.com/about/"), API: api({}) });
+    assert.equal(otherHost.status, 307, "a move to another host is not touched");
+    const temporary = await worker.fetch(get("/about"), { ASSETS: redirect(302, "/about/"), API: api({}) });
+    assert.equal(temporary.status, 302, "only the assets' 307 is changed");
+  });
+
   it("an in-stock product page is served, without ETag and with no-cache", async () => {
     const res = await worker.fetch(get(`${B}ruffle-brown/`), { ASSETS: assets(card("ruffle-brown")), API: api({ "ruffle-brown": 5 }) });
     assert.equal(res.status, 200);
