@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { SHIPPING, formatEgp } from "@platform/commerce";
 import { POLICY_IDS, formatPolicyDate, getPolicy, policyPath } from "../src/policies/index.ts";
-import { site, tracking } from "../src/site.ts";
+import { site, tracking, whatsappUrl } from "../src/site.ts";
 
 const LANGS = ["en"] as const; // English only since 2026-10-20
 const all = POLICY_IDS.flatMap((id) => LANGS.map((lang) => ({ id, lang, doc: getPolicy(id) })));
@@ -18,6 +18,14 @@ describe("policy pages", () => {
     }
     assert.equal(policyPath("ar", "returns"), "/returns/");
     assert.equal(policyPath("en", "privacy"), "/privacy/", "English lives at the root since 2026-10-19");
+  });
+
+  it("WhatsApp links go straight to the chat address wa.me redirects to, with the message encoded", () => {
+    const base = `https://api.whatsapp.com/send/?phone=${site.whatsappInternational}`;
+    assert.equal(whatsappUrl(), `${base}&text&type=phone_number&app_absent=0`);
+    assert.equal(whatsappUrl("Hello Vicuna, I have a question"), `${base}&text=Hello%20Vicuna%2C%20I%20have%20a%20question&type=phone_number&app_absent=0`);
+    assert.equal(whatsappUrl("أهلاً & شكرًا"), `${base}&text=${encodeURIComponent("أهلاً & شكرًا")}&type=phone_number&app_absent=0`);
+    assert.doesNotMatch(getPolicy("returns").html, /wa\.me/);
   });
 
   it("the delivery time given to Google (handling + transit) keeps the promised working days", () => {

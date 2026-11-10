@@ -62,6 +62,16 @@ export const tracking = {
   snapchat: "68610bce-a5fc-4a69-bfb2-c5623a18b560",
 } as const;
 
+/**
+ * A WhatsApp chat with the business number, with an optional first message. This is the address a wa.me link redirects
+ * to, linked directly so the pages carry no link to a redirect (Ahrefs "Page has links to redirect", 2026-11-10); it
+ * opens the same chat in the app or on the web. (The thank-you page keeps wa.me: its script adds the order number.)
+ */
+export function whatsappUrl(text?: string): string {
+  const message = text ? `text=${encodeURIComponent(text)}` : "text";
+  return `https://api.whatsapp.com/send/?phone=${site.whatsappInternational}&${message}&type=phone_number&app_absent=0`;
+}
+
 export type Lang = "ar" | "en";
 
 /** The Arabic site lives under this prefix (owner, 2026-10-23, ADR 0017); English stays at the root (ADR 0015). */

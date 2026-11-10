@@ -5,7 +5,7 @@
 // pages too. Any new way the site handles personal data (analytics, ad pixels, a new service that receives order
 // data) must update privacy.ts in the same change.
 import { SHIPPING, formatEgp } from "@platform/commerce";
-import { site } from "../site.ts";
+import { site, whatsappUrl } from "../site.ts";
 import type { Lang } from "../site.ts";
 
 export const POLICY_IDS = ["shipping", "returns", "terms", "privacy", "cookies"] as const;
@@ -32,8 +32,7 @@ export const fees = {
   freeOver: formatEgp(SHIPPING.freeOver),
 };
 
-export const waUrl = (text?: string) =>
-  `https://wa.me/${site.whatsappInternational}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+export const waUrl = (text?: string) => whatsappUrl(text);
 
 export function contactHtml(lang: Lang, waText: string, email: string = site.email): string {
   const ar = lang === "ar";

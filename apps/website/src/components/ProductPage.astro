@@ -8,7 +8,7 @@ import type { CatalogProduct } from "@platform/commerce";
 import ProductCard from "./ProductCard.astro";
 import Guides from "./Guides.astro";
 import Icon from "./ui/Icon.astro";
-import { langPath, site } from "../site.ts";
+import { langPath, site, whatsappUrl } from "../site.ts";
 import { filmOf, looksOf } from "../lib/looks.ts";
 import { designOf } from "../lib/designs.ts";
 import type { Lang } from "../site.ts";
@@ -86,7 +86,7 @@ const jsonLd = serializeJsonLd([
 const waFor = (p: CatalogProduct) => {
   const n = productName(lang, p);
   const text = ar ? `أهلاً فيكونا، عايزة أطلب: ${n} (${p.id})` : `Hello Vicuna, I would like to order: ${n} (${p.id})`;
-  return `https://wa.me/${site.whatsappInternational}?text=${encodeURIComponent(text)}`;
+  return whatsappUrl(text);
 };
 // Every colour of this design, so the page can change colour in place (no page load); the URL still changes.
 const colourData = siblings.map((p) => {
@@ -114,7 +114,7 @@ const colourJson = JSON.stringify(colourData).replace(/</g, "\\u003c");
 const orderText = ar
   ? `أهلاً فيكونا، عايزة أطلب: ${name} (${product.id})`
   : `Hello Vicuna, I would like to order: ${name} (${product.id})`;
-const wa = `https://wa.me/${site.whatsappInternational}?text=${encodeURIComponent(orderText)}`;
+const wa = whatsappUrl(orderText);
 ---
 
 <Base title={title} description={description} lang={lang} jsonLd={jsonLd} image={imageOf(product)}>

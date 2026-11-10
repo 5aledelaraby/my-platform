@@ -3,14 +3,14 @@
 // seconds (6), tells her the three steps, and goes away with the ✕, "Start shopping", Escape, or as soon as she adds a belt. Shown once per
 // visit (sessionStorage), never while the cart, the menu or the cookie box is open, and not to someone whose cart
 // already has a belt in it. It only shows or hides: nothing is measured while the page loads.
-import { site } from "../site.ts";
+import { whatsappUrl } from "../site.ts";
 import { beltsUrl } from "../store.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ar = lang === "ar";
-const wa = `https://wa.me/${site.whatsappInternational}?text=${encodeURIComponent(ar ? "أهلاً فيكونا، عايزة أسأل عن الطلب" : "Hello Vicuna, I have a question about ordering")}`;
+const wa = whatsappUrl(ar ? "أهلاً فيكونا، عايزة أسأل عن الطلب" : "Hello Vicuna, I have a question about ordering");
 const t = ar
   ? {
       title: "الطلب سهل وبياخد دقيقة",

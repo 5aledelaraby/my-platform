@@ -1,13 +1,13 @@
 ---
 // "Contact our team" cards (WhatsApp open, call, email), shared by the contact page and the bottom of the home page.
 import Icon from "./ui/Icon.astro";
-import { site } from "../site.ts";
+import { site, whatsappUrl } from "../site.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang; compact?: boolean }
 const { lang, compact = false } = Astro.props;
 const ar = lang === "ar";
-const wa = `https://wa.me/${site.whatsappInternational}?text=${encodeURIComponent(ar ? "أهلاً فيكونا" : "Hello Vicuna")}`;
+const wa = whatsappUrl(ar ? "أهلاً فيكونا" : "Hello Vicuna");
 const tel = `tel:+${site.whatsappInternational}`;
 const hours = site.supportHours[lang];
 ---
