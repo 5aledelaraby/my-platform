@@ -4,13 +4,19 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 import { catalog, lookupProduct } from "@platform/commerce";
-import { FEED_HEADER, FEED_PATH, LOCAL_FEED_HEADER, LOCAL_FEED_PATH, NOT_IN_FEED, STORE_CODE, buildFeedCsv, buildLocalInventoryCsv, feedWithStock } from "../src/lib/feed.ts";
+import { AR_FEED_PATH, FEED_HEADER, FEED_PATH, LOCAL_FEED_HEADER, LOCAL_FEED_PATH, NOT_IN_FEED, STORE_CODE, buildFeedCsv, buildLocalInventoryCsv, feedWithStock } from "../src/lib/feed.ts";
 import worker from "../src/worker.ts";
 
 const csv = buildFeedCsv({
   siteUrl: "https://vicuna-eg.com",
   brand: "Vicuna",
   productUrl: (p) => `https://vicuna-eg.com/collections/vicuna-belts/${p.id}/`,
+});
+const arCsv = buildFeedCsv({
+  siteUrl: "https://vicuna-eg.com",
+  brand: "Vicuna",
+  productUrl: (p) => `https://vicuna-eg.com/ar/collections/vicuna-belts/${p.id}/`,
+  lang: "ar",
 });
 const parse = (line: string) => line.slice(1, -1).split('","');
 const rows = csv.trim().split("\n").slice(1).map(parse);
@@ -92,5 +98,46 @@ describe("catalog feed", () => {
       API: { fetch: async () => Response.json({ stock: { "lace-white": 0 } }) },
     });
     assert.equal((await res.text()).includes('"lace-white"'), false);
+  });
+
+  describe("Arabic copy for Google Merchant Center", () => {
+    const arRows = arCsv.trim().split("\n").slice(1).map(parse);
+    const fixed = ["id", "availability", "condition", "price", "image_link", "brand", "google_product_category", "fb_product_category", "item_group_id", "gender", "age_group", "identifier_exists"] as const;
+
+    it("has the same columns, ids, prices, photos and fixed values as the English feed", () => {
+      assert.equal(arCsv.split("\n")[0], FEED_HEADER.join(","));
+      assert.equal(arRows.length, rows.length);
+      arRows.forEach((r, i) => {
+        assert.equal(r.length, FEED_HEADER.length, r[0]);
+        for (const name of fixed) assert.equal(r[col(name)], rows[i]![col(name)], `${r[0]} ${name}`);
+      });
+    });
+
+    it("writes the title, description, colour, type and material in Arabic, as the brand rules say", () => {
+      assert.equal(arRows.find((r) => r[0] === "thin-tie-red")?.[col("title")], "حزام خصر رباط رفيع أحمر من جلد PU");
+      assert.equal(arRows.find((r) => r[0] === "lace-white")?.[col("title")], "حزام خصر دانتيل أبيض من جلد PU");
+      for (const r of arRows) {
+        for (const name of ["title", "description", "color", "product_type", "material"] as const) {
+          assert.match(r[col(name)]!, /[\u0600-\u06FF]/, `${r[0]} ${name} is Arabic`);
+        }
+        assert.ok(r[col("title")]!.startsWith("حزام خصر "), r[0]);
+        assert.ok(r[col("product_type")]!.startsWith("أحزمة الخصر > "), r[0]);
+        assert.ok(!r.join(" ").includes("جلد طبيعي"), `${r[0]}: regular belts are PU leather`);
+      }
+    });
+
+    it("links every row to its Arabic product page", () => {
+      for (const r of arRows) assert.equal(r[col("link")], `https://vicuna-eg.com/ar/collections/vicuna-belts/${r[0]}/`);
+    });
+
+    it("the site Worker serves it with live stock too", async () => {
+      const res = await worker.fetch(new Request(`https://vicuna-eg.com${AR_FEED_PATH}`), {
+        ASSETS: { fetch: async () => new Response(arCsv, { headers: { "Content-Type": "text/csv" } }) },
+        API: { fetch: async () => Response.json({ stock: { "lace-white": 0 } }) },
+      });
+      const after = (await res.text()).trim().split("\n").slice(1).map(parse);
+      assert.equal(after.length, arRows.length - 1);
+      assert.equal(after.some((r) => r[0] === "lace-white"), false);
+    });
   });
 });

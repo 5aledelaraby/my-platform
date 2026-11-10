@@ -61,3 +61,12 @@ header and footer, so the work was routing, copy for the home page, and the chec
   lazily; photos in the articles' text get smaller copies (srcset) and load lazily; the two lace close-ups got 400/640/800
   copies; the back-to-top button no longer reads the layout while the page loads. Belt names on cards are `h2` on the
   belts and favourites pages, so the headings go in order for screen readers.
+
+## Update (2026-11-10): Arabic product feed for Google Merchant Center
+- `/catalog/products-ar.csv` (`buildFeedCsv` with `lang: "ar"` in `lib/feed.ts`): the same rows, ids, prices, photos and
+  fixed values (availability, condition, categories, gender, age group) as the English feed, with the title ("حزام خصر
+  <name> من جلد PU"), description, colour, product type and material in Arabic, and each link on the product's Arabic
+  page, which shows the same price. The site Worker drops sold-out rows from it like the others.
+- In Merchant Center it is a separate product source (language Arabic, country Egypt), so shoppers searching in Arabic
+  see Arabic listings that open Arabic pages. The ids are the catalogue ids, so the local inventory feed (pickup) and
+  the Pixel's content ids apply to both. Meta keeps the English feed.
