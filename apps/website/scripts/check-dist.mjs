@@ -107,7 +107,8 @@ for (const file of pages) {
   const robots = /<meta name="robots" content="([^"]*)"/.exec(html)?.[1];
   if (!robots) fail(name, "missing robots meta");
   else if (NOINDEX_PAGES.has(url)) {
-    if (robots !== "noindex,nofollow") fail(name, "thank-you and favourites pages must be noindex,nofollow");
+    const want = robotsDirective(env, { noindex: true });
+    if (robots !== want) fail(name, `thank-you, favourites and 404 pages must be ${want}, got ${robots}`);
   } else if (robots !== robotsDirective(env)) fail(name, `${env} page must be ${robotsDirective(env)}, got ${robots}`);
 
   const h1s = html.match(/<h1[\s>]/g)?.length ?? 0;

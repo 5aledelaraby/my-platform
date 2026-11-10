@@ -18,6 +18,17 @@ describe("robotsDirective", () => {
     assert.equal(robotsDirective("staging"), "noindex,nofollow");
     assert.equal(robotsDirective("preview"), "noindex,nofollow");
   });
+
+  it("keeps a noindex page out of search but lets crawlers follow its links, on production only", () => {
+    const cases = [
+      ["production", true, "noindex,follow"],
+      ["production", false, "index,follow"],
+      ["staging", true, "noindex,nofollow"],
+      ["staging", false, "noindex,nofollow"],
+      ["preview", true, "noindex,nofollow"],
+    ] as const;
+    for (const [env, noindex, want] of cases) assert.equal(robotsDirective(env, { noindex }), want, `${env} noindex=${noindex}`);
+  });
 });
 
 describe("parseDeployEnvironment", () => {

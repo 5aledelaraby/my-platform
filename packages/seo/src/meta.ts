@@ -15,10 +15,13 @@ export function parseDeployEnvironment(value: unknown): DeployEnvironment {
 
 /**
  * Only production may be indexed. Staging and preview deployments must never compete
- * with the real site (duplicate content), so they always get noindex.
+ * with the real site (duplicate content), so they always get noindex,nofollow.
+ * A production page kept out of search on purpose (thank-you, favourites, 404) gets noindex,follow: it stays out of
+ * the index, but crawlers still follow its links to the store (owner, 2026-11-10, Ahrefs "Nofollow page").
  */
-export function robotsDirective(env: DeployEnvironment): "index,follow" | "noindex,nofollow" {
-  return env === "production" ? "index,follow" : "noindex,nofollow";
+export function robotsDirective(env: DeployEnvironment, page: { noindex?: boolean } = {}): "index,follow" | "noindex,follow" | "noindex,nofollow" {
+  if (env !== "production") return "noindex,nofollow";
+  return page.noindex ? "noindex,follow" : "index,follow";
 }
 
 /**
