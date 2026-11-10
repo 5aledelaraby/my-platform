@@ -47,7 +47,7 @@ const info = ar
       ["Craft", "Laser-cut and sewn by hand."],
       ["Delivery and returns", `Delivery in ${site.deliveryDays} working days to every governorate, ${site.returnDays}-day returns. Cash on delivery or card.`],
     ];
-const title = ar ? `${name} | حزام خصر نسائي | فيكونا` : `${name} | Women's waist belt | Vicuna`;
+const title = ar ? `${name} | حزام وسط حريمي | فيكونا` : `${name} | Women's waist belt | Vicuna`;
 const description = ar
   ? `${name} من فيكونا بسعر ${priceOfProduct(product)} جنيه. توصيل لكل مصر خلال ${site.deliveryDays} أيام عمل واسترجاع خلال ${site.returnDays} يوم.`
   : `${name} by Vicuna at ${priceOfProduct(product)} EGP. Delivery across Egypt in ${site.deliveryDays} working days, ${site.returnDays}-day returns.`;
@@ -102,7 +102,7 @@ const colourData = siblings.map((p) => {
     image: imageOf(p),
     hex: p.hex,
     srcset: srcsetOf(p),
-    title: ar ? `${n} | حزام خصر نسائي | فيكونا` : `${n} | Women's waist belt | Vicuna`,
+    title: ar ? `${n} | حزام وسط حريمي | فيكونا` : `${n} | Women's waist belt | Vicuna`,
     wa: waFor(p),
     looks: looksOf(p),
     lookAlt: ar ? `${n} على الخصر` : `${n}, worn at the waist`,

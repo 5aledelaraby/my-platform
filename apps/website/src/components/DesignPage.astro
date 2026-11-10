@@ -15,7 +15,7 @@ const ar = lang === "ar";
 const t = styleText(lang, styleId);
 const list = productsOfStyle(styleId);
 const from = hasHigherPrices(styleId);
-const title = ar ? `حزام خصر ${t.name} | فيكونا` : `${t.name} waist belt | Vicuna`;
+const title = ar ? `حزام وسط ${t.name} | حزام خصر حريمي | فيكونا` : `${t.name} waist belt | Vicuna`;
 const description = ar
   ? `${t.headline}. ${colourCount(lang, list.length)} بسعر ${from ? "يبدأ من " : ""}${price(styleId)} جنيه. توصيل لكل مصر خلال ${site.deliveryDays} أيام.`
   : `${t.headline}. ${colourCount(lang, list.length)} ${from ? "from" : "at"} ${price(styleId)} EGP. Delivery across Egypt in ${site.deliveryDays} days.`;
