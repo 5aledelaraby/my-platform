@@ -1,10 +1,12 @@
-// The product feed for Meta (Commerce Manager, "Vicuna designs catalog") and Google Merchant Center, served at
-// /catalog/products.csv like on the old site, with the same columns. Product ids are the catalogue ids, the same ids
+// The product feed for Meta (Commerce Manager, "Vicuna designs catalog") and Google Merchant Center (product source
+// "PRODUCTS SOURCE EN", language English, Egypt), served at /catalog/products.csv like on the old site, with the same columns. Product ids are the catalogue ids, the same ids
 // the Pixel sends as content_ids and the product pages use as sku, so catalog ads match each visitor's belts.
 // Every row is "in stock": the site Worker drops sold-out rows when it serves the file (ADR 0013).
 // An Arabic copy for Google Merchant Center (owner, 2026-11-10; ADR 0017) is served at /catalog/products-ar.csv: the same
 // ids, prices and photos, with Arabic titles, descriptions, colours and product types, linking to the Arabic pages (/ar/).
-// Merchant Center reads it as its own product source (language Arabic, country Egypt). Meta keeps the English file.
+// Merchant Center reads it as its own product source ("PRODUCTS SOURCE AR", language Arabic, Egypt; owner, 2026-11-10).
+// It is for Google only, so it leaves out Meta's fb_product_category column, which Merchant Center flags as unrecognized.
+// Meta keeps the English file.
 import { productName, shadeName, styleText } from "../store.ts";
 import type { Lang } from "../site.ts";
 import { PIASTERS_PER_EGP, catalog, priceOf } from "@platform/commerce";
@@ -17,6 +19,10 @@ export const FEED_HEADER = [
   "brand", "google_product_category", "fb_product_category", "product_type", "item_group_id", "color", "material", "gender", "age_group",
   "identifier_exists",
 ] as const;
+/** Columns only Meta reads: left out of the Google-only Arabic feed. */
+const META_ONLY_COLUMNS: ReadonlySet<string> = new Set(["fb_product_category"]);
+/** The Arabic feed's columns: the English ones without Meta's. */
+export const AR_FEED_HEADER = FEED_HEADER.filter((c) => !META_ONLY_COLUMNS.has(c));
 
 /**
  * Vicuna makes its own belts, which carry no GTIN (barcode) or MPN (owner, 2026-10-17), so the feed says so
@@ -51,6 +57,8 @@ const FEED_WORDS: Record<Lang, { title: (name: string) => string; material: stri
 export function buildFeedCsv(o: FeedOptions): string {
   const lang = o.lang ?? "en";
   const words = FEED_WORDS[lang];
+  // English is read by Meta and Google; Arabic by Google only.
+  const keep = FEED_HEADER.map((c) => lang === "en" || !META_ONLY_COLUMNS.has(c));
   const rows = catalog.products.filter((p) => !NOT_IN_FEED.has(p.style)).map((p) => {
     const st = styleText(lang, p.style);
     return [
@@ -74,10 +82,11 @@ export function buildFeedCsv(o: FeedOptions): string {
       "adult",
       IDENTIFIER_EXISTS,
     ]
+      .filter((_, i) => keep[i])
       .map(cell)
       .join(",");
   });
-  return [FEED_HEADER.join(","), ...rows].join("\n") + "\n";
+  return [(lang === "en" ? FEED_HEADER : AR_FEED_HEADER).join(","), ...rows].join("\n") + "\n";
 }
 
 /**
