@@ -1,10 +1,17 @@
 ---
 // All waist belts (owner, 2026-10-19): one collection page, see Collection.astro.
 import Collection from "./Collection.astro";
+import { site } from "../site.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+// A short note at the foot of the page (owner, 2026-11-10: the words customers search for), small and quiet like the
+// notes at the bottom of the big fashion stores' category pages.
+const note = lang === "ar"
+  ? `فيكونا ماركة أحزمة مصرية: أحزمة وسط حريمي من جلد PU مستورد، عريضة وبرباط رفيع ودانتيل وكشكشة وبنقشة مميزة. إكسسوار بنات بسيط يكمّل الفستان والعباية والبلوزة والجاكيت، بتوصيل لكل محافظات مصر خلال ${site.deliveryDays} أيام.`
+  : `Vicuna is an Egyptian waist belt brand: women's belts in imported PU leather, wide tie, thin tie, lace, ruffle and signature pattern. A simple accessory that finishes a dress, an abaya, a blouse or a jacket, delivered across Egypt in ${site.deliveryDays} days.`;
 ---
 
 <Collection lang={lang} />
+<p class="wrap belts-note muted">{note}</p>
