@@ -70,3 +70,10 @@ header and footer, so the work was routing, copy for the home page, and the chec
 - In Merchant Center it is a separate product source (language Arabic, country Egypt), so shoppers searching in Arabic
   see Arabic listings that open Arabic pages. The ids are the catalogue ids, so the local inventory feed (pickup) and
   the Pixel's content ids apply to both. Meta keeps the English feed.
+
+## Update (2026-11-10, later): the two Merchant Center sources
+- The account first had one source, labelled Arabic but reading the English file, so the new Arabic source was refused
+  ("Item uploaded through multiple feeds"). The owner deleted both and made two: "PRODUCTS SOURCE AR" (`products-ar.csv`,
+  Arabic) and "PRODUCTS SOURCE EN" (`products.csv`, English), both Egypt, no feed label; each reads the 17 belts with no issues.
+- The Arabic file now leaves out `fb_product_category` (a Meta column Google flags as unrecognized). The English file keeps
+  it because Meta's catalogue reads the same file.
