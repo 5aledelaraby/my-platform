@@ -37,8 +37,10 @@ export const site = {
   brandNames: ["Vicuna", "Vicuna Designs", "فيكونا", "فيكونا ديزاينز"],
   social: [
     { label: "TikTok", href: "https://www.tiktok.com/@elaraby_khaled" },
-    { label: "Instagram", href: "https://www.instagram.com/5aled.elaraby" },
-    { label: "Snapchat", href: "https://www.snapchat.com/add/khaled-elaraby" },
+    // The profiles' final addresses: the old forms redirect (Snapchat /add/... -> /@..., Instagram adds the slash),
+    // which SEO crawlers report on every page as "links to redirect".
+    { label: "Instagram", href: "https://www.instagram.com/5aled.elaraby/" },
+    { label: "Snapchat", href: "https://www.snapchat.com/@khaled-elaraby" },
   ],
 } as const;
 
