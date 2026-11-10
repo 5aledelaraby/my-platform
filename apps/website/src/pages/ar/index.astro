@@ -6,7 +6,7 @@ import { organizationJsonLd, serializeJsonLd, websiteJsonLd } from "@platform/se
 import { site } from "../../site.ts";
 import { COLLAGE_SRCSET } from "../../lib/looks.ts";
 
-const title = "فيكونا | أحزمة خصر تُكمل كل إطلالة";
+const title = "فيكونا | أحزمة وسط حريمي تُكمل كل إطلالة";
 const description = "فيكونا علامة مصرية متخصصة في صناعة الجلود وتصميم المواقع وخدمات التواصل الاجتماعي. أحزمة خصر تُكمل كل إطلالة، وتوصيل إلى كل مصر.";
 const jsonLd = serializeJsonLd([
   organizationJsonLd({
@@ -17,8 +17,10 @@ const jsonLd = serializeJsonLd([
     email: site.email,
     telephone: `+${site.whatsappInternational}`,
     address: site.addressParts,
+    alternateName: site.brandNames.filter((n) => n !== site.nameAr),
+    sameAs: site.social.map((s) => s.href),
   }),
-  websiteJsonLd({ name: site.nameAr, url: `${site.url}/ar/`, language: "ar" }),
+  websiteJsonLd({ name: site.nameAr, url: `${site.url}/ar/`, language: "ar", alternateName: site.brandNames.filter((n) => n !== site.nameAr) }),
 ]);
 ---
 

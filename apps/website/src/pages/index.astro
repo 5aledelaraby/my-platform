@@ -16,8 +16,10 @@ const jsonLd = serializeJsonLd([
     email: site.email,
     telephone: `+${site.whatsappInternational}`,
     address: site.addressParts,
+    alternateName: site.brandNames.filter((n) => n !== site.nameEn),
+    sameAs: site.social.map((s) => s.href),
   }),
-  websiteJsonLd({ name: site.nameEn, url: site.url, language: "en" }),
+  websiteJsonLd({ name: site.nameEn, url: site.url, language: "en", alternateName: site.brandNames.filter((n) => n !== site.nameEn) }),
 ]);
 ---
 

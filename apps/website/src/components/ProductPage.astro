@@ -2,7 +2,7 @@
 import { breadcrumbJsonLd, productJsonLd, serializeJsonLd } from "@platform/seo";
 import Base from "../layouts/Base.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
-import { beltsUrl, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productsOfStyle, shadeName, styleText, styles } from "../store.ts";
+import { beltsUrl, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productsOfStyle, searchName, shadeName, styleText, styles } from "../store.ts";
 import { PIASTERS_PER_EGP, SHIPPING, priceOf } from "@platform/commerce";
 import type { CatalogProduct } from "@platform/commerce";
 import ProductCard from "./ProductCard.astro";
@@ -47,9 +47,10 @@ const info = ar
       ["Craft", "Laser-cut and sewn by hand."],
       ["Delivery and returns", `Delivery in ${site.deliveryDays} working days to every governorate, ${site.returnDays}-day returns. Cash on delivery or card.`],
     ];
-const title = ar ? `${name} | حزام وسط حريمي | فيكونا` : `${name} | Women's waist belt | Vicuna`;
+const seoName = searchName(lang, product);
+const title = ar ? `${seoName} | حزام وسط حريمي | فيكونا` : `${name} | Women's waist belt | Vicuna`;
 const description = ar
-  ? `${name} من فيكونا بسعر ${priceOfProduct(product)} جنيه. توصيل لكل مصر خلال ${site.deliveryDays} أيام عمل واسترجاع خلال ${site.returnDays} يوم.`
+  ? `${seoName} من فيكونا، جلد PU، بسعر ${priceOfProduct(product)} جنيه. توصيل لكل مصر خلال ${site.deliveryDays} أيام عمل واسترجاع خلال ${site.returnDays} يوم.`
   : `${name} by Vicuna at ${priceOfProduct(product)} EGP. Delivery across Egypt in ${site.deliveryDays} working days, ${site.returnDays}-day returns.`;
 const url = `${site.url}${beltsUrl(lang, product.id)}`;
 const crumbs = [
@@ -102,7 +103,7 @@ const colourData = siblings.map((p) => {
     image: imageOf(p),
     hex: p.hex,
     srcset: srcsetOf(p),
-    title: ar ? `${n} | حزام وسط حريمي | فيكونا` : `${n} | Women's waist belt | Vicuna`,
+    title: ar ? `${searchName(lang, p)} | حزام وسط حريمي | فيكونا` : `${n} | Women's waist belt | Vicuna`,
     wa: waFor(p),
     looks: looksOf(p),
     lookAlt: ar ? `${n} على الخصر` : `${n}, worn at the waist`,

@@ -27,6 +27,8 @@ export interface OrganizationInput {
   address?: PostalAddressInput;
   /** Only the brand's own official profiles. */
   sameAs?: readonly string[];
+  /** Other names people search for the brand by (other spellings and languages). */
+  alternateName?: readonly string[];
 }
 
 export function organizationJsonLd(input: OrganizationInput): JsonLd {
@@ -34,6 +36,7 @@ export function organizationJsonLd(input: OrganizationInput): JsonLd {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: input.name,
+    ...(input.alternateName?.length ? { alternateName: [...input.alternateName] } : {}),
     url: input.url,
     logo: input.logo,
     ...(input.legalName ? { legalName: input.legalName } : {}),
@@ -49,6 +52,8 @@ export interface WebSiteInput {
   url: string;
   /** BCP 47 language of the site, e.g. "ar". */
   language: string;
+  /** Other names of the site, which Google may show as the site name in results. */
+  alternateName?: readonly string[];
 }
 
 /** WebSite data. No SearchAction: the site has no search page, and Google needs a real one. */
@@ -57,6 +62,7 @@ export function websiteJsonLd(input: WebSiteInput): JsonLd {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: input.name,
+    ...(input.alternateName?.length ? { alternateName: [...input.alternateName] } : {}),
     url: input.url,
     inLanguage: input.language,
   };

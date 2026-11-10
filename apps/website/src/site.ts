@@ -33,6 +33,8 @@ export const site = {
   /** Date the policy pages last changed (YYYY-MM-DD). Update with every change to src/policies. */
   policiesUpdated: "2026-10-23",
   maxWeightKg: 90,
+  /** Every name the brand is searched by (structured data alternateName, so Google ties them to this site). */
+  brandNames: ["Vicuna", "Vicuna Designs", "فيكونا", "فيكونا ديزاينز"],
   social: [
     { label: "TikTok", href: "https://www.tiktok.com/@elaraby_khaled" },
     { label: "Instagram", href: "https://www.instagram.com/5aled.elaraby" },

@@ -85,6 +85,17 @@ export function shadeName(lang: Lang, p: CatalogProduct): string {
   const hit = prefixes.find((x) => full.startsWith(x));
   return hit ? full.slice(hit.length) : full;
 }
+/**
+ * The name as Egyptians search for it, for the page title and description only (the page itself keeps the product
+ * name): "حزام عريض أبيض برباط", "حزام دانتيل أبيض". English keeps the product name.
+ */
+export function searchName(lang: Lang, p: CatalogProduct): string {
+  if (lang !== "ar") return productName(lang, p);
+  const shade = shadeName(lang, p);
+  if (p.style === "wide-tie") return `حزام عريض ${shade} برباط`;
+  if (p.style === "thin-tie") return `حزام ${shade} برباط رفيع`;
+  return `حزام ${getStyle(p.style).name} ${shade}`;
+}
 export const price = (id: string): string => formatEgp(getStyle(id).price);
 export const priceOfProduct = (p: CatalogProduct): string => formatEgp(priceOf(p));
 /** True when some products of the style cost more than its base price (patterned belts). */
