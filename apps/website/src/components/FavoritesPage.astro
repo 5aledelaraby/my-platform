@@ -12,10 +12,14 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ar = lang === "ar";
 const title = ar ? "المفضلة | فيكونا" : "Favourites | Vicuna";
+// Over 100 characters: Ahrefs reports a short description even on this noindex page (2026-11-10).
+const description = ar
+  ? "أحزمة الخصر التي حفظتِها في المفضلة على هذا الجهاز، لترجعي إليها بسهولة وتضيفيها للسلة متى شئتِ. تُحفظ المفضلة على جهازكِ فقط."
+  : "The waist belts you saved to your favourites on this device, ready to come back to and add to your cart. Favourites stay on your device only.";
 const crumbs = [{ name: ar ? "الرئيسية" : "Home", href: langPath(lang, "/") }, { name: ar ? "المفضلة" : "Favourites" }];
 ---
 
-<Base title={title} description={title} lang={lang} noindex>
+<Base title={title} description={description} lang={lang} noindex>
   <Breadcrumbs items={crumbs} lang={lang} />
   <section class="wrap style-group favorites">
     <div class="group-head">
