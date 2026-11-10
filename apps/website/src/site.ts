@@ -23,6 +23,13 @@ export const site = {
   addressParts: { streetAddress: "21 Abbas El Akkad street", addressLocality: "Nasr City", addressRegion: "Cairo", postalCode: "11371", addressCountry: "EG" },
   refundDays: 7,
   deliveryDays: 3,
+  /**
+   * The same promise split as Google asks for it (product structured data, deliveryTime), in working days [min, max]:
+   * handing the order to the courier, then the courier's trip. The two maximums add up to deliveryDays. Merchant Center
+   * (Shipping and returns, standard service) must show the same handling and transit times (owner, 2026-11-10).
+   */
+  handlingDays: [0, 1] as const,
+  transitDays: [1, 2] as const,
   returnDays: 14,
   /** Days from delivery to report a defect or a wrong item (Law 181/2018, Art. 21). */
   defectDays: 30,

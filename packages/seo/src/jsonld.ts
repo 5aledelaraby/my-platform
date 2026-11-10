@@ -97,11 +97,24 @@ export interface ProductInput {
   price: number;
   currency: string;
   inStock: boolean;
-  /** Flat shipping rates for one item, in major units, to a country (ISO 3166-1 alpha-2). */
-  shipping?: ReadonlyArray<{ rate: number; country: string }>;
+  /**
+   * Flat shipping rates for one item, in major units, to a country (ISO 3166-1 alpha-2), with the delivery time in
+   * days as [min, max]: handling (order to courier) and transit (courier to customer). Google requires the delivery
+   * time in every OfferShippingDetails, so a rate cannot be given without it.
+   */
+  shipping?: ReadonlyArray<ShippingOption>;
   /** Return window in days from delivery, for a country; freeReturn = the shop pays the return shipping. */
   returnPolicy?: { country: string; days: number; freeReturn: boolean };
 }
+
+export interface ShippingOption {
+  rate: number;
+  country: string;
+  handlingDays: readonly [number, number];
+  transitDays: readonly [number, number];
+}
+
+const days = ([min, max]: readonly [number, number]) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
 
 export function productJsonLd(input: ProductInput): JsonLd {
   return {
@@ -124,6 +137,7 @@ export function productJsonLd(input: ProductInput): JsonLd {
               "@type": "OfferShippingDetails",
               shippingRate: { "@type": "MonetaryAmount", value: s.rate.toFixed(2), currency: input.currency },
               shippingDestination: { "@type": "DefinedRegion", addressCountry: s.country },
+              deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: days(s.handlingDays), transitTime: days(s.transitDays) },
             })),
           }
         : {}),

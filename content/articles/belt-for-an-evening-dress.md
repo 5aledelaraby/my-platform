@@ -3,7 +3,7 @@ lang: "en"
 translation: "evening-dress-belt"
 title: "The belt for an evening dress: how it changes the whole look"
 slug: "belt-for-an-evening-dress"
-description: "How a waist belt transforms an evening dress: choosing it by fabric and colour, the right belt for an engagement, a wedding or dinner, and one dress, four looks."
+description: "How a waist belt transforms an evening dress: choosing it by fabric and colour, the right belt for an engagement, wedding or dinner, and one dress, four looks."
 datePublished: "2026-10-20"
 image: "/img/looks/pattern-brown-3-1200.webp"
 imageWidth: 1200

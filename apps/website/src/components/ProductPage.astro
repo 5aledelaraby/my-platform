@@ -51,7 +51,7 @@ const seoName = searchName(lang, product);
 const title = ar ? `${seoName} | حزام وسط حريمي | فيكونا` : `${name} | Women's waist belt | Vicuna`;
 const description = ar
   ? `${seoName} من فيكونا، جلد PU مستورد، بسعر ${priceOfProduct(product)} جنيه. توصيل لكل مصر خلال ${site.deliveryDays} أيام عمل واسترجاع خلال ${site.returnDays} يوم.`
-  : `${name} by Vicuna at ${priceOfProduct(product)} EGP. Delivery across Egypt in ${site.deliveryDays} working days, ${site.returnDays}-day returns.`;
+  : `${name} women's waist belt in imported PU leather by Vicuna, ${priceOfProduct(product)} EGP. Delivery across Egypt in ${site.deliveryDays} working days, ${site.returnDays}-day returns.`;
 const url = `${site.url}${beltsUrl(lang, product.id)}`;
 const crumbs = [
   { name: ar ? "الرئيسية" : "Home", href: langPath(lang, "/") },
@@ -71,10 +71,9 @@ const jsonLd = serializeJsonLd([
     currency: "EGP",
     // Built as in stock; the site Worker switches it to OutOfStock when the live stock is zero (ADR 0013).
     inStock: true,
-    shipping: [
-      { rate: SHIPPING.standard / PIASTERS_PER_EGP, country: "EG" },
-      { rate: SHIPPING.express / PIASTERS_PER_EGP, country: "EG" },
-    ],
+    // Standard delivery only: Google needs a delivery time for every rate, and the express date is agreed with each
+    // customer (owner, 2026-11-10), so express has no fixed time to state.
+    shipping: [{ rate: SHIPPING.standard / PIASTERS_PER_EGP, country: "EG", handlingDays: site.handlingDays, transitDays: site.transitDays }],
     returnPolicy: { country: "EG", days: site.returnDays, freeReturn: true },
   }),
   breadcrumbJsonLd([

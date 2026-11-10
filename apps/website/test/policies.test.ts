@@ -20,6 +20,13 @@ describe("policy pages", () => {
     assert.equal(policyPath("en", "privacy"), "/privacy/", "English lives at the root since 2026-10-19");
   });
 
+  it("the delivery time given to Google (handling + transit) keeps the promised working days", () => {
+    const [hMin, hMax] = site.handlingDays;
+    const [tMin, tMax] = site.transitDays;
+    assert.ok(hMin >= 0 && hMin <= hMax && tMin >= 1 && tMin <= tMax, "each range is [min, max]");
+    assert.equal(hMax + tMax, site.deliveryDays, "the longest delivery is the one the shipping page promises");
+  });
+
   it("take every number from the shared settings", () => {
     const egp = (v: number) => formatEgp(v);
     const en = getPolicy("shipping").html + getPolicy("returns").html;

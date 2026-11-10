@@ -12,7 +12,7 @@ const tagItemsEn = () => activeTags().flatMap((t) => t.cookies.map((c) => li(c.n
 
 export const cookiesEn: PolicyDoc = {
   title: "Cookie policy",
-  description: "The cookies and browser storage the Vicuna website uses, why, and how you can turn them off.",
+  description: "The cookies, analytics and ad tags, and browser storage the Vicuna website uses, why we use them, and how you can turn them off.",
   html: `
 <p class="policy-summary"><b>In short:</b> the website needs a few strictly necessary items to work. We also use analytics and advertising cookies (${andEn(tagCompanies())}), and you can turn them off at any time from "Cookie settings" at the bottom of every page.</p>
 

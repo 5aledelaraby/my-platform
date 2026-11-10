@@ -97,15 +97,20 @@ describe("productJsonLd", () => {
     assert.equal(offers["availability"], "https://schema.org/OutOfStock");
   });
 
-  it("adds shipping rates and the return policy only from the values given", () => {
+  it("adds shipping rates, their delivery time (required by Google) and the return policy only from the values given", () => {
     const offers = productJsonLd({
       ...base,
-      shipping: [{ rate: 80, country: "EG" }, { rate: 120, country: "EG" }],
+      shipping: [{ rate: 80, country: "EG", handlingDays: [0, 1], transitDays: [1, 2] }],
       returnPolicy: { country: "EG", days: 14, freeReturn: true },
     })["offers"] as Record<string, unknown>;
+    const q = (minValue: number, maxValue: number) => ({ "@type": "QuantitativeValue", minValue, maxValue, unitCode: "DAY" });
     assert.deepEqual(offers["shippingDetails"], [
-      { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: "80.00", currency: "EGP" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" } },
-      { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: "120.00", currency: "EGP" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" } },
+      {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: "80.00", currency: "EGP" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" },
+        deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: q(0, 1), transitTime: q(1, 2) },
+      },
     ]);
     assert.deepEqual(offers["hasMerchantReturnPolicy"], {
       "@type": "MerchantReturnPolicy",
