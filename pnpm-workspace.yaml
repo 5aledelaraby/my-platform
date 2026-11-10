@@ -4,3 +4,8 @@ packages:
 allowBuilds:
   esbuild: true
   workerd: true
+# Security fixes for development tools only (nothing here ships to the site): wrangler's local
+# simulator (miniflare) and the linters (eslint, typescript-eslint) still pin versions with known advisories (2026-11-10).
+overrides:
+  "miniflare>undici": "^7.30.1"
+  "minimatch@>=7 <11.0.1": "^11.0.1"

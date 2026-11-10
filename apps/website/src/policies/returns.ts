@@ -13,7 +13,7 @@ const ca = site.consumerAgency;
 
 export const returnsEn: PolicyDoc = {
   title: "Returns and exchanges",
-  description: `Vicuna cancellation, ${r}-day returns and exchanges, and refunds.`,
+  description: `Returns and exchanges at Vicuna: cancel before shipping, return a belt within ${r} days, and how and when you get your refund.`,
   html: `
 <p class="policy-summary"><b>In short:</b> you have ${r} days from delivery to return any belt and get back what you paid, or to exchange it, without giving a reason and with no shipping cost to you, except custom sizes and made-to-measure belts.</p>
 
