@@ -61,7 +61,7 @@ const socialIcon: Record<string, string> = {
     <div class="wrap">
       <a class="brand" href={langPath(lang, "/")}><Logo size={28} light /></a>
       <p>{ar ? site.legalNameAr : site.legalNameEn} · {ar ? "سجل تجاري" : "Commercial register"} <bdi dir="ltr">{site.commercialRegister}</bdi> · {ar ? "رقم التسجيل الضريبي" : "Tax no."} <bdi dir="ltr">{site.taxNumber}</bdi></p>
-      <p>{ar ? site.addressAr : site.addressEn} · <a href={`mailto:${site.supportEmail}`}><bdi dir="ltr">{site.supportEmail}</bdi></a></p>
+      <p>{ar ? site.addressAr : site.addressEn} · <a href={`mailto:${site.supportEmail}`}><bdi dir="ltr" class="nowrap">{site.supportEmail}</bdi></a></p>
       <p class="signature" lang="en" dir="ltr">
         <span>© Vicuna · Designed by</span>
         <img src="/img/signature-600.webp" srcset="/img/signature-600.webp 600w, /img/signature-1200.webp 1200w" sizes="160px" width="600" height="87" alt="Khaled Elaraby" loading="lazy" decoding="async" />

@@ -118,7 +118,7 @@ const orderText = ar
 const wa = `https://wa.me/${site.whatsappInternational}?text=${encodeURIComponent(orderText)}`;
 ---
 
-<Base title={title} description={description} lang={lang} jsonLd={jsonLd} image={imageOf(product)} howto>
+<Base title={title} description={description} lang={lang} jsonLd={jsonLd} image={imageOf(product)}>
   <Breadcrumbs items={crumbs} lang={lang} />
   <div class="wrap product">
     <div class="pdp-media">
@@ -168,7 +168,7 @@ const wa = `https://wa.me/${site.whatsappInternational}?text=${encodeURIComponen
         <button type="button" class="btn btn-block bag-cta" data-add={product.id}>{ar ? "أضيفي للسلة" : "Add to cart"}</button>
         <a class="btn btn-white btn-block" data-pdp-wa href={wa} rel="noopener noreferrer">{ar ? "اطلبي على واتساب" : "Order on WhatsApp"}</a>
       </div>
-      <p class="pdp-trust">{ar ? "الدفع عند الاستلام أو بالكارت" : "100% secure payments · Cash on delivery"}</p>
+      <p class="pdp-trust">{ar ? "الدفع عند الاستلام أو بالكارت · توصيل لكل المحافظات" : "Cash on delivery or card · Delivery across Egypt"}</p>
       <div class="more-info">
         <h2>{ar ? "معلومات أكتر" : "More info"}</h2>
         {info.map(([t, d], i) => <details open={i === 0 || undefined}><summary>{t}</summary><p>{d}</p></details>)}
@@ -328,10 +328,13 @@ const wa = `https://wa.me/${site.whatsappInternational}?text=${encodeURIComponen
 
     // Swipe the photo: against the reading direction = next colour. A gentle nudge on the first product page of a
     // visit shows that the photo can be swiped.
+    // On a phone the photos are one row that slides sideways, so a swipe there moves the row, not the colour
+    // (the arrows and the colour squares still change it).
+    const strip = matchMedia("(max-width: 899px)");
     let x0 = 0, y0 = 0, active = false;
     fig.addEventListener("touchstart", (e) => { const t = e.touches[0]!; x0 = t.clientX; y0 = t.clientY; active = true; }, { passive: true });
     fig.addEventListener("touchend", (e) => {
-      if (!active) return;
+      if (!active || strip.matches) return;
       active = false;
       const t = e.changedTouches[0]!;
       const dx = t.clientX - x0, dy = t.clientY - y0;
@@ -340,7 +343,7 @@ const wa = `https://wa.me/${site.whatsappInternational}?text=${encodeURIComponen
     }, { passive: true });
     let seen = false;
     try { seen = sessionStorage.getItem("vicuna-swipe-hint") === "1"; sessionStorage.setItem("vicuna-swipe-hint", "1"); } catch { /* ignore */ }
-    if (!calm && !seen && available().length > 1) setTimeout(() => fig.classList.add("nudge"), 700);
+    if (!calm && !seen && !strip.matches && available().length > 1) setTimeout(() => fig.classList.add("nudge"), 700);
   }
 </script>
 

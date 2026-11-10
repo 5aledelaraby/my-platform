@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { calculateTotals, egp, formatEgp, shippingCost } from "../src/index.ts";
+import { calculateTotals, egp, formatEgp, shippingCost, untilFreeShipping } from "../src/index.ts";
 import type { ShippingConfig } from "../src/index.ts";
 
 const shipping: ShippingConfig = { standard: egp(80), express: egp(120), freeOver: egp(1500) };
@@ -57,5 +57,17 @@ describe("calculateTotals", () => {
     const totals = calculateTotals([{ unitPrice: egp(300), quantity: 6 }], "standard", shipping, egp(400));
     assert.equal(totals.net, egp(1400));
     assert.equal(totals.shipping, egp(80));
+  });
+});
+
+describe("untilFreeShipping", () => {
+  it("says how much more the belts must cost for free standard delivery", () => {
+    assert.equal(untilFreeShipping(egp(200), "standard", shipping), egp(1300));
+    assert.equal(untilFreeShipping(egp(1500), "standard", shipping), 0);
+    assert.equal(untilFreeShipping(egp(2000), "standard", shipping), 0);
+  });
+  it("is 0 for express and pickup, which never become free this way", () => {
+    assert.equal(untilFreeShipping(egp(200), "express", shipping), 0);
+    assert.equal(untilFreeShipping(egp(200), "pickup", shipping), 0);
   });
 });

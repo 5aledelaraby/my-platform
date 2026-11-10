@@ -38,6 +38,12 @@ function expandUnits(lines: readonly CartLine[]): Piasters[] {
   return units;
 }
 
+/** How much more the belts must cost for standard delivery to become free; 0 when it is already free or not standard. */
+export function untilFreeShipping(net: Piasters, method: ShippingMethod, config: ShippingConfig): Piasters {
+  if (method !== "standard") return 0;
+  return Math.max(0, config.freeOver - net);
+}
+
 export function shippingCost(net: Piasters, method: ShippingMethod, config: ShippingConfig): Piasters {
   if (method === "pickup") return 0;
   if (method === "express") return config.express;

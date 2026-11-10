@@ -1,6 +1,6 @@
 // Global cart: state in localStorage, drawer UI, checkout via POST /api/orders.
 // Prices shown here are for display only. The server recalculates everything from the catalogue.
-import { LIMITS, SHIPPING, calculateTotals, formatEgp, formatUsd, isUsdRate, lookupProduct, normalizeEgyptianMobile, normalizePromoCode, promoAmountFor, remainingQuantity, toUsdCents } from "@platform/commerce";
+import { LIMITS, SHIPPING, calculateTotals, formatEgp, formatUsd, isUsdRate, lookupProduct, normalizeEgyptianMobile, normalizePromoCode, promoAmountFor, remainingQuantity, toUsdCents, untilFreeShipping } from "@platform/commerce";
 import type { CartLine, ShippingMethod } from "@platform/commerce";
 import { getProduct, productName, thumbOf } from "../store.ts";
 import type { Lang } from "../site.ts";
@@ -17,7 +17,8 @@ const lang: Lang = document.documentElement.lang === "en" ? "en" : "ar";
 
 const T = {
   ar: {
-    cur: "جنيه", free: "مجاني", remove: "حذف", sending: "جاري الإرسال...", submit: "تأكيد الطلب",
+    cur: "جنيه", free: "مجاني",
+    toFree: (n: string) => `فاضلك ${n} وتاخدي الشحن مجاني`, isFree: "الشحن على طلبك مجاني", remove: "حذف", sending: "جاري الإرسال...", submit: "تأكيد الطلب",
     subtotal: "إجمالي الأحزمة", discount: "كود الخصم", shipping: "الشحن", total: "الإجمالي",
     promoApply: "تطبيق", promoRemove: "إزالة الكود", promoChecking: "جاري التحقق...",
     promoApplied: (code: string, amount: string, total: string) => `تم تطبيق الكود ${code}: خصم ${amount}. الإجمالي الآن ${total}.`,
@@ -36,7 +37,8 @@ const T = {
     usd: "المبلغ اللي هيتخصم",
   },
   en: {
-    cur: "EGP", free: "Free", remove: "Remove", sending: "Sending...", submit: "Place order",
+    cur: "EGP", free: "Free",
+    toFree: (n: string) => `Add ${n} more for free delivery`, isFree: "Delivery on your order is free", remove: "Remove", sending: "Sending...", submit: "Place order",
     subtotal: "Belts subtotal", discount: "Promo code", shipping: "Shipping", total: "Total",
     promoApply: "Apply", promoRemove: "Remove code", promoChecking: "Checking...",
     promoApplied: (code: string, amount: string, total: string) => `Code ${code} applied: ${amount} off. Your total is now ${total}.`,
@@ -314,6 +316,11 @@ function render(): void {
   if (t.discount > 0) add(`${T.discount} (${promo?.code ?? ""})`, `- ${money(t.discount)}`);
   add(T.shipping, t.shipping === 0 ? T.free : money(t.shipping));
   add(T.total, money(t.total), true);
+  // Free standard delivery from SHIPPING.freeOver: say how far the cart is from it (or that it is reached).
+  if (shippingMethod() === "standard") {
+    const left = untilFreeShipping(t.net, "standard", SHIPPING);
+    totalsEl.append(el("p", "tot-free", left > 0 ? T.toFree(money(left)) : T.isFree));
+  }
   const payingPaypal = paypal !== null && paymentMethod() === "paypal";
   if (payingPaypal) add(T.usd, `$${formatUsd(toUsdCents(t.total, paypal!.usdRate))}`);
   form.querySelectorAll<HTMLElement>("[data-paypal-only]").forEach((e) => (e.hidden = !payingPaypal));
