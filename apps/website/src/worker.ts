@@ -7,7 +7,7 @@
 import { catalog } from "@platform/commerce";
 import { designPath, hideSoldOut, isSoldOut, productFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "./lib/availability.ts";
 import { AR_FEED_PATH, FEED_PATH, LOCAL_FEED_PATH, feedWithStock } from "./lib/feed.ts";
-import { ACTIVITY_PATH, activityMessage, deviceOf, isRobot, parseActivity } from "./lib/activity.ts";
+import { ACTIVITY_PATH, ACTIVITY_RELAY_HOST, activityMessage, deviceOf, isRobot, parseActivity } from "./lib/activity.ts";
 
 /** The slice of a Workers service binding / assets binding this code uses. */
 interface Fetcher {
@@ -19,8 +19,9 @@ export interface Env {
   ASSETS: Fetcher;
   /** The order API Worker (wrangler.toml [[services]]), for GET /api/stock. */
   API?: Fetcher;
-  /** Visit and action notices (lib/activity.ts): Cloudflare secrets of this Worker, never in the repo. Without
-      both, notices are skipped and the site works as before. */
+  /** Optional, for visit and action notices (lib/activity.ts): a bot of this Worker's own (Cloudflare secrets, never
+      in the repo). Without them the notices go through the order API (API binding) to the same bot and chat as the
+      orders (owner, 2026-11-16: "the same old bot"). */
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
   /** Workers Rate Limiting (wrangler.toml): notices per visitor per minute. */
@@ -49,7 +50,8 @@ function repeated(key: string, ms: number): boolean {
  */
 async function activity(request: Request, env: Env, ctx: Ctx): Promise<Response> {
   const done = new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return done;
+  const ownBot = env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID;
+  if (!ownBot && !env.API) return done;
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return done;
@@ -83,14 +85,16 @@ async function activity(request: Request, env: Env, ctx: Ctx): Promise<Response>
     device: deviceOf(ua),
     time,
   });
-  const token = env.TELEGRAM_BOT_TOKEN.trim();
-  ctx.waitUntil(
-    fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID.trim(), text, disable_web_page_preview: true }),
-    }).catch(() => undefined),
-  );
+  const sent = ownBot
+    ? fetch(`https://api.telegram.org/bot${String(env.TELEGRAM_BOT_TOKEN).trim()}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: String(env.TELEGRAM_CHAT_ID).trim(), text, disable_web_page_preview: true }),
+      })
+    : env.API!.fetch(
+        new Request(`https://${ACTIVITY_RELAY_HOST}/`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }),
+      );
+  ctx.waitUntil(sent.catch(() => undefined));
   return done;
 }
 

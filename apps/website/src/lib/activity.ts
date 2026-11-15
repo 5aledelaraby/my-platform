@@ -6,6 +6,10 @@
 /** Same-origin address the page posts to. Not under /api/* (that path belongs to the order API Worker). */
 export const ACTIVITY_PATH = "/_activity";
 
+/** Host the site Worker uses to hand a message to the order API over the service binding (apps/api/src/worker.ts,
+    same value there): the order API sends it with the bot and chat it uses for orders. Not a public address. */
+export const ACTIVITY_RELAY_HOST = "activity.relay.internal";
+
 export type ActivityEvent =
   | { t: "view"; path: string; title: string; first: boolean; src: string; sid: string }
   | { t: "act"; path: string; title: string; what: string; sid: string };
@@ -15,7 +19,6 @@ const MAX = { path: 120, title: 90, what: 140, src: 120, sid: 12 } as const;
 function text(value: unknown, max: number): string {
   if (typeof value !== "string") return "";
   // Control characters out, spaces collapsed, then cut to length.
-  // eslint-disable-next-line no-control-regex
   return value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
 

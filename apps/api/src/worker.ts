@@ -64,6 +64,30 @@ interface Ctx {
   waitUntil(work: Promise<unknown>): void;
 }
 
+/**
+ * Visit and action notices from the site Worker (apps/website/src/worker.ts, owner 2026-11-16), relayed over the
+ * service binding so they reach the same Telegram bot and chat as the orders. The host below is not on any public
+ * route of this Worker, so only the site Worker can reach it. The site Worker writes the message; this only sends it.
+ */
+export const ACTIVITY_RELAY_HOST = "activity.relay.internal";
+async function relayActivity(request: Request, token: string | undefined, chatId: string | undefined, ctx?: Ctx): Promise<Response> {
+  const done = new Response(null, { status: 204 });
+  if (request.method !== "POST" || !token || !chatId) return done;
+  let text = "";
+  try {
+    const body = (await request.json()) as { text?: unknown };
+    text = typeof body.text === "string" ? body.text.slice(0, 4000) : "";
+  } catch {
+    text = "";
+  }
+  if (!text) return done;
+  // eslint-disable-next-line no-console
+  const work = telegramSender(token, chatId)(text).catch((e: unknown) => console.error("activity_error", e instanceof Error ? e.message : "unknown"));
+  if (ctx) ctx.waitUntil(work);
+  else await work;
+  return done;
+}
+
 /** Cron schedules (wrangler.toml [triggers]); scheduled.ts has the jobs. */
 export const DAILY_BACKUP_CRON = "0 1 * * *";
 export const HOURLY_WATCH_CRON = "0 * * * *";
@@ -98,6 +122,7 @@ export default {
   fetch(request: Request, env: Env, ctx?: Ctx): Promise<Response> {
     const token = env.TELEGRAM_BOT_TOKEN?.trim();
     const chatId = env.TELEGRAM_CHAT_ID?.trim();
+    if (new URL(request.url).hostname === ACTIVITY_RELAY_HOST) return relayActivity(request, token, chatId, ctx);
     // Staging never shares the live database: its requests use DB_STAGING, and without it they are refused.
     const stagingHost = env.STAGING_HOST?.trim().toLowerCase();
     const onStaging = !!stagingHost && new URL(request.url).hostname === stagingHost;
