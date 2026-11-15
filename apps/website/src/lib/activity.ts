@@ -1,0 +1,106 @@
+// Visit and action notices for the owner (owner, 2026-11-16: "every visit and every action on the site sends me a
+// Telegram message"). The page script (scripts/activity.ts) posts a small JSON body to ACTIVITY_PATH; the site Worker
+// checks it here, adds what Cloudflare knows about the request (city, network, device) and sends one short message.
+// Nothing is sent for a visitor who chose "Reject" in Cookie settings, nor for search engines and other robots.
+
+/** Same-origin address the page posts to. Not under /api/* (that path belongs to the order API Worker). */
+export const ACTIVITY_PATH = "/_activity";
+
+export type ActivityEvent =
+  | { t: "view"; path: string; title: string; first: boolean; src: string; sid: string }
+  | { t: "act"; path: string; title: string; what: string; sid: string };
+
+const MAX = { path: 120, title: 90, what: 140, src: 120, sid: 12 } as const;
+
+function text(value: unknown, max: number): string {
+  if (typeof value !== "string") return "";
+  // Control characters out, spaces collapsed, then cut to length.
+  // eslint-disable-next-line no-control-regex
+  return value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+/** The event in a posted body, cleaned and cut to length, or null when the body is not one. */
+export function parseActivity(body: unknown): ActivityEvent | null {
+  if (!body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  const path = text(b["path"], MAX.path);
+  const sid = text(b["sid"], MAX.sid).replace(/[^a-z0-9]/gi, "");
+  if (!path.startsWith("/")) return null;
+  const title = text(b["title"], MAX.title);
+  if (b["t"] === "view") return { t: "view", path, title, first: b["first"] === true, src: text(b["src"], MAX.src), sid };
+  if (b["t"] === "act") {
+    const what = text(b["what"], MAX.what);
+    return what ? { t: "act", path, title, what, sid } : null;
+  }
+  return null;
+}
+
+/** Search engines, link previews, page-speed tests and other robots: no message for them. */
+export function isRobot(userAgent: string): boolean {
+  return !userAgent || /bot|crawl|spider|slurp|preview|lighthouse|pagespeed|headless|facebookexternalhit|whatsapp|telegram|curl|wget|python|node-fetch|axios/i.test(userAgent);
+}
+
+/** "iPhone, Safari" and the like, from the browser's user agent. */
+export function deviceOf(ua: string): string {
+  const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android"
+    : /Windows/.test(ua) ? "Windows" : /Mac OS X|Macintosh/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "Other system";
+  const browser = /FBAN|FBAV|FB_IAB/.test(ua) ? "Facebook app" : /Instagram/.test(ua) ? "Instagram app"
+    : /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /OPR\//.test(ua) ? "Opera"
+    : /CriOS|Chrome\//.test(ua) ? "Chrome" : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "other browser";
+  return `${os}, ${browser}`;
+}
+
+/** Where a visit came from (Arabic, like the order messages), from the landing address and the referring site. */
+export function sourceOf(search: string, referrer: string): string {
+  const q = new URLSearchParams(search);
+  const campaign = q.get("utm_campaign");
+  const tail = campaign ? ` (حملة: ${campaign})` : "";
+  const utm = (q.get("utm_source") ?? "").toLowerCase();
+  if (q.has("fbclid") || /facebook|fb|meta|instagram|ig/.test(utm)) return `فيسبوك / إنستجرام (إعلان أو بوست)${tail}`;
+  if (q.has("gclid") || q.has("gbraid") || q.has("wbraid") || /google/.test(utm)) return `إعلان جوجل${tail}`;
+  if (q.has("ttclid") || /tiktok/.test(utm)) return `تيك توك${tail}`;
+  if (q.has("ScCid") || /snap/.test(utm)) return `سناب شات${tail}`;
+  if (utm) return `${utm}${tail}`;
+  let host = "";
+  try {
+    host = referrer ? new URL(referrer).hostname.replace(/^www\./, "") : "";
+  } catch {
+    host = "";
+  }
+  if (!host) return "مباشر (كتب العنوان، أو لينك محفوظ، أو من تطبيق)";
+  if (/(^|\.)google\./.test(host)) return "بحث جوجل";
+  if (/bing\.com|yahoo\.|duckduckgo/.test(host)) return `بحث (${host})`;
+  if (/facebook\.com|fb\.com|instagram\.com/.test(host)) return `فيسبوك / إنستجرام (${host})`;
+  if (/whatsapp/.test(host)) return "واتساب";
+  if (/tiktok/.test(host)) return "تيك توك";
+  return `لينك من ${host}`;
+}
+
+export interface RequestFacts {
+  staging: boolean;
+  city?: string | undefined;
+  country?: string | undefined;
+  network?: string | undefined;
+  device: string;
+  /** Time in Cairo, already formatted. */
+  time: string;
+}
+
+/** First line of every message from staging, so a test visit is never taken for a real one. */
+export const ACTIVITY_STAGING_TAG = "🧪 تجربة من موقع الـ staging";
+
+/** The Telegram message for one event: a few short lines, in Arabic like the order messages. */
+export function activityMessage(e: ActivityEvent, f: RequestFacts): string {
+  const head = e.t === "view" ? (e.first ? `👀 زائر جديد فتح ${e.path}` : `📄 فتح ${e.path}`) : `👆 ${e.what}`;
+  const place = [f.city, f.country].filter(Boolean).join("، ") || "مكان غير معروف";
+  return [
+    f.staging && ACTIVITY_STAGING_TAG,
+    head,
+    e.title && `الصفحة: ${e.title}${e.t === "act" ? ` (${e.path})` : ""}`,
+    e.t === "view" && e.first && e.src && `جاي من: ${e.src}`,
+    `🕒 ${f.time} بتوقيت القاهرة · 📍 ${place}${f.network ? ` · ${f.network}` : ""}`,
+    `📱 ${f.device}${e.sid ? ` · زيارة رقم ${e.sid}` : ""}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}

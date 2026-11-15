@@ -7,6 +7,7 @@
 import { catalog } from "@platform/commerce";
 import { designPath, hideSoldOut, isSoldOut, productFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "./lib/availability.ts";
 import { AR_FEED_PATH, FEED_PATH, LOCAL_FEED_PATH, feedWithStock } from "./lib/feed.ts";
+import { ACTIVITY_PATH, activityMessage, deviceOf, isRobot, parseActivity } from "./lib/activity.ts";
 
 /** The slice of a Workers service binding / assets binding this code uses. */
 interface Fetcher {
@@ -18,6 +19,79 @@ export interface Env {
   ASSETS: Fetcher;
   /** The order API Worker (wrangler.toml [[services]]), for GET /api/stock. */
   API?: Fetcher;
+  /** Visit and action notices (lib/activity.ts): Cloudflare secrets of this Worker, never in the repo. Without
+      both, notices are skipped and the site works as before. */
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
+  /** Workers Rate Limiting (wrangler.toml): notices per visitor per minute. */
+  ACTIVITY_LIMIT?: { limit(o: { key: string }): Promise<{ success: boolean }> };
+}
+
+/** The slice of the Workers execution context this code uses. */
+interface Ctx {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+/** The same notice from the same visit is sent once (per Worker instance, a few seconds). */
+const recent = new Map<string, number>();
+function repeated(key: string, ms: number): boolean {
+  const now = Date.now();
+  if (now - (recent.get(key) ?? 0) < ms) return true;
+  recent.set(key, now);
+  if (recent.size > 2000) recent.clear();
+  return false;
+}
+
+/**
+ * POST /_activity: one visit or action notice from a page of this site (scripts/activity.ts). Always answers 204 so
+ * the page learns nothing; the Telegram message is sent in the background. Skipped for robots, for other sites'
+ * pages, for anything over the per-visitor limit, and when the secrets are not set.
+ */
+async function activity(request: Request, env: Env, ctx: Ctx): Promise<Response> {
+  const done = new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return done;
+  const url = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return done;
+  const ua = request.headers.get("User-Agent") ?? "";
+  if (isRobot(ua)) return done;
+  const raw = await request.text();
+  if (raw.length > 2000) return done;
+  let event;
+  try {
+    event = parseActivity(JSON.parse(raw));
+  } catch {
+    event = null;
+  }
+  if (!event) return done;
+  const ip = request.headers.get("CF-Connecting-IP") ?? "";
+  if (repeated(`${ip}|${event.sid}|${event.t === "act" ? event.what : event.path}`, 4000)) return done;
+  if (env.ACTIVITY_LIMIT && ip) {
+    try {
+      if (!(await env.ACTIVITY_LIMIT.limit({ key: ip })).success) return done;
+    } catch {
+      /* limiter unavailable: the per-instance check above still applies */
+    }
+  }
+  const cf = (request as Request & { cf?: { city?: string; country?: string; asOrganization?: string } }).cf;
+  const time = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeStyle: "medium", timeZone: "Africa/Cairo" }).format(new Date());
+  const text = activityMessage(event, {
+    staging: !url.hostname.endsWith("vicuna-eg.com") || url.hostname.startsWith("staging."),
+    city: cf?.city,
+    country: cf?.country,
+    network: cf?.asOrganization,
+    device: deviceOf(ua),
+    time,
+  });
+  const token = env.TELEGRAM_BOT_TOKEN.trim();
+  ctx.waitUntil(
+    fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID.trim(), text, disable_web_page_preview: true }),
+    }).catch(() => undefined),
+  );
+  return done;
 }
 
 const STOCK_TIMEOUT_MS = 1500;
@@ -110,8 +184,12 @@ export function permanentSlash(res: Response, url: URL): Response {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === ACTIVITY_PATH) {
+      if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
+      return activity(request, env, ctx);
+    }
     // The site is English only at the root (owner, 2026-10-19): the old /en/ addresses move there for good.
     const enMove = englishRootRedirect(url) ?? shortcutRedirect(url);
     if (enMove) return new Response(null, { status: 301, headers: { Location: enMove, "Cache-Control": "public, max-age=86400" } });

@@ -37,10 +37,12 @@ ${li("__cf_bm, cf_clearance", "Cloudflare", "protect the website from attacks an
 
 <h2>3. Analytics and advertising</h2>
 <p>We use these tools to understand how the website is used and to show and measure our ads. They record the pages and products you view, what you add to the cart and your orders (number and value). Each company uses this data under its own privacy policy.</p>
+<p>Vicuna also receives a short private note for each page you open and each link or button you press (the page, your approximate city, internet provider and device type).</p>
 <ul>
+${li("vicuna-visit", "Vicuna, session storage", "a random visit number, so the pages of one visit can be grouped in those notes.", "Deleted when you close the tab.")}
 ${tagItemsEn()}
 </ul>
-<p>If you choose "Reject" in "Cookie settings", these tools stop and their cookies are deleted from our website${tracking.meta ? ", and our server does not send your purchase to Meta" : ""}. It does not affect your purchase.</p>
+<p>If you choose "Reject" in "Cookie settings", these tools and the visit notes stop and the tools' cookies are deleted from our website${tracking.meta ? ", and our server does not send your purchase to Meta" : ""}. It does not affect your purchase.</p>
 
 <h2>4. How to change your choice</h2>
 <ul>

@@ -28,6 +28,17 @@ run_worker_first = ["/*", "!/_astro/*", "!/img/*", "!/video/*", "!/fonts/*", "!/
 binding = "API"
 service = "vicuna-api"
 
+# Visit and action notices to the owner's Telegram (POST /_activity, lib/activity.ts): at most 40 per visitor per
+# minute. The bot token and chat id are secrets of this Worker (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID), set in the
+# Cloudflare dashboard, never here.
+[[ratelimits]]
+name = "ACTIVITY_LIMIT"
+namespace_id = "2201"
+
+  [ratelimits.simple]
+  limit = 40
+  period = 60
+
 # The public site. Its Workers Builds project deploys `main` only, so nothing reaches vicuna-eg.com before the owner
 # says "publish to the public". Routes, workers_dev and bindings are written again here: an environment does not
 # inherit them. The assets and the Worker code are the same as staging's; only the build (DEPLOY_ENV) differs.
@@ -39,3 +50,11 @@ preview_urls = false
 [[env.production.services]]
 binding = "API"
 service = "vicuna-api"
+
+[[env.production.ratelimits]]
+name = "ACTIVITY_LIMIT"
+namespace_id = "2201"
+
+  [env.production.ratelimits.simple]
+  limit = 40
+  period = 60

@@ -131,5 +131,10 @@ const announce = ar ? `شحن مجاني من ${formatEgp(SHIPPING.freeOver)} ج
         });
       }
     </script>
+    <script>
+      // Visit and action notices to the owner's Telegram (scripts/activity.ts); none after "Reject" in Cookie settings.
+      import { initActivity } from "../scripts/activity.ts";
+      initActivity();
+    </script>
   </body>
 </html>
