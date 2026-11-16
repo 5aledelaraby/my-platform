@@ -10,15 +10,15 @@ const { lang } = Astro.props;
 const ar = lang === "ar";
 const title = ar ? "من نحن | فيكونا ديزاينز" : "About us | Vicuna Designs";
 const description = ar
-  ? "فيكونا ديزاينز علامة مصرية مقرها القاهرة، تعمل في التصميم: من المنتجات المصنوعة يدويًا إلى تصميم المواقع الإلكترونية وبنائها."
-  : "Vicuna Designs is an Egyptian brand based in Cairo working across design, from handmade products to designing and building websites.";
+  ? "فيكونا ديزاينز علامة مصرية ومستورد مقرها القاهرة: أحزمة خصر حريمي من جلود مستوردة، وتصميم المواقع الإلكترونية وبناؤها."
+  : "Vicuna Designs is an Egyptian brand and importer based in Cairo: women's waist belts made from imported leathers, and websites we design and build.";
 const work = ar
   ? [
-      { t: "المنتجات والإكسسوارات", d: "نصمّم ونصنع بأيدينا. أول ما بدأنا به: أحزمة الخصر.", href: beltsUrl(lang) },
+      { t: "المنتجات والإكسسوارات", d: "نصمّم أحزمة الخصر ونستورد جلودها، ويُصنع بعضها في مصر وبعضها خارجها. أول ما بدأنا به: أحزمة الخصر.", href: beltsUrl(lang) },
       { t: "تصميم المواقع وبناؤها", d: "نصمّم المواقع الإلكترونية ونبنيها: سريعة وواضحة وسهلة الاستخدام." },
     ]
   : [
-      { t: "Products and accessories", d: "We design and make by hand. Where we started: waist belts.", href: beltsUrl(lang) },
+      { t: "Products and accessories", d: "We design waist belts and import their leathers; some are made in Egypt and some abroad. Where we started: waist belts.", href: beltsUrl(lang) },
       { t: "Website design and building", d: "We design and build websites: fast, clear and easy to use." },
     ];
 ---
