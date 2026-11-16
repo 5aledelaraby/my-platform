@@ -31,6 +31,8 @@ export const site = {
   handlingDays: [0, 1] as const,
   transitDays: [1, 2] as const,
   returnDays: 14,
+  /** Warranty against manufacturing defects, in months from delivery (owner, 2026-11-16: one year). */
+  warrantyMonths: 12,
   /** Days from delivery to report a defect or a wrong item (Law 181/2018, Art. 21). */
   defectDays: 30,
   /** With no agreed date, an order not delivered within this many days may be cancelled at no cost (Art. 40). */

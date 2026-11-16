@@ -96,6 +96,24 @@ export function searchName(lang: Lang, p: CatalogProduct): string {
   if (p.style === "thin-tie") return `حزام ${shade} برباط رفيع`;
   return `حزام ${getStyle(p.style).name} ${shade}`;
 }
+/**
+ * What people search for, for each design (owner, 2026-11-16: page titles that start with the search words, like the
+ * big belt shops). Arabic keeps "حزام خصر" (brand wording rule). Used at the start of the product page title.
+ */
+const SEARCH_PHRASE: Readonly<Record<string, Record<Lang, string>>> = {
+  pattern: { en: "Wide Waist Belt with a Signature Pattern", ar: "حزام خصر عريض بنقشة مميزة" },
+  lace: { en: "Lace Waist Belt for Dresses", ar: "حزام خصر دانتيل للفستان" },
+  "wide-tie": { en: "Wide Waist Belt with Wide Tie for Dresses", ar: "حزام خصر عريض برباط للفستان" },
+  "thin-tie": { en: "Wide Waist Belt with Thin Tie", ar: "حزام خصر عريض برباط رفيع" },
+  ruffle: { en: "Ruffle Waist Belt with Elastic", ar: "حزام خصر كشكشة بأستك" },
+};
+
+/** The product page's <title>: the search words for its design, its colour, then the brand. */
+export function productTitle(lang: Lang, p: CatalogProduct): string {
+  const phrase = SEARCH_PHRASE[p.style]?.[lang];
+  if (!phrase) throw new Error(`Missing search phrase for design ${p.style}`);
+  return lang === "ar" ? `${phrase} – ${shadeName(lang, p)} | فيكونا` : `${phrase} – ${shadeName(lang, p)} | Vicuna`;
+}
 export const price = (id: string): string => formatEgp(getStyle(id).price);
 export const priceOfProduct = (p: CatalogProduct): string => formatEgp(priceOf(p));
 /** True when some products of the style cost more than its base price (patterned belts). */

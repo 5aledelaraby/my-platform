@@ -41,6 +41,7 @@ export const returnsEn: PolicyDoc = {
 <li>If an item is faulty, or you received a different style, colour or size from what you ordered, contact us within ${site.defectDays} days of delivery with a photo of the item.</li>
 <li>We send a replacement, or refund the full amount <b>including shipping</b>, as you prefer.</li>
 <li>All shipping costs in this case are ours.</li>
+<li>Every belt has a ${site.warrantyMonths / 12}-year warranty against manufacturing defects, counted from delivery: we repair or replace it free of charge. Normal wear and damage from misuse are not covered.</li>
 </ul>
 
 <h2>Colours and photos</h2>

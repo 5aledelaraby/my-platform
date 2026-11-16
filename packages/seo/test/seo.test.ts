@@ -187,6 +187,12 @@ describe("productJsonLd: product details", () => {
     assert.equal((data["offers"] as Record<string, unknown>)["itemCondition"], "https://schema.org/NewCondition");
   });
 
+  it("adds the warranty to the offer only when given", () => {
+    assert.equal("warranty" in (productJsonLd(base)["offers"] as Record<string, unknown>), false);
+    const offers = productJsonLd({ ...base, warrantyMonths: 12 })["offers"] as Record<string, unknown>;
+    assert.deepEqual(offers["warranty"], { "@type": "WarrantyPromise", durationOfWarranty: { "@type": "QuantitativeValue", value: 12, unitCode: "MON" } });
+  });
+
   it("adds the MPN and the GTIN only when given", () => {
     const plain = productJsonLd(base);
     assert.equal("mpn" in plain || "gtin" in plain, false);

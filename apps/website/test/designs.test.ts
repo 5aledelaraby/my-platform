@@ -50,8 +50,24 @@ describe("product page info rows (listing style)", () => {
       }
     }
     const wide = productRows("en", catalog.products.find((p) => p.id === "wide-tie-white")!);
-    assert.deepEqual(wide.map((r) => r.title), ["Features", "Material", "Size", "How to wear it", "Occasions", "Colours", "Craft", "Delivery and returns"]);
+    assert.deepEqual(wide.map((r) => r.title), ["Features", "Material", "Size", "How to wear it", "Occasions", "Colours", "Care", "Craft", "Delivery and returns", "Warranty"]);
     assert.match(wide.find((r) => r.title === "Size")!.text, /^14 cm wide, 140 cm long\./);
     assert.ok(wide.find((r) => r.title === "Occasions")!.links!.every((l) => l.href.startsWith("/collections/vicuna-belts/")));
+  });
+});
+
+describe("product page titles", () => {
+  it("start with the design's search words, then the colour and the brand; unique and at most 70 characters", async () => {
+    const { productTitle } = await import("../src/store.ts");
+    const { catalog } = await import("@platform/commerce");
+    for (const lang of ["en", "ar"] as const) {
+      const titles = catalog.products.map((p) => productTitle(lang, p));
+      assert.equal(new Set(titles).size, titles.length, lang);
+      for (const t of titles) {
+        assert.ok(t.length <= 70, t);
+        assert.ok(lang === "en" ? / Waist Belt .* \| Vicuna$/.test(t) : /^حزام خصر .* \| فيكونا$/.test(t), t);
+      }
+    }
+    assert.equal(productTitle("en", catalog.products.find((p) => p.id === "wide-tie-white")!), "Wide Waist Belt with Wide Tie for Dresses – White | Vicuna");
   });
 });

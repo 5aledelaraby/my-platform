@@ -121,6 +121,8 @@ export interface ProductInput {
   measurements?: ReadonlyArray<{ name: string; value: number; unitCode: string }>;
   /** The id shared by the colours of one design, so search engines see them as variants of one product. */
   groupId?: string;
+  /** Warranty length in months (Offer warranty, WarrantyPromise). */
+  warrantyMonths?: number;
   /** Manufacturer part number (the brand's own model number for its own products). */
   mpn?: string;
   /** The real barcode (GTIN-8/12/13/14), only when there is one. */
@@ -173,6 +175,9 @@ export function productJsonLd(input: ProductInput): JsonLd {
       price: input.price.toFixed(2),
       priceCurrency: input.currency,
       ...(input.isNew ? { itemCondition: "https://schema.org/NewCondition" } : {}),
+      ...(input.warrantyMonths
+        ? { warranty: { "@type": "WarrantyPromise", durationOfWarranty: { "@type": "QuantitativeValue", value: input.warrantyMonths, unitCode: "MON" } } }
+        : {}),
       availability: input.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       ...(input.shipping?.length
         ? {

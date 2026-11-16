@@ -5,6 +5,7 @@ title: "Waist belts: a guide to sizes and materials"
 slug: "waist-belt-size-and-material-guide"
 description: "Waist belt sizes, how to measure for a custom size, the materials we use (plain PU leather, lace and croc), how to care for each, and a quick comparison."
 datePublished: "2026-10-20"
+dateModified: "2026-11-16"
 image: "/img/looks/thin-tie-camel-1200.webp"
 imageWidth: 1200
 imageHeight: 1500
@@ -20,7 +21,25 @@ The first thing to know is that all our belts tie: no buckles and no holes. That
 
 ### The sizes
 
-The [Wide Tie](/collections/vicuna-belts/wide-tie/) is 14 cm wide and 140 cm long, the [Thin Tie](/collections/vicuna-belts/thin-tie/) is 10 cm wide and 90 cm around the waist, and the [Ruffle](/collections/vicuna-belts/ruffle/) has elastic inside for an exact fit at the waist. Because the belts tie rather than close on a set hole, they fit most bodies: with a small waist you keep longer ends for the bow, with a larger one you tie with shorter ends.
+| Design | Width | Length |
+|---|---|---|
+| [Signature Pattern](/collections/vicuna-belts/pattern/) | 15 cm | 180 cm |
+| [Wide Tie](/collections/vicuna-belts/wide-tie/) | 14 cm | 140 cm |
+| [Ruffle](/collections/vicuna-belts/ruffle/) | 12 cm | 60 cm, and the elastic inside stretches it to 140 cm for an exact fit |
+| [Thin Tie](/collections/vicuna-belts/thin-tie/) | 10 cm | 90 cm around the waist |
+| [Lace](/collections/vicuna-belts/lace/) | 10 cm | 90 cm |
+
+Because the belts tie rather than close on a set hole, they fit most bodies: with a small waist you keep longer ends for the bow, with a larger one you tie with shorter ends.
+
+### Which width suits you?
+
+The width decides how much of the waist the belt covers, and so how strong it looks.
+
+- **10 cm (Thin Tie, Lace):** defines the waist softly. Easy over a fitted dress, a shirt dress or a blouse with a skirt, and a good choice if your torso is short or you want a belt for every day.
+- **12 cm (Ruffle):** a little wider, with ruffles that add movement, and the elastic takes it exactly to your waist size.
+- **14 to 15 cm (Wide Tie, Signature Pattern):** the belt becomes the main piece. Best over long, flowing dresses, an abaya or a kimono, and on a longer torso.
+
+Whatever the width, wear it at the narrowest point of your waist. With a high-waisted skirt or trousers, a narrower belt sits better.
 
 ### Want a custom size?
 
@@ -64,17 +83,17 @@ To store, roll the belt loosely or hang it flat rather than folding it, and keep
 
 | Design | Width and shape | Best for |
 |---|---|---|
-| [Signature Pattern](/collections/vicuna-belts/pattern/) | A wide belt with a raised pattern, tied with a slim strap | Looks that want one special piece |
+| [Signature Pattern](/collections/vicuna-belts/pattern/) | 15 cm wide, a raised pattern, tied with a slim strap | Looks that want one special piece |
 | Thin Tie | 10 cm wide, a slim strap tied in a small bow or knot | Every day and work; croc for a bold touch |
 | Wide Tie | 14 cm wide, a wide strap tied in a big bow, a knot or a braid | Dresses and feminine looks |
-| Ruffle | Ruffles above and below, tied in the middle | Standout looks |
-| Lace | Lace on a leather lining with a slim strap | Occasions and evenings |
+| Ruffle | 12 cm wide, ruffles above and below, elastic inside, tied in the middle | Standout looks |
+| Lace | 10 cm wide, lace on a leather lining with a slim strap | Occasions and evenings |
 
 Each belt's price is on its page in [all waist belts](/collections/vicuna-belts/).
 
 ## Shipping and returns
 
-We deliver to every governorate in Egypt within 3 working days, or you can collect your order from us in Nasr City for free. Pay cash on delivery or online with PayPal or a card. You have 14 days to return a belt. All the details are on the [shipping](/shipping/) and [returns](/returns/) pages.
+We deliver to every governorate in Egypt within 3 working days, or you can collect your order from us in Nasr City for free. Pay cash on delivery or online with PayPal or a card. You have 14 days to return a belt, and every belt has a one-year warranty against manufacturing defects. All the details are on the [shipping](/shipping/) and [returns](/returns/) pages.
 
 ## Need help choosing?
 

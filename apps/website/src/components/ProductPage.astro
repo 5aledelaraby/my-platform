@@ -2,7 +2,7 @@
 import { breadcrumbJsonLd, productJsonLd, serializeJsonLd } from "@platform/seo";
 import Base from "../layouts/Base.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
-import { beltsUrl, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productsOfStyle, searchName, shadeName, styleText, styles } from "../store.ts";
+import { beltsUrl, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productTitle, productsOfStyle, searchName, shadeName, styleText, styles } from "../store.ts";
 import { PIASTERS_PER_EGP, SHIPPING, priceOf } from "@platform/commerce";
 import type { CatalogProduct } from "@platform/commerce";
 import ProductCard from "./ProductCard.astro";
@@ -37,7 +37,7 @@ const related = styles.filter((x) => x.id !== product.style).slice(0, 4).map((x)
 // Material, size, craft and delivery: the same rows the design pages show (lib/design-copy.ts).
 const info = productRows(lang, product);
 const seoName = searchName(lang, product);
-const title = ar ? `${seoName} | حزام وسط حريمي | فيكونا` : `${name} | Women's waist belt | Vicuna`;
+const title = productTitle(lang, product);
 const description = ar
   ? `${seoName} من فيكونا، جلد PU مستورد، بسعر ${priceOfProduct(product)} جنيه. توصيل لكل مصر خلال ${site.deliveryDays} أيام عمل واسترجاع خلال ${site.returnDays} يوم.`
   : `${name} women's waist belt in imported PU leather by Vicuna, ${priceOfProduct(product)} EGP. Delivery across Egypt in ${site.deliveryDays} working days, ${site.returnDays}-day returns.`;
@@ -70,6 +70,7 @@ const jsonLd = serializeJsonLd([
     // As the design text says: lace is embroidered on a PU leather lining; every other design is PU leather.
     material: product.style === "lace" ? (ar ? "دانتيل على بطانة من جلد PU" : "Lace on a PU leather lining") : ar ? "جلد PU" : "PU leather",
     isNew: true,
+    warrantyMonths: site.warrantyMonths,
     groupId: product.style,
     measurements,
     // The same audience and category as the Merchant Center feed (lib/feed.ts).
@@ -110,7 +111,7 @@ const colourData = siblings.map((p) => {
     image: imageOf(p),
     hex: p.hex,
     srcset: srcsetOf(p),
-    title: ar ? `${searchName(lang, p)} | حزام وسط حريمي | فيكونا` : `${n} | Women's waist belt | Vicuna`,
+    title: productTitle(lang, p),
     wa: waFor(p),
     looks: looksOf(p),
     lookAlt: ar ? `${n} على الخصر` : `${n}, worn at the waist`,
@@ -177,7 +178,9 @@ const wa = whatsappUrl(orderText);
         <button type="button" class="btn btn-block bag-cta" data-add={product.id}>{ar ? "أضيفي للسلة" : "Add to cart"}</button>
         <a class="btn btn-white btn-block" data-pdp-wa href={wa} rel="noopener noreferrer">{ar ? "اطلبي على واتساب" : "Order on WhatsApp"}</a>
       </div>
-      <p class="pdp-trust">{ar ? "الدفع عند الاستلام أو بالكارت · توصيل لكل المحافظات" : "Cash on delivery or card · Delivery across Egypt"}</p>
+      <p class="pdp-trust">{ar
+        ? `ضمان سنة · استرجاع مجاني خلال ${site.returnDays} يومًا · الدفع عند الاستلام أو بالكارت · توصيل لكل المحافظات`
+        : `One-year warranty · Free ${site.returnDays}-day returns · Cash on delivery or card · Delivery across Egypt`}</p>
       <div class="more-info">
         <h2>{ar ? "معلومات أكتر" : "More info"}</h2>
         {info.map((row, i) => (
