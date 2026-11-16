@@ -4,6 +4,7 @@ import {
   articleJsonLd,
   buildSitemapXml,
   canonicalUrl,
+  faqPageJsonLd,
   organizationJsonLd,
   parseDeployEnvironment,
   productJsonLd,
@@ -165,7 +166,46 @@ describe("productListJsonLd / withoutListed", () => {
   });
 });
 
+describe("productJsonLd: product details", () => {
+  const base = { name: "Belt", description: "d", url: "https://vicuna-eg.com/p/", images: ["i"], sku: "s", brand: "Vicuna", price: 200, currency: "EGP", inStock: true };
+  it("adds colour, material, condition, measurements and the variant group only when given", () => {
+    const plain = productJsonLd(base);
+    for (const k of ["color", "material", "additionalProperty", "inProductGroupWithID"]) assert.equal(k in plain, false, k);
+    assert.equal("itemCondition" in (plain["offers"] as Record<string, unknown>), false);
+    const data = productJsonLd({
+      ...base,
+      color: "White",
+      material: "PU leather",
+      isNew: true,
+      groupId: "wide-tie",
+      measurements: [{ name: "Width", value: 14, unitCode: "CMT" }],
+    });
+    assert.equal(data["color"], "White");
+    assert.equal(data["material"], "PU leather");
+    assert.equal(data["inProductGroupWithID"], "wide-tie");
+    assert.deepEqual(data["additionalProperty"], [{ "@type": "PropertyValue", name: "Width", value: 14, unitCode: "CMT" }]);
+    assert.equal((data["offers"] as Record<string, unknown>)["itemCondition"], "https://schema.org/NewCondition");
+  });
+});
+
+describe("faqPageJsonLd", () => {
+  it("lists each question with its answer", () => {
+    assert.deepEqual(faqPageJsonLd([{ question: "Q?", answer: "A." }], "https://vicuna-eg.com/faq/"), {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      url: "https://vicuna-eg.com/faq/",
+      mainEntity: [{ "@type": "Question", name: "Q?", acceptedAnswer: { "@type": "Answer", text: "A." } }],
+    });
+  });
+});
+
 describe("organizationJsonLd", () => {
+  it("adds the description and the countries served when given", () => {
+    const data = organizationJsonLd({ name: "Vicuna", url: "https://vicuna-eg.com", logo: "l", description: "An Egyptian brand.", areaServed: ["EG"] });
+    assert.equal(data["description"], "An Egyptian brand.");
+    assert.deepEqual(data["areaServed"], [{ "@type": "Country", name: "EG" }]);
+    assert.equal("description" in organizationJsonLd({ name: "V", url: "u", logo: "l" }), false);
+  });
   it("includes the legal name and address when given, and no sameAs unless given", () => {
     const data = organizationJsonLd({
       name: "فيكونا",

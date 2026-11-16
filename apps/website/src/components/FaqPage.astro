@@ -2,6 +2,7 @@
 // /faq/: common questions in one place. Numbers come from site.ts and @platform/commerce; the belts questions are the
 // same ones shown on the belts page (home-copy.ts).
 import { SHIPPING, formatEgp } from "@platform/commerce";
+import { faqPageJsonLd, serializeJsonLd } from "@platform/seo";
 import Base from "../layouts/Base.astro";
 import { homeCopy } from "../home-copy.ts";
 import { policyPath } from "../policies/index.ts";
@@ -83,9 +84,13 @@ const groups = ar
         items: [{ q: "When can I reach you?", a: `On WhatsApp or by phone, ${site.supportHours.en}.` }],
       },
     ];
+// The same questions and answers as visible text, for search engines and AI answers (FAQPage).
+const jsonLd = serializeJsonLd([
+  faqPageJsonLd(groups.flatMap((g) => g.items.map((f) => ({ question: f.q, answer: f.a }))), `${site.url}${langPath(lang, "/faq/")}`),
+]);
 ---
 
-<Base title={title} description={description} lang={lang}>
+<Base title={title} description={description} lang={lang} jsonLd={jsonLd}>
   <section class="wrap faq-page">
     <h1>{ar ? "الأسئلة الشائعة" : "Frequently asked questions"}</h1>
     {groups.map((g) => (

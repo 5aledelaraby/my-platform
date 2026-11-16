@@ -11,6 +11,7 @@ import Icon from "./ui/Icon.astro";
 import { langPath, site, whatsappUrl } from "../site.ts";
 import { filmOf, looksOf } from "../lib/looks.ts";
 import { infoRows } from "../lib/design-copy.ts";
+import { designOf } from "../lib/designs.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang; product: CatalogProduct }
@@ -46,14 +47,27 @@ const crumbs = [
   { name: st.name, href: beltsUrl(lang, product.style) },
   { name: name },
 ];
+// Measurements the owner gave for this design (lib/designs.ts), the same ones the page shows.
+const cm = designOf(product.style).cm ?? {};
+const measurements = [
+  ...(cm.width ? [{ name: ar ? "العرض" : "Width", value: cm.width, unitCode: "CMT" }] : []),
+  ...(cm.length ? [{ name: ar ? "الطول" : "Length", value: cm.length, unitCode: "CMT" }] : []),
+];
 const jsonLd = serializeJsonLd([
   productJsonLd({
     name,
     description: st.intro,
     url,
-    images: [`${site.url}${imageOf(product)}`],
+    // The belt photo, then the on-model photos shown on the page (largest copy).
+    images: [`${site.url}${imageOf(product)}`, ...looks.map((l) => `${site.url}${l.src.replace(/-640\.webp$/, "-1200.webp")}`)],
     sku: product.id,
     brand: "Vicuna",
+    color: shadeName(lang, product),
+    // As the design text says: lace is embroidered on a PU leather lining; every other design is PU leather.
+    material: product.style === "lace" ? (ar ? "دانتيل على بطانة من جلد PU" : "Lace on a PU leather lining") : ar ? "جلد PU" : "PU leather",
+    isNew: true,
+    groupId: product.style,
+    measurements,
     price: Number(priceOfProduct(product)),
     currency: "EGP",
     // Built as in stock; the site Worker switches it to OutOfStock when the live stock is zero (ADR 0013).

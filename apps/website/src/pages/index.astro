@@ -18,6 +18,8 @@ const jsonLd = serializeJsonLd([
     address: site.addressParts,
     alternateName: site.brandNames.filter((n) => n !== site.nameEn),
     sameAs: site.social.map((s) => s.href),
+    description: site.descriptionEn,
+    areaServed: ["EG"],
   }),
   websiteJsonLd({ name: site.nameEn, url: site.url, language: "en", alternateName: site.brandNames.filter((n) => n !== site.nameEn) }),
 ]);

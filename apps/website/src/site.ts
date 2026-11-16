@@ -42,6 +42,9 @@ export const site = {
   maxWeightKg: 90,
   /** Every name the brand is searched by (structured data alternateName, so Google ties them to this site). */
   brandNames: ["Vicuna", "Vicuna Designs", "فيكونا", "فيكونا ديزاينز"],
+  /** One plain sentence on what Vicuna is, for the brand's structured data on the home pages (search engines, AI answers). */
+  descriptionEn: "Vicuna is an Egyptian brand of women's waist belts in PU leather, based in Nasr City, Cairo, delivering across Egypt.",
+  descriptionAr: "فيكونا براند مصري لأحزمة الخصر الحريمي من جلد PU، مقره مدينة نصر بالقاهرة، ويوصّل لكل محافظات مصر.",
   social: [
     { label: "TikTok", href: "https://www.tiktok.com/@elaraby_khaled" },
     // The profiles' final addresses: the old forms redirect (Snapchat /add/... -> /@..., Instagram adds the slash),

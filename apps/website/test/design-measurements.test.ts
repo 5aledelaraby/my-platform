@@ -1,0 +1,23 @@
+// The measurements in a product's structured data (designs.ts `cm`) are the same ones the page shows (`specs`).
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { designs } from "../src/lib/designs.ts";
+
+describe("design measurements", () => {
+  it("every number in cm appears in the visible sizes, in both languages", () => {
+    for (const [id, d] of Object.entries(designs)) {
+      if (d.cm?.width) {
+        assert.ok(d.specs.en.includes(`${d.cm.width} cm wide`), `${id} en width`);
+        assert.ok(d.specs.ar.includes(`العرض ${d.cm.width} سم`), `${id} ar width`);
+      }
+      if (d.cm?.length) {
+        assert.ok(d.specs.en.includes(`${d.cm.length} cm long`), `${id} en length`);
+        assert.ok(d.specs.ar.includes(`الطول ${d.cm.length} سم`), `${id} ar length`);
+      }
+    }
+  });
+  it("the wide tie is 14 cm wide and the thin tie 10 cm (owner, 2026-10-16)", () => {
+    assert.equal(designs["wide-tie"]?.cm?.width, 14);
+    assert.equal(designs["thin-tie"]?.cm?.width, 10);
+  });
+});

@@ -29,6 +29,10 @@ export interface OrganizationInput {
   sameAs?: readonly string[];
   /** Other names people search for the brand by (other spellings and languages). */
   alternateName?: readonly string[];
+  /** One plain sentence on what the business is and sells (search engines and AI answers read it). */
+  description?: string;
+  /** Where the business sells, as ISO 3166-1 alpha-2 country codes, e.g. ["EG"]. */
+  areaServed?: readonly string[];
 }
 
 export function organizationJsonLd(input: OrganizationInput): JsonLd {
@@ -44,6 +48,8 @@ export function organizationJsonLd(input: OrganizationInput): JsonLd {
     ...(input.telephone ? { telephone: input.telephone } : {}),
     ...(input.address ? { address: { "@type": "PostalAddress", ...input.address } } : {}),
     ...(input.sameAs?.length ? { sameAs: [...input.sameAs] } : {}),
+    ...(input.description ? { description: input.description } : {}),
+    ...(input.areaServed?.length ? { areaServed: input.areaServed.map((c) => ({ "@type": "Country", name: c })) } : {}),
   };
 }
 
@@ -105,6 +111,16 @@ export interface ProductInput {
   shipping?: ReadonlyArray<ShippingOption>;
   /** Return window in days from delivery, for a country; freeReturn = the shop pays the return shipping. */
   returnPolicy?: { country: string; days: number; freeReturn: boolean };
+  /** The colour as shown on the page, e.g. "White". */
+  color?: string;
+  /** The material as stated on the page, e.g. "PU leather". Only what the product really is. */
+  material?: string;
+  /** Sold new (Offer itemCondition NewCondition). */
+  isNew?: boolean;
+  /** Measurements the shop has given, e.g. { name: "Width", value: 14, unitCode: "CMT" } (UN/CEFACT unit codes). */
+  measurements?: ReadonlyArray<{ name: string; value: number; unitCode: string }>;
+  /** The id shared by the colours of one design, so search engines see them as variants of one product. */
+  groupId?: string;
 }
 
 export interface ShippingOption {
@@ -125,11 +141,18 @@ export function productJsonLd(input: ProductInput): JsonLd {
     image: [...input.images],
     sku: input.sku,
     brand: { "@type": "Brand", name: input.brand },
+    ...(input.color ? { color: input.color } : {}),
+    ...(input.material ? { material: input.material } : {}),
+    ...(input.groupId ? { inProductGroupWithID: input.groupId } : {}),
+    ...(input.measurements?.length
+      ? { additionalProperty: input.measurements.map((m) => ({ "@type": "PropertyValue", name: m.name, value: m.value, unitCode: m.unitCode })) }
+      : {}),
     offers: {
       "@type": "Offer",
       url: input.url,
       price: input.price.toFixed(2),
       priceCurrency: input.currency,
+      ...(input.isNew ? { itemCondition: "https://schema.org/NewCondition" } : {}),
       availability: input.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       ...(input.shipping?.length
         ? {
@@ -200,6 +223,19 @@ export function withoutListed(data: JsonLd, drop: (url: string) => boolean): Jso
     return !(typeof item?.["url"] === "string" && drop(item["url"]));
   });
   return { ...data, itemListElement: kept.map((el, i) => ({ ...el, position: i + 1 })) };
+}
+
+/**
+ * FAQPage for a page that shows these questions and answers as visible text (answers in plain text). Google shows FAQ
+ * rich results only for a few kinds of sites, but search engines and AI answers still read the questions this way.
+ */
+export function faqPageJsonLd(items: ReadonlyArray<{ question: string; answer: string }>, url: string): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    url,
+    mainEntity: items.map((i) => ({ "@type": "Question", name: i.question, acceptedAnswer: { "@type": "Answer", text: i.answer } })),
+  };
 }
 
 export interface ArticleInput {
