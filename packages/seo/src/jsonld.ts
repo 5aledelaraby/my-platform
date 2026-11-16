@@ -121,6 +121,10 @@ export interface ProductInput {
   measurements?: ReadonlyArray<{ name: string; value: number; unitCode: string }>;
   /** The id shared by the colours of one design, so search engines see them as variants of one product. */
   groupId?: string;
+  /** Manufacturer part number (the brand's own model number for its own products). */
+  mpn?: string;
+  /** The real barcode (GTIN-8/12/13/14), only when there is one. */
+  gtin?: string;
   /** Who it is made for, as in the Merchant Center feed: "female" + adult (Google maps adult to 13+). */
   audience?: { gender: "female" | "male" | "unisex"; adult: boolean };
   /** The product's category, e.g. Google's "Clothing & Accessories > Accessories > Belts". */
@@ -144,6 +148,8 @@ export function productJsonLd(input: ProductInput): JsonLd {
     description: input.description,
     image: [...input.images],
     sku: input.sku,
+    ...(input.mpn ? { mpn: input.mpn } : {}),
+    ...(input.gtin ? { gtin: input.gtin } : {}),
     brand: { "@type": "Brand", name: input.brand },
     ...(input.color ? { color: input.color } : {}),
     ...(input.material ? { material: input.material } : {}),

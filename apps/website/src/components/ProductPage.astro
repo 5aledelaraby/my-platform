@@ -12,6 +12,7 @@ import { langPath, site, whatsappUrl } from "../site.ts";
 import { filmOf, looksOf } from "../lib/looks.ts";
 import { infoRows } from "../lib/design-copy.ts";
 import { designOf } from "../lib/designs.ts";
+import { gtinOf, mpnOf } from "../lib/identifiers.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang; product: CatalogProduct }
@@ -61,6 +62,8 @@ const jsonLd = serializeJsonLd([
     // The belt photo, then the on-model photos shown on the page (largest copy).
     images: [`${site.url}${imageOf(product)}`, ...looks.map((l) => `${site.url}${l.src.replace(/-640\.webp$/, "-1200.webp")}`)],
     sku: product.id,
+    mpn: mpnOf(product),
+    gtin: gtinOf(product) || undefined,
     brand: "Vicuna",
     color: shadeName(lang, product),
     // As the design text says: lace is embroidered on a PU leather lining; every other design is PU leather.

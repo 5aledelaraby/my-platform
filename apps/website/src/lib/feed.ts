@@ -11,13 +11,14 @@ import { productName, shadeName, styleText } from "../store.ts";
 import type { Lang } from "../site.ts";
 import { PIASTERS_PER_EGP, catalog, priceOf } from "@platform/commerce";
 import type { CatalogProduct } from "@platform/commerce";
+import { gtinOf, mpnOf } from "./identifiers.ts";
 
 export const FEED_PATH = "/catalog/products.csv";
 export const AR_FEED_PATH = "/catalog/products-ar.csv";
 export const FEED_HEADER = [
   "id", "title", "description", "availability", "condition", "price", "link", "image_link", "additional_image_link",
   "brand", "google_product_category", "fb_product_category", "product_type", "item_group_id", "color", "material", "gender", "age_group",
-  "identifier_exists",
+  "identifier_exists", "mpn", "gtin",
 ] as const;
 /** Columns only Meta reads: left out of the Google-only Arabic feed. */
 const META_ONLY_COLUMNS: ReadonlySet<string> = new Set(["fb_product_category"]);
@@ -25,10 +26,11 @@ const META_ONLY_COLUMNS: ReadonlySet<string> = new Set(["fb_product_category"]);
 export const AR_FEED_HEADER = FEED_HEADER.filter((c) => !META_ONLY_COLUMNS.has(c));
 
 /**
- * Vicuna makes its own belts, which carry no GTIN (barcode) or MPN (owner, 2026-10-17), so the feed says so
- * ("identifier_exists = no"), as Google Merchant Center asks for products without manufacturer identifiers.
+ * Every belt has Vicuna's own model number (MPN) with the brand, and a GTIN only when its real barcode is on record
+ * (lib/identifiers.ts; owner, 2026-11-16, replacing "no GTIN or MPN" of 2026-10-17). Brand + MPN are manufacturer
+ * identifiers, so the feed says they exist.
  */
-const IDENTIFIER_EXISTS = "no";
+const IDENTIFIER_EXISTS = "yes";
 
 /** Designs kept off the ad catalogue and sold on the site only (owner, 2026-10-16: "Signature pattern"). */
 export const NOT_IN_FEED: ReadonlySet<string> = new Set(["pattern"]);
@@ -81,6 +83,8 @@ export function buildFeedCsv(o: FeedOptions): string {
       "female",
       "adult",
       IDENTIFIER_EXISTS,
+      mpnOf(p),
+      gtinOf(p),
     ]
       .filter((_, i) => keep[i])
       .map(cell)

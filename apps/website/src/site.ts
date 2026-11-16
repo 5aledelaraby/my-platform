@@ -45,8 +45,8 @@ export const site = {
   /** One plain sentence on what Vicuna is, for the brand's structured data on the home pages (search engines, AI answers). */
   // Owner (2026-11-16): genuine and PU leather belts; Vicuna imports its leathers, and its belts are made in Egypt or
   // abroad (some are bought ready-made from importers). The belts in the store stay PU leather in their own data.
-  descriptionEn: "Vicuna is an Egyptian importer and women's fashion accessories brand specializing in waist belts in genuine leather and PU leather. Vicuna imports its leathers, and its belts are made in Egypt and abroad.",
-  descriptionAr: "فيكونا براند مصري ومستورد للإكسسوارات الحريمي، متخصص في أحزمة الخصر من الجلد الطبيعي وجلد PU. فيكونا بتستورد خاماتها من الجلد، وأحزمتها بتتصنع في مصر وبرّه مصر.",
+  descriptionEn: "Vicuna is an Egyptian women's fashion accessories brand specializing in waist belts in genuine leather and PU leather. We import our leathers ourselves, choosing high-quality materials made to international standards, and our belts are made in Egypt and abroad.",
+  descriptionAr: "فيكونا براند مصري للإكسسوارات الحريمي، متخصص في أحزمة الخصر من الجلد الطبيعي وجلد PU. نستورد جلودنا بأنفسنا ونختارها من خامات عالية الجودة بمعايير عالمية، وتُصنع أحزمتنا في مصر وخارجها.",
   social: [
     { label: "TikTok", href: "https://www.tiktok.com/@elaraby_khaled" },
     // The profiles' final addresses: the old forms redirect (Snapchat /add/... -> /@..., Instagram adds the slash),

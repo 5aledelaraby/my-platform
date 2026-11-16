@@ -11,13 +11,13 @@ export function infoRows(lang: Lang, styleId: string): [string, string][] {
   const specs = designOf(styleId).specs[lang];
   return lang === "ar"
     ? [
-        ["الخامة", "جلد PU مستورد. مضمون 100%."],
+        ["الخامة", "جلد PU مستورد، نختاره بأنفسنا من خامات عالية الجودة بمعايير عالمية. مضمون 100%."],
         ["المقاس", specs.length ? `${specs.join("، ")}. نفصّل مقاسًا خاصًا عند الطلب.` : `المقاس المعتاد بعرض 14 سم وطول 140 سم، ويناسب حتى ${site.maxWeightKg} كجم. نفصّل مقاسًا خاصًا عند الطلب.`],
         ["الصنعة", "قصّ بالليزر وخياطة يدوية."],
         ["التوصيل والاسترجاع", `توصيل خلال ${site.deliveryDays} أيام عمل إلى جميع المحافظات، واسترجاع خلال ${site.returnDays} يومًا. الدفع عند الاستلام أو بالكارت.`],
       ]
     : [
-        ["Material", "Imported PU leather. 100% guaranteed."],
+        ["Material", "Imported PU leather, chosen by us from high-quality materials made to international standards. 100% guaranteed."],
         ["Size", specs.length ? `${specs.join(", ")}. We make a custom size on request.` : `The usual size is 14 cm wide and 140 cm long and fits up to ${site.maxWeightKg} kg. We make a custom size on request.`],
         ["Craft", "Laser-cut and sewn by hand."],
         ["Delivery and returns", `Delivery in ${site.deliveryDays} working days to every governorate, ${site.returnDays}-day returns. Cash on delivery or card.`],

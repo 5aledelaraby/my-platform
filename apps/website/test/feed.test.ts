@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 import { catalog, lookupProduct } from "@platform/commerce";
 import { AR_FEED_HEADER, AR_FEED_PATH, FEED_HEADER, FEED_PATH, LOCAL_FEED_HEADER, LOCAL_FEED_PATH, NOT_IN_FEED, STORE_CODE, buildFeedCsv, buildLocalInventoryCsv, feedWithStock } from "../src/lib/feed.ts";
 import worker from "../src/worker.ts";
+import { GTINS } from "../src/lib/identifiers.ts";
 
 const csv = buildFeedCsv({
   siteUrl: "https://vicuna-eg.com",
@@ -25,13 +26,17 @@ const col = (name: (typeof FEED_HEADER)[number]) => FEED_HEADER.indexOf(name);
 describe("catalog feed", () => {
   it("keeps the old feed's columns, one row per product, ids = catalogue ids (= Pixel content_ids)", () => {
     assert.equal(csv.split("\n")[0], FEED_HEADER.join(","));
-    assert.equal(FEED_HEADER.length, 19);
+    assert.equal(FEED_HEADER.length, 21);
     assert.deepEqual(rows.map((r) => r[0]), catalog.products.filter((p) => !NOT_IN_FEED.has(p.style)).map((p) => p.id));
     for (const r of rows) assert.equal(r.length, FEED_HEADER.length, r[0]);
   });
 
-  it("says the belts have no GTIN or MPN (own make)", () => {
-    for (const r of rows) assert.equal(r[col("identifier_exists")], "no", r[0]);
+  it("gives every belt Vicuna's model number (MPN) and a GTIN only from a real barcode", () => {
+    for (const r of rows) {
+      assert.equal(r[col("identifier_exists")], "yes", r[0]);
+      assert.equal(r[col("mpn")], `VCN-${r[0]!.toUpperCase()}`, r[0]);
+      assert.equal(r[col("gtin")], GTINS[r[0]!] ?? "", r[0]);
+    }
   });
 
   it("uses the real prices (croc and snake at their own price) and in stock by default", () => {
@@ -102,7 +107,7 @@ describe("catalog feed", () => {
 
   describe("Arabic copy for Google Merchant Center", () => {
     const arRows = arCsv.trim().split("\n").slice(1).map(parse);
-    const fixed = ["id", "availability", "condition", "price", "image_link", "brand", "google_product_category", "fb_product_category", "item_group_id", "gender", "age_group", "identifier_exists"] as const;
+    const fixed = ["id", "availability", "condition", "price", "image_link", "brand", "google_product_category", "fb_product_category", "item_group_id", "gender", "age_group", "identifier_exists", "mpn", "gtin"] as const;
 
     const arCol = (name: (typeof AR_FEED_HEADER)[number]) => AR_FEED_HEADER.indexOf(name);
 

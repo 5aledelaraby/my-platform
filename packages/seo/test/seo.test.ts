@@ -187,6 +187,14 @@ describe("productJsonLd: product details", () => {
     assert.equal((data["offers"] as Record<string, unknown>)["itemCondition"], "https://schema.org/NewCondition");
   });
 
+  it("adds the MPN and the GTIN only when given", () => {
+    const plain = productJsonLd(base);
+    assert.equal("mpn" in plain || "gtin" in plain, false);
+    const data = productJsonLd({ ...base, mpn: "VCN-S", gtin: "6221234567890" });
+    assert.equal(data["mpn"], "VCN-S");
+    assert.equal(data["gtin"], "6221234567890");
+  });
+
   it("adds the audience and the category only when given", () => {
     assert.equal("audience" in productJsonLd(base), false);
     const data = productJsonLd({ ...base, audience: { gender: "female", adult: true }, category: "Clothing & Accessories > Accessories > Belts" });

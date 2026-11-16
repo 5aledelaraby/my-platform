@@ -10,15 +10,15 @@ const { lang } = Astro.props;
 const ar = lang === "ar";
 const title = ar ? "من نحن | فيكونا ديزاينز" : "About us | Vicuna Designs";
 const description = ar
-  ? "فيكونا ديزاينز علامة مصرية ومستورد مقرها القاهرة: أحزمة خصر حريمي من جلود مستوردة، وتصميم المواقع الإلكترونية وبناؤها."
-  : "Vicuna Designs is an Egyptian brand and importer based in Cairo: women's waist belts made from imported leathers, and websites we design and build.";
+  ? "فيكونا ديزاينز علامة مصرية مقرها القاهرة: أحزمة خصر حريمي من جلود نستوردها بمعايير عالمية، وتصميم المواقع الإلكترونية وبناؤها."
+  : "Vicuna Designs is an Egyptian brand based in Cairo: women's waist belts in leathers we import to international standards, and websites we design and build.";
 const work = ar
   ? [
-      { t: "المنتجات والإكسسوارات", d: "نصمّم أحزمة الخصر ونستورد جلودها، ويُصنع بعضها في مصر وبعضها خارجها. أول ما بدأنا به: أحزمة الخصر.", href: beltsUrl(lang) },
+      { t: "المنتجات والإكسسوارات", d: "نستورد جلودنا بأنفسنا ونختارها من خامات عالية الجودة بمعايير عالمية، ونصمّم منها أحزمة خصر تُصنع في مصر وخارجها. أول ما بدأنا به: أحزمة الخصر.", href: beltsUrl(lang) },
       { t: "تصميم المواقع وبناؤها", d: "نصمّم المواقع الإلكترونية ونبنيها: سريعة وواضحة وسهلة الاستخدام." },
     ]
   : [
-      { t: "Products and accessories", d: "We design waist belts and import their leathers; some are made in Egypt and some abroad. Where we started: waist belts.", href: beltsUrl(lang) },
+      { t: "Products and accessories", d: "We import our leathers ourselves, chosen from high-quality materials made to international standards, and design waist belts made in Egypt and abroad. Where we started: waist belts.", href: beltsUrl(lang) },
       { t: "Website design and building", d: "We design and build websites: fast, clear and easy to use." },
     ];
 ---
