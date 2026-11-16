@@ -33,6 +33,8 @@ export interface OrganizationInput {
   description?: string;
   /** Where the business sells, as ISO 3166-1 alpha-2 country codes, e.g. ["EG"]. */
   areaServed?: readonly string[];
+  /** The store's return policy, the same as on each product's offer. */
+  returnPolicy?: { country: string; days: number; freeReturn: boolean };
 }
 
 export function organizationJsonLd(input: OrganizationInput): JsonLd {
@@ -50,6 +52,17 @@ export function organizationJsonLd(input: OrganizationInput): JsonLd {
     ...(input.sameAs?.length ? { sameAs: [...input.sameAs] } : {}),
     ...(input.description ? { description: input.description } : {}),
     ...(input.areaServed?.length ? { areaServed: input.areaServed.map((c) => ({ "@type": "Country", name: c })) } : {}),
+    ...(input.returnPolicy ? { hasMerchantReturnPolicy: returnPolicyJsonLd(input.returnPolicy) } : {}),
+  };
+}
+
+function returnPolicyJsonLd(p: { country: string; days: number; freeReturn: boolean }): JsonLd {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: p.country,
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: p.days,
+    returnFees: p.freeReturn ? "https://schema.org/FreeReturn" : "https://schema.org/ReturnShippingFees",
   };
 }
 
@@ -192,11 +205,7 @@ export function productJsonLd(input: ProductInput): JsonLd {
       ...(input.returnPolicy
         ? {
             hasMerchantReturnPolicy: {
-              "@type": "MerchantReturnPolicy",
-              applicableCountry: input.returnPolicy.country,
-              returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-              merchantReturnDays: input.returnPolicy.days,
-              returnFees: input.returnPolicy.freeReturn ? "https://schema.org/FreeReturn" : "https://schema.org/ReturnShippingFees",
+              ...returnPolicyJsonLd(input.returnPolicy),
             },
           }
         : {}),

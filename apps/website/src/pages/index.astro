@@ -20,6 +20,7 @@ const jsonLd = serializeJsonLd([
     sameAs: site.social.map((s) => s.href),
     description: site.descriptionEn,
     areaServed: ["EG"],
+    returnPolicy: { country: "EG", days: site.returnDays, freeReturn: true },
   }),
   websiteJsonLd({ name: site.nameEn, url: site.url, language: "en", alternateName: site.brandNames.filter((n) => n !== site.nameEn) }),
 ]);

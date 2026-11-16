@@ -226,6 +226,9 @@ describe("organizationJsonLd", () => {
     assert.equal(data["description"], "A waist belt brand.");
     assert.deepEqual(data["areaServed"], [{ "@type": "Country", name: "EG" }]);
     assert.equal("description" in organizationJsonLd({ name: "V", url: "u", logo: "l" }), false);
+    const withPolicy = organizationJsonLd({ name: "V", url: "u", logo: "l", returnPolicy: { country: "EG", days: 14, freeReturn: true } });
+    assert.equal((withPolicy["hasMerchantReturnPolicy"] as Record<string, unknown>)["merchantReturnDays"], 14);
+    assert.equal("hasMerchantReturnPolicy" in organizationJsonLd({ name: "V", url: "u", logo: "l" }), false);
   });
   it("includes the legal name and address when given, and no sameAs unless given", () => {
     const data = organizationJsonLd({

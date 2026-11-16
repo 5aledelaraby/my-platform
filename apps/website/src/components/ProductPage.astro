@@ -39,8 +39,10 @@ const info = productRows(lang, product);
 const seoName = searchName(lang, product);
 const title = productTitle(lang, product);
 const description = ar
-  ? `${seoName} من فيكونا، جلد PU مستورد، بسعر ${priceOfProduct(product)} جنيه. توصيل لكل مصر خلال ${site.deliveryDays} أيام عمل واسترجاع خلال ${site.returnDays} يوم.`
-  : `${name} women's waist belt in imported PU leather by Vicuna, ${priceOfProduct(product)} EGP. Delivery across Egypt in ${site.deliveryDays} working days, ${site.returnDays}-day returns.`;
+  ? `${seoName} من فيكونا، جلد PU مستورد، بسعر ${priceOfProduct(product)} جنيه. ضمان سنة، واسترجاع مجاني خلال ${site.returnDays} يومًا، وتوصيل لكل مصر خلال ${site.deliveryDays} أيام عمل.`
+  : `${name} waist belt by Vicuna in imported PU leather, ${priceOfProduct(product)} EGP. One-year warranty, free ${site.returnDays}-day returns, delivery across Egypt in ${site.deliveryDays} working days.`;
+// The belt photo's alt names the kind of product too (image search), and changes with the colour.
+const photoAlt = (n: string) => (ar ? `حزام وسط ${n}` : `${n} waist belt`);
 const url = `${site.url}${beltsUrl(lang, product.id)}`;
 const crumbs = [
   { name: ar ? "الرئيسية" : "Home", href: langPath(lang, "/") },
@@ -112,6 +114,7 @@ const colourData = siblings.map((p) => {
     hex: p.hex,
     srcset: srcsetOf(p),
     title: productTitle(lang, p),
+    photoAlt: photoAlt(n),
     wa: waFor(p),
     looks: looksOf(p),
     lookAlt: ar ? `${n} على الخصر` : `${n}, worn at the waist`,
@@ -143,7 +146,7 @@ const wa = whatsappUrl(orderText);
           )}
       </div>
     <figure class="pdp-photo" data-swipe-next={nextP ? beltsUrl(lang, nextP.id) : undefined} data-swipe-prev={prevP ? beltsUrl(lang, prevP.id) : undefined}>
-      <img data-pdp-img src={imageOf(product)} srcset={srcsetOf(product)} sizes="(min-width: 900px) 52vw, 100vw" alt={name} width="1200" height="1200" fetchpriority={looks.length ? undefined : "high"} loading={looks.length ? "lazy" : undefined} />
+      <img data-pdp-img src={imageOf(product)} srcset={srcsetOf(product)} sizes="(min-width: 900px) 52vw, 100vw" alt={photoAlt(name)} width="1200" height="1200" fetchpriority={looks.length ? undefined : "high"} loading={looks.length ? "lazy" : undefined} />
       {nextP && prevP && (
         <>
           <a class="pdp-arrow prev" href={beltsUrl(lang, prevP.id)} aria-label={`${ar ? "اللون السابق" : "Previous colour"}: ${productName(lang, prevP)}`}><Icon name="arrow" size={18} /></a>
@@ -219,7 +222,7 @@ const wa = whatsappUrl(orderText);
   interface Look { src: string; srcset: string }
   interface Colour {
     id: string; url: string; alt: string; name: string; shade: string; price: string; priceRaw: number;
-    image: string; hex: string; srcset: string; title: string; wa: string; looks: Look[]; lookAlt: string; detail: { src: string; alt: string } | null;
+    image: string; hex: string; srcset: string; title: string; photoAlt: string; wa: string; looks: Look[]; lookAlt: string; detail: { src: string; alt: string } | null;
     film: { src: string; poster: string } | null;
   }
 
@@ -266,7 +269,7 @@ const wa = whatsappUrl(orderText);
         await pre.decode().catch(() => undefined);
         if (current !== id) return; // another colour was picked meanwhile
         if (!calm) { fig.style.setProperty("--dir", String(dir * (rtl ? -1 : 1))); fig.classList.remove("swapping"); void fig.offsetWidth; fig.classList.add("swapping"); }
-        img.srcset = c.srcset; img.src = c.image; img.alt = c.name;
+        img.srcset = c.srcset; img.src = c.image; img.alt = c.photoAlt;
         fig.style.setProperty("--tint", c.hex);
       }
       const set = (sel: string, text: string) => { const n = q<HTMLElement>(sel); if (n) n.textContent = text; };
