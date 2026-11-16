@@ -68,6 +68,9 @@ const jsonLd = serializeJsonLd([
     isNew: true,
     groupId: product.style,
     measurements,
+    // The same audience and category as the Merchant Center feed (lib/feed.ts).
+    audience: { gender: "female", adult: true },
+    category: "Clothing & Accessories > Accessories > Belts",
     price: Number(priceOfProduct(product)),
     currency: "EGP",
     // Built as in stock; the site Worker switches it to OutOfStock when the live stock is zero (ADR 0013).

@@ -186,6 +186,13 @@ describe("productJsonLd: product details", () => {
     assert.deepEqual(data["additionalProperty"], [{ "@type": "PropertyValue", name: "Width", value: 14, unitCode: "CMT" }]);
     assert.equal((data["offers"] as Record<string, unknown>)["itemCondition"], "https://schema.org/NewCondition");
   });
+
+  it("adds the audience and the category only when given", () => {
+    assert.equal("audience" in productJsonLd(base), false);
+    const data = productJsonLd({ ...base, audience: { gender: "female", adult: true }, category: "Clothing & Accessories > Accessories > Belts" });
+    assert.deepEqual(data["audience"], { "@type": "PeopleAudience", suggestedGender: "female", suggestedAge: { "@type": "QuantitativeValue", minValue: 13, unitCode: "ANN" } });
+    assert.equal(data["category"], "Clothing & Accessories > Accessories > Belts");
+  });
 });
 
 describe("faqPageJsonLd", () => {

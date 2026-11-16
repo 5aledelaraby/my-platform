@@ -43,8 +43,9 @@ export const site = {
   /** Every name the brand is searched by (structured data alternateName, so Google ties them to this site). */
   brandNames: ["Vicuna", "Vicuna Designs", "فيكونا", "فيكونا ديزاينز"],
   /** One plain sentence on what Vicuna is, for the brand's structured data on the home pages (search engines, AI answers). */
-  descriptionEn: "Vicuna is an Egyptian brand of women's waist belts in PU leather, based in Nasr City, Cairo, delivering across Egypt.",
-  descriptionAr: "فيكونا براند مصري لأحزمة الخصر الحريمي من جلد PU، مقره مدينة نصر بالقاهرة، ويوصّل لكل محافظات مصر.",
+  // Owner's wording (2026-11-16): the belts in the store are PU leather; genuine leather is the made-to-measure service.
+  descriptionEn: "Vicuna is an Egyptian women's fashion accessories brand specializing in waist belts, including genuine leather and PU leather belts, and wide waist accessories.",
+  descriptionAr: "فيكونا براند مصري للإكسسوارات الحريمي، متخصص في أحزمة الخصر، ومنها أحزمة من الجلد الطبيعي وجلد PU، وإكسسوارات الخصر العريضة.",
   social: [
     { label: "TikTok", href: "https://www.tiktok.com/@elaraby_khaled" },
     // The profiles' final addresses: the old forms redirect (Snapchat /add/... -> /@..., Instagram adds the slash),

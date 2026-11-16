@@ -32,6 +32,7 @@ describe("design details", () => {
   it("the size row states the design's own size, or the usual one", () => {
     assert.match(infoRows("en", "wide-tie")[1]![1], /^14 cm wide, 140 cm long\./);
     assert.match(infoRows("ar", "thin-tie")[1]![1], /^العرض 10 سم، طول البطن 90 سم\./);
-    assert.match(infoRows("en", "lace")[1]![1], /^The usual size is 14 cm wide and 140 cm long/);
+    assert.match(infoRows("en", "lace")[1]![1], /^10 cm wide, 90 cm long\./);
+    assert.match(infoRows("en", "pattern")[1]![1], /^The usual size is 14 cm wide and 140 cm long/);
   });
 });

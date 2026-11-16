@@ -121,6 +121,10 @@ export interface ProductInput {
   measurements?: ReadonlyArray<{ name: string; value: number; unitCode: string }>;
   /** The id shared by the colours of one design, so search engines see them as variants of one product. */
   groupId?: string;
+  /** Who it is made for, as in the Merchant Center feed: "female" + adult (Google maps adult to 13+). */
+  audience?: { gender: "female" | "male" | "unisex"; adult: boolean };
+  /** The product's category, e.g. Google's "Clothing & Accessories > Accessories > Belts". */
+  category?: string;
 }
 
 export interface ShippingOption {
@@ -144,6 +148,16 @@ export function productJsonLd(input: ProductInput): JsonLd {
     ...(input.color ? { color: input.color } : {}),
     ...(input.material ? { material: input.material } : {}),
     ...(input.groupId ? { inProductGroupWithID: input.groupId } : {}),
+    ...(input.category ? { category: input.category } : {}),
+    ...(input.audience
+      ? {
+          audience: {
+            "@type": "PeopleAudience",
+            suggestedGender: input.audience.gender,
+            ...(input.audience.adult ? { suggestedAge: { "@type": "QuantitativeValue", minValue: 13, unitCode: "ANN" } } : {}),
+          },
+        }
+      : {}),
     ...(input.measurements?.length
       ? { additionalProperty: input.measurements.map((m) => ({ "@type": "PropertyValue", name: m.name, value: m.value, unitCode: m.unitCode })) }
       : {}),

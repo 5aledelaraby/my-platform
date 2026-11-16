@@ -10,7 +10,8 @@ export interface Design {
 
 export const designs: Readonly<Record<string, Design>> = {
   pattern: { specs: { ar: [], en: [] } },
-  lace: { specs: { ar: [], en: [] } },
+  // Lace: 10 cm wide, 90 cm long (owner, 2026-11-16).
+  lace: { specs: { ar: ["العرض 10 سم", "الطول 90 سم"], en: ["10 cm wide", "90 cm long"] }, cm: { width: 10, length: 90 } },
   "wide-tie": { specs: { ar: ["العرض 14 سم", "الطول 140 سم"], en: ["14 cm wide", "140 cm long"] }, cm: { width: 14, length: 140 } },
   "thin-tie": { specs: { ar: ["العرض 10 سم", "طول البطن 90 سم"], en: ["10 cm wide", "90 cm around the waist"] }, cm: { width: 10 } },
   ruffle: { specs: { ar: ["بداخله أستك يضبط المقاس على الخصر بالتحديد"], en: ["Elastic inside for an exact fit at the waist"] } },

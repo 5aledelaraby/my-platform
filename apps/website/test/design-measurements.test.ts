@@ -16,8 +16,9 @@ describe("design measurements", () => {
       }
     }
   });
-  it("the wide tie is 14 cm wide and the thin tie 10 cm (owner, 2026-10-16)", () => {
+  it("wide tie 14 cm, thin tie 10 cm (owner, 2026-10-16), lace 10 x 90 cm", () => {
     assert.equal(designs["wide-tie"]?.cm?.width, 14);
     assert.equal(designs["thin-tie"]?.cm?.width, 10);
+    assert.deepEqual(designs["lace"]?.cm, { width: 10, length: 90 }); // owner, 2026-11-16
   });
 });
