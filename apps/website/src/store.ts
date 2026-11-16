@@ -23,7 +23,7 @@ const styleEn: Record<string, { name: string; headline: string; intro: string }>
   ruffle: {
     name: "Ruffle",
     headline: "Ruffle PU leather belt",
-    intro: "A belt with ruffles above and below and a tie in the middle.",
+    intro: "A belt with ruffles above and below and a tie in the middle. The elastic inside fits it exactly to your waist.",
   },
   pattern: {
     name: "Signature Pattern",

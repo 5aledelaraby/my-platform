@@ -53,6 +53,7 @@ const cm = designOf(product.style).cm ?? {};
 const measurements = [
   ...(cm.width ? [{ name: ar ? "العرض" : "Width", value: cm.width, unitCode: "CMT" }] : []),
   ...(cm.length ? [{ name: ar ? "الطول" : "Length", value: cm.length, unitCode: "CMT" }] : []),
+  ...(cm.stretch ? [{ name: ar ? "الطول بعد التمدد" : "Stretched length", value: cm.stretch, unitCode: "CMT" }] : []),
 ];
 const jsonLd = serializeJsonLd([
   productJsonLd({

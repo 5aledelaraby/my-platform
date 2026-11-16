@@ -5,7 +5,7 @@ import type { Lang } from "../site.ts";
 export interface Design {
   specs: Record<Lang, readonly string[]>;
   /** The same measurements as numbers, for the product's structured data (only those the owner gave). */
-  cm?: { width?: number; length?: number };
+  cm?: { width?: number; length?: number; /** Longest length when stretched (elastic). */ stretch?: number };
 }
 
 export const designs: Readonly<Record<string, Design>> = {
@@ -14,7 +14,14 @@ export const designs: Readonly<Record<string, Design>> = {
   lace: { specs: { ar: ["العرض 10 سم", "الطول 90 سم"], en: ["10 cm wide", "90 cm long"] }, cm: { width: 10, length: 90 } },
   "wide-tie": { specs: { ar: ["العرض 14 سم", "الطول 140 سم"], en: ["14 cm wide", "140 cm long"] }, cm: { width: 14, length: 140 } },
   "thin-tie": { specs: { ar: ["العرض 10 سم", "طول البطن 90 سم"], en: ["10 cm wide", "90 cm around the waist"] }, cm: { width: 10 } },
-  ruffle: { specs: { ar: ["بداخله أستك يضبط المقاس على الخصر بالتحديد"], en: ["Elastic inside for an exact fit at the waist"] } },
+  // Ruffle (owner, 2026-11-16): 12 cm wide, 60 cm long, elastic inside stretches it to 140 cm, so it fits the waist exactly.
+  ruffle: {
+    specs: {
+      ar: ["العرض 12 سم", "الطول 60 سم", "بداخله أستك يتمدد حتى 140 سم فيضبط على مقاس الخصر بالتحديد"],
+      en: ["12 cm wide", "60 cm long", "elastic inside stretches it to 140 cm for an exact fit at the waist"],
+    },
+    cm: { width: 12, length: 60, stretch: 140 },
+  },
 };
 
 export function designOf(styleId: string): Design {
