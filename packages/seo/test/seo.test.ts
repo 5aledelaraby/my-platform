@@ -216,8 +216,8 @@ describe("faqPageJsonLd", () => {
 
 describe("organizationJsonLd", () => {
   it("adds the description and the countries served when given", () => {
-    const data = organizationJsonLd({ name: "Vicuna", url: "https://vicuna-eg.com", logo: "l", description: "An Egyptian brand.", areaServed: ["EG"] });
-    assert.equal(data["description"], "An Egyptian brand.");
+    const data = organizationJsonLd({ name: "Vicuna", url: "https://vicuna-eg.com", logo: "l", description: "A waist belt brand.", areaServed: ["EG"] });
+    assert.equal(data["description"], "A waist belt brand.");
     assert.deepEqual(data["areaServed"], [{ "@type": "Country", name: "EG" }]);
     assert.equal("description" in organizationJsonLd({ name: "V", url: "u", logo: "l" }), false);
   });

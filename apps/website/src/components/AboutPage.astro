@@ -10,8 +10,8 @@ const { lang } = Astro.props;
 const ar = lang === "ar";
 const title = ar ? "من نحن | فيكونا ديزاينز" : "About us | Vicuna Designs";
 const description = ar
-  ? "فيكونا ديزاينز علامة مصرية مقرها القاهرة: أحزمة خصر حريمي من جلود نستوردها بمعايير عالمية، وتصميم المواقع الإلكترونية وبناؤها."
-  : "Vicuna Designs is an Egyptian brand based in Cairo: women's waist belts in leathers we import to international standards, and websites we design and build.";
+  ? "فيكونا ديزاينز علامة مقرها القاهرة: أحزمة خصر حريمي من جلود نستوردها بمعايير عالمية، وتصميم المواقع الإلكترونية وبناؤها."
+  : "Vicuna Designs is a brand based in Cairo: women's waist belts in leathers we import to international standards, and websites we design and build.";
 const work = ar
   ? [
       { t: "المنتجات والإكسسوارات", d: "نستورد جلودنا بأنفسنا ونختارها من خامات عالية الجودة بمعايير عالمية، ونصمّم منها أحزمة خصر تُصنع في مصر وخارجها. أول ما بدأنا به: أحزمة الخصر.", href: beltsUrl(lang) },
@@ -30,8 +30,8 @@ const work = ar
       <h1>{ar ? "من نحن" : "About us"}</h1>
       <p class="lead">
         {ar
-          ? "فيكونا ديزاينز علامة مصرية مقرها القاهرة، نعمل في التصميم بأشكاله المختلفة."
-          : "Vicuna Designs is an Egyptian brand based in Cairo, working across design."}
+          ? "فيكونا ديزاينز علامة مقرها القاهرة، نعمل في التصميم بأشكاله المختلفة."
+          : "Vicuna Designs is a brand based in Cairo, working across design."}
       </p>
     </header>
     <figure class="about-photo about-founder"><img src="/img/founder-collage-1400.webp" srcset="/img/founder-collage-800.webp 800w, /img/founder-collage-1400.webp 1400w" sizes="(min-width: 900px) 820px, 100vw" alt={ar ? "خالد العربي، مؤسس فيكونا، يضبط حزام خصر أزرق على مانيكان" : "Khaled Elaraby, Vicuna's founder, fitting a blue waist belt on a dress form"} width="1400" height="726" decoding="async" /></figure>
