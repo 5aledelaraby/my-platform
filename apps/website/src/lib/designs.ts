@@ -9,7 +9,8 @@ export interface Design {
 }
 
 export const designs: Readonly<Record<string, Design>> = {
-  pattern: { specs: { ar: [], en: [] } },
+  // Signature pattern (owner, 2026-11-16): 15 cm wide, 180 cm long.
+  pattern: { specs: { ar: ["العرض 15 سم", "الطول 180 سم"], en: ["15 cm wide", "180 cm long"] }, cm: { width: 15, length: 180 } },
   // Lace: 10 cm wide, 90 cm long (owner, 2026-11-16).
   lace: { specs: { ar: ["العرض 10 سم", "الطول 90 سم"], en: ["10 cm wide", "90 cm long"] }, cm: { width: 10, length: 90 } },
   "wide-tie": { specs: { ar: ["العرض 14 سم", "الطول 140 سم"], en: ["14 cm wide", "140 cm long"] }, cm: { width: 14, length: 140 } },

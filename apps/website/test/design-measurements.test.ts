@@ -25,5 +25,6 @@ describe("design measurements", () => {
     assert.equal(designs["thin-tie"]?.cm?.width, 10);
     assert.deepEqual(designs["lace"]?.cm, { width: 10, length: 90 }); // owner, 2026-11-16
     assert.deepEqual(designs["ruffle"]?.cm, { width: 12, length: 60, stretch: 140 }); // owner, 2026-11-16
+    assert.deepEqual(designs["pattern"]?.cm, { width: 15, length: 180 }); // owner, 2026-11-16
   });
 });
