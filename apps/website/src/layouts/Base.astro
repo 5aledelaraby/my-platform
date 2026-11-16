@@ -69,6 +69,9 @@ const announce = ar ? `شحن مجاني من ${formatEgp(SHIPPING.freeOver)} ج
     <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {/* The journal's feed in the page's language (lib/rss.ts). */}
+    <link rel="alternate" type="application/rss+xml" title={lang === "ar" ? "فيكونا: دليل أحزمة الوسط" : "Vicuna: waist belt style guides"} href={lang === "ar" ? "/journal/rss-ar.xml" : "/journal/rss.xml"} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
