@@ -1,0 +1,10 @@
+/* TEAM */
+Founder: Khaled Elaraby
+Brand: Vicuna Designs
+Contact: info@vicuna-eg.com
+Location: Cairo, Egypt
+
+/* SITE */
+Language: English, Arabic
+Standards: HTML5, CSS3, TypeScript
+Software: Astro, Cloudflare Workers
