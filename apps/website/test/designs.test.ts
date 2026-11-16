@@ -36,3 +36,22 @@ describe("design details", () => {
     assert.match(infoRows("en", "pattern")[1]![1], /^The usual size is 14 cm wide and 140 cm long/);
   });
 });
+
+describe("product page info rows (listing style)", () => {
+  it("lists features, material, size, how to wear, occasions, colours, craft and delivery, all filled", async () => {
+    const { productRows } = await import("../src/lib/design-copy.ts");
+    const { catalog } = await import("@platform/commerce");
+    for (const p of catalog.products) {
+      for (const lang of ["en", "ar"] as const) {
+        const rows = productRows(lang, p);
+        for (const r of rows) assert.ok(r.text.length > 0, `${p.id} ${lang} ${r.title}`);
+        assert.equal(rows[0]!.title, lang === "en" ? "Features" : "المميزات");
+        assert.ok(rows.some((r) => r.title === (lang === "en" ? "How to wear it" : "كيف ترتدينه")), p.id);
+      }
+    }
+    const wide = productRows("en", catalog.products.find((p) => p.id === "wide-tie-white")!);
+    assert.deepEqual(wide.map((r) => r.title), ["Features", "Material", "Size", "How to wear it", "Occasions", "Colours", "Craft", "Delivery and returns"]);
+    assert.match(wide.find((r) => r.title === "Size")!.text, /^14 cm wide, 140 cm long\./);
+    assert.ok(wide.find((r) => r.title === "Occasions")!.links!.every((l) => l.href.startsWith("/collections/vicuna-belts/")));
+  });
+});

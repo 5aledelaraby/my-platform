@@ -10,7 +10,7 @@ import Guides from "./Guides.astro";
 import Icon from "./ui/Icon.astro";
 import { langPath, site, whatsappUrl } from "../site.ts";
 import { filmOf, looksOf } from "../lib/looks.ts";
-import { infoRows } from "../lib/design-copy.ts";
+import { productRows } from "../lib/design-copy.ts";
 import { designOf } from "../lib/designs.ts";
 import { gtinOf, mpnOf } from "../lib/identifiers.ts";
 import type { Lang } from "../site.ts";
@@ -35,7 +35,7 @@ const detail = detailOf(product);
 const film = filmOf(product);
 const related = styles.filter((x) => x.id !== product.style).slice(0, 4).map((x) => coverOf(x.id));
 // Material, size, craft and delivery: the same rows the design pages show (lib/design-copy.ts).
-const info = infoRows(lang, product.style);
+const info = productRows(lang, product);
 const seoName = searchName(lang, product);
 const title = ar ? `${seoName} | حزام وسط حريمي | فيكونا` : `${name} | Women's waist belt | Vicuna`;
 const description = ar
@@ -179,7 +179,13 @@ const wa = whatsappUrl(orderText);
       <p class="pdp-trust">{ar ? "الدفع عند الاستلام أو بالكارت · توصيل لكل المحافظات" : "Cash on delivery or card · Delivery across Egypt"}</p>
       <div class="more-info">
         <h2>{ar ? "معلومات أكتر" : "More info"}</h2>
-        {info.map(([t, d], i) => <details open={i === 0 || undefined}><summary>{t}</summary><p>{d}</p></details>)}
+        {info.map((row, i) => (
+          <details open={i === 0 || undefined}>
+            <summary>{row.title}</summary>
+            <p>{row.text}</p>
+            {row.links && <p class="info-links">{row.links.map((l, j) => <>{j > 0 && " · "}<a href={l.href}>{l.label}</a></>)}</p>}
+          </details>
+        ))}
       </div>
     </div>
   </div>

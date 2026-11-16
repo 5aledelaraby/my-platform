@@ -1,10 +1,12 @@
 // The facts every belt page states (material, size, craft, delivery), written once for the product page's "More info"
 // and the design pages' notes, and each design's short styling note (owner, 2026-11-11: fuller design pages for search).
 // Colours, prices, sizes and day counts are read from the catalogue, lib/designs.ts and site.ts, never typed here.
-import { hasHigherPrices, price, productsOfStyle, shadeName, styleText } from "../store.ts";
+import { beltsUrl, hasHigherPrices, price, productsOfStyle, shadeName, styleText } from "../store.ts";
 import { site } from "../site.ts";
 import type { Lang } from "../site.ts";
 import { colourCount, designOf } from "./designs.ts";
+import { occasions } from "./occasions.ts";
+import type { CatalogProduct } from "@platform/commerce";
 
 /** Label and text of each "More info" row for a design, in page order. */
 export function infoRows(lang: Lang, styleId: string): [string, string][] {
@@ -73,6 +75,45 @@ export function designNotes(lang: Lang, styleId: string): DesignNotes {
     wear: text,
     rows: [colours, ...infoRows(lang, styleId)],
   };
+}
+
+/** One "More info" row on a product page; `links` are shown under the text. */
+export interface ProductRow {
+  title: string;
+  text: string;
+  links?: readonly { label: string; href: string }[];
+}
+
+/**
+ * A product page's "More info", in the order a shopper reads a listing (owner, 2026-11-16): features, material, size,
+ * how to wear it, the occasions it is picked for, its colours, then craft and delivery. Every fact comes from the
+ * catalogue, lib/designs.ts, lib/occasions.ts and site.ts; nothing is typed for one belt.
+ */
+export function productRows(lang: Lang, product: CatalogProduct): ProductRow[] {
+  const ar = lang === "ar";
+  const st = styleText(lang, product.style);
+  const [material, size, craft, delivery] = infoRows(lang, product.style).map(([title, text]) => ({ title, text }));
+  // By design, not by colour: the page changes colour in place, and these rows stay the same.
+  const siblings = productsOfStyle(product.style);
+  const picked = occasions.filter((o) => siblings.some((p) => o.products.includes(p.id)));
+  const shades = siblings.map((p) => shadeName(lang, p));
+  const rows: (ProductRow | undefined)[] = [
+    { title: ar ? "المميزات" : "Features", text: st.intro },
+    material,
+    size,
+    { title: ar ? "كيف ترتدينه" : "How to wear it", text: wear[product.style]?.[lang] ?? "" },
+    picked.length
+      ? {
+          title: ar ? "المناسبات" : "Occasions",
+          text: ar ? "اخترنا هذا التصميم من أحزمة الوسط المناسبة لـ:" : "We picked this design for:",
+          links: picked.map((o) => ({ label: o.text[lang].name, href: beltsUrl(lang, o.id) })),
+        }
+      : undefined,
+    { title: ar ? "الألوان" : "Colours", text: `${colourCount(lang, shades.length)}: ${shades.join(ar ? "، " : ", ")}.` },
+    craft,
+    delivery,
+  ];
+  return rows.filter((r): r is ProductRow => !!r && !!r.text);
 }
 
 /** The designs that have a styling note (tests: exactly the designs of the catalogue). */
