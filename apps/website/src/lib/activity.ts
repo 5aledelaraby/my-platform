@@ -59,7 +59,9 @@ export function sourceOf(search: string, referrer: string): string {
   const campaign = q.get("utm_campaign");
   const tail = campaign ? ` (حملة: ${campaign})` : "";
   const utm = (q.get("utm_source") ?? "").toLowerCase();
-  if (q.has("fbclid") || /facebook|fb|meta|instagram|ig/.test(utm)) return `فيسبوك / إنستجرام (إعلان أو بوست)${tail}`;
+  // Whole words only: "ig" or "fb" inside another word ("digital", "big") is not Facebook.
+  const word = (re: RegExp): boolean => re.test(utm.replace(/[^a-z0-9]+/g, " "));
+  if (q.has("fbclid") || /facebook|instagram/.test(utm) || word(/\b(?:fb|ig|meta)\b/)) return `فيسبوك / إنستجرام (إعلان أو بوست)${tail}`;
   if (q.has("gclid") || q.has("gbraid") || q.has("wbraid") || /google/.test(utm)) return `إعلان جوجل${tail}`;
   if (q.has("ttclid") || /tiktok/.test(utm)) return `تيك توك${tail}`;
   if (q.has("ScCid") || /snap/.test(utm)) return `سناب شات${tail}`;

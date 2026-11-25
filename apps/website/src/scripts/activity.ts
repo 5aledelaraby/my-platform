@@ -87,6 +87,9 @@ export function initActivity(): void {
     if (v instanceof HTMLVideoElement && !v.muted) act("شغّل صوت فيديو");
   }, { capture: true, passive: true });
   document.addEventListener("copy", () => {
+    // Text copied from a form field (name, phone, address at checkout) is the visitor's own: never sent.
+    const field = document.activeElement;
+    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || (field as HTMLElement | null)?.isContentEditable) return;
     const s = String(getSelection?.() ?? "").replace(/\s+/g, " ").trim();
     if (s) act(`نسخ نص: «${s.slice(0, 60)}${s.length > 60 ? "…" : ""}»`);
   }, { capture: true, passive: true });

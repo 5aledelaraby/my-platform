@@ -40,6 +40,12 @@ describe("sourceOf", () => {
     assert.match(sourceOf("?fbclid=abc&utm_campaign=lace", ""), /فيسبوك.*حملة: lace/);
     assert.match(sourceOf("?gclid=1", ""), /إعلان جوجل/);
     assert.match(sourceOf("?ttclid=1", ""), /تيك توك/);
+    assert.match(sourceOf("?utm_source=ig", ""), /فيسبوك/);
+    assert.match(sourceOf("?utm_source=fb_ads", ""), /فيسبوك/);
+  });
+  it("does not take a word that only contains ig or fb for Facebook", () => {
+    assert.equal(sourceOf("?utm_source=digital_newsletter", ""), "digital_newsletter");
+    assert.equal(sourceOf("?utm_source=bigdeal", ""), "bigdeal");
   });
   it("reads the referring site, or says the visit was direct", () => {
     assert.equal(sourceOf("", "https://www.google.com/"), "بحث جوجل");
