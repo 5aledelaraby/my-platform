@@ -1,0 +1,75 @@
+---
+// The wholesale page (lib/wholesale.ts, ADR 0020): who it is for, why Vicuna, the five designs (each opens its page,
+// where every colour and retail price is shown), how to order, and WhatsApp or email to ask for wholesale prices.
+// No wholesale price, minimum or discount is written: the owner answers each buyer. Calm text layout, like About.
+import { breadcrumbJsonLd, serializeJsonLd, serviceJsonLd } from "@platform/seo";
+import Base from "../layouts/Base.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import Icon from "./ui/Icon.astro";
+import { beltsUrl, coverOf, srcsetOf, styleText, styles, thumbOf } from "../store.ts";
+import { WHOLESALE_PATH, wholesale } from "../lib/wholesale.ts";
+import { langPath, site, whatsappUrl } from "../site.ts";
+import type { Lang } from "../site.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ar = lang === "ar";
+const t = wholesale[lang];
+const url = `${site.url}${langPath(lang, WHOLESALE_PATH)}`;
+const crumbs = [{ name: ar ? "الرئيسية" : "Home", href: langPath(lang, "/") }, { name: t.name }];
+const designs = styles.map((s) => {
+  const cover = coverOf(s.id);
+  const name = ar ? `حزام وسط ${styleText(lang, s.id).name}` : `${styleText(lang, s.id).name} waist belt`;
+  return { href: beltsUrl(lang, s.id), name, src: thumbOf(cover), srcset: srcsetOf(cover) };
+});
+const jsonLd = serializeJsonLd([
+  serviceJsonLd({
+    name: t.h1,
+    description: t.description,
+    url,
+    serviceType: ar ? "بيع أحزمة وسط حريمي بالجملة" : "Wholesale women's waist belts",
+    provider: { name: ar ? site.nameAr : "Vicuna", url: `${site.url}${langPath(lang, "/")}` },
+  }),
+  breadcrumbJsonLd([
+    { name: crumbs[0]!.name, url: `${site.url}${crumbs[0]!.href}` },
+    { name: t.name, url },
+  ]),
+]);
+---
+
+<Base title={t.title} description={t.description} lang={lang} jsonLd={jsonLd}>
+  <Breadcrumbs items={crumbs} lang={lang} />
+  <section class="wrap about-page">
+    <header class="about-head">
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <p><a class="btn" href={whatsappUrl(t.whatsapp)} rel="noopener noreferrer"><Icon name="whatsapp" size={18} /> {t.cta}</a></p>
+      <p class="muted">{t.email} <a class="textlink" href={`mailto:${site.email}`}><bdi dir="ltr">{site.email}</bdi></a></p>
+    </header>
+    <h2 class="about-h2">{t.whyTitle}</h2>
+    <ul class="about-work">
+      {t.why.map((w) => <li><p>{w}</p></li>)}
+    </ul>
+    <h2 class="about-h2">{t.designsTitle}</h2>
+    <ul class="wholesale-designs">
+      {designs.map((d) => (
+        <li>
+          <a href={d.href}>
+            <img src={d.src} srcset={d.srcset} sizes="(min-width: 760px) 30vw, 45vw" alt={d.name} width="480" height="480" loading="lazy" decoding="async" />
+            <span>{d.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <h2 class="about-h2">{t.stepsTitle}</h2>
+    <ol class="about-work numbered-steps">
+      {t.steps.map((s) => (
+        <li>
+          <h3>{s.t}</h3>
+          <p class="muted">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+    <p><a class="btn" href={whatsappUrl(t.whatsapp)} rel="noopener noreferrer"><Icon name="whatsapp" size={18} /> {t.cta}</a></p>
+  </section>
+</Base>

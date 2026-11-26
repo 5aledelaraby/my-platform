@@ -385,9 +385,15 @@ dialog.cart::backdrop { background: rgb(17 17 17 / .5); }
 .about-work { display: grid; margin: 0; padding: 0; list-style: none; }
 .about-work li { display: grid; gap: 6px; padding: 18px 0; border-top: 1px solid var(--line); }
 .about-work h3 { font-size: 18px; }
-/* The made-to-measure steps are a real sequence, so they are numbered. */
-.leather-steps { counter-reset: step; }
-.leather-steps h3::before { counter-increment: step; content: counter(step) ". "; color: var(--muted); }
+/* Steps that are a real sequence (made to measure, wholesale) are numbered. */
+.numbered-steps { counter-reset: step; }
+.numbered-steps h3::before { counter-increment: step; content: counter(step) ". "; color: var(--muted); }
+/* Wholesale: the five designs, two by two on phones. */
+.wholesale-designs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 14px; margin: 0; padding: 0; list-style: none; }
+.wholesale-designs a { display: grid; gap: 8px; color: var(--ink); text-decoration: none; }
+.wholesale-designs img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--stone); }
+.wholesale-designs span { font-size: 14px; }
+@media (min-width: 760px) { .wholesale-designs { grid-template-columns: repeat(3, 1fr); } }
 .about-legal { font-size: 12px; }
 .contact-head { margin-bottom: 26px; }
 .contact-head p { max-width: 34em; margin: 0 auto; }

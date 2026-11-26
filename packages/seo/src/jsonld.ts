@@ -307,8 +307,8 @@ export interface ServiceInput {
   serviceType: string;
   /** The business that provides it (the same name as the Organization). */
   provider: { name: string; url: string };
-  /** Cities where it is offered. */
-  areaServed: readonly string[];
+  /** Cities where it is offered; left out when the business has not said. */
+  areaServed?: readonly string[];
 }
 
 /** A service the business offers in person (no price: it is agreed with each customer). */
@@ -321,7 +321,7 @@ export function serviceJsonLd(input: ServiceInput): JsonLd {
     url: input.url,
     serviceType: input.serviceType,
     provider: { "@type": "Organization", name: input.provider.name, url: input.provider.url },
-    areaServed: input.areaServed.map((name) => ({ "@type": "City", name })),
+    ...(input.areaServed?.length ? { areaServed: input.areaServed.map((name) => ({ "@type": "City", name })) } : {}),
   };
 }
 

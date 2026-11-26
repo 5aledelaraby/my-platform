@@ -49,7 +49,7 @@ const jsonLd = serializeJsonLd([
       <p><a class="btn" href={whatsappUrl(t.whatsapp)} rel="noopener noreferrer"><Icon name="whatsapp" size={18} /> {t.cta}</a></p>
     </header>
     <h2 class="about-h2">{t.stepsTitle}</h2>
-    <ol class="about-work leather-steps">
+    <ol class="about-work numbered-steps">
       {t.steps.map((s) => (
         <li>
           <h3>{s.t}</h3>

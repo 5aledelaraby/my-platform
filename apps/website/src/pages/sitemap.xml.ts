@@ -4,6 +4,7 @@ import { articleUrl, articles } from "../lib/articles.ts";
 import { looksOf } from "../lib/looks.ts";
 import { occasions } from "../lib/occasions.ts";
 import { NATURAL_LEATHER_ID } from "../lib/natural-leather.ts";
+import { WHOLESALE_PATH } from "../lib/wholesale.ts";
 import { JOURNAL_PATH, langPath, site } from "../site.ts";
 import { POLICY_IDS, policyPath } from "../policies/index.ts";
 import type { CatalogProduct } from "@platform/commerce";
@@ -29,6 +30,7 @@ export function GET(): Response {
       }),
       ...occasions.map((o) => beltsUrl(lang, o.id)),
       beltsUrl(lang, NATURAL_LEATHER_ID),
+      langPath(lang, WHOLESALE_PATH),
       langPath(lang, "/about/"),
       langPath(lang, "/contact/"),
       langPath(lang, "/faq/"),

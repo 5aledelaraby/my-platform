@@ -94,7 +94,7 @@ export function langPath(lang: Lang, path: string): string {
 }
 
 /** Pages that exist in English and Arabic. Everything else (policies, journal, files) is one page for both. */
-const TRANSLATED = ["/about/", "/contact/", "/faq/", "/favorites/", "/thanks/", "/collections/vicuna-belts/"];
+const TRANSLATED = ["/about/", "/contact/", "/faq/", "/favorites/", "/thanks/", "/collections/vicuna-belts/", "/wholesale/"];
 
 /**
  * The same page in the other language, for the language switch and hreflang: Arabic pages sit under /ar/, English ones

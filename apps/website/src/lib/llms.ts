@@ -6,6 +6,7 @@ import { SHIPPING, formatEgp } from "@platform/commerce";
 import { designOf } from "./designs.ts";
 import { occasions } from "./occasions.ts";
 import { NATURAL_LEATHER_ID, naturalLeather } from "./natural-leather.ts";
+import { WHOLESALE_PATH } from "./wholesale.ts";
 import { JOURNAL_PATH, site } from "../site.ts";
 import { beltsUrl, hasHigherPrices, price, productsOfStyle, shadeName, styleText, styles } from "../store.ts";
 
@@ -38,6 +39,7 @@ export function llmsText(guidesList: readonly Guide[]): string {
     "- Payment: cash on delivery, or online by card or PayPal.",
     `- Free returns within ${site.returnDays} days of delivery, and a one-year warranty against manufacturing defects.`,
     `- Contact: WhatsApp or phone, or ${site.email}. Custom sizes on request.`,
+    `- [Wholesale](${u(WHOLESALE_PATH)}): waist belts for accessory shops, boutiques and online sellers; wholesale prices on request.`,
     "",
     "## Designs",
     "",

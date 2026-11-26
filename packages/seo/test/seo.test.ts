@@ -98,6 +98,7 @@ describe("videoJsonLd and serviceJsonLd", () => {
     assert.deepEqual(s["areaServed"], [{ "@type": "City", name: "Cairo" }, { "@type": "City", name: "Giza" }]);
     assert.equal((s["provider"] as Record<string, unknown>)["name"], "Vicuna");
     assert.equal(s["offers"], undefined);
+    assert.equal(serviceJsonLd({ name: "n", description: "d", url: "u", serviceType: "t", provider: { name: "V", url: "u" } })["areaServed"], undefined);
   });
 });
 
