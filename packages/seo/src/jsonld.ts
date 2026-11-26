@@ -272,6 +272,59 @@ export function faqPageJsonLd(items: ReadonlyArray<{ question: string; answer: s
   };
 }
 
+export interface VideoInput {
+  name: string;
+  description: string;
+  /** Absolute URL of the poster image. */
+  thumbnailUrl: string;
+  /** Absolute URL of the video file. */
+  contentUrl: string;
+  /** The day the film was first published on the site (YYYY-MM-DD). */
+  uploadDate: string;
+  /** Length in whole seconds. */
+  seconds: number;
+}
+
+/** VideoObject for a short film shown on a page (Google video results need name, thumbnail and upload date). */
+export function videoJsonLd(input: VideoInput): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: input.name,
+    description: input.description,
+    thumbnailUrl: [input.thumbnailUrl],
+    contentUrl: input.contentUrl,
+    uploadDate: input.uploadDate,
+    duration: `PT${Math.max(1, Math.round(input.seconds))}S`,
+  };
+}
+
+export interface ServiceInput {
+  name: string;
+  description: string;
+  url: string;
+  /** What kind of service it is, in a few words. */
+  serviceType: string;
+  /** The business that provides it (the same name as the Organization). */
+  provider: { name: string; url: string };
+  /** Cities where it is offered. */
+  areaServed: readonly string[];
+}
+
+/** A service the business offers in person (no price: it is agreed with each customer). */
+export function serviceJsonLd(input: ServiceInput): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    serviceType: input.serviceType,
+    provider: { "@type": "Organization", name: input.provider.name, url: input.provider.url },
+    areaServed: input.areaServed.map((name) => ({ "@type": "City", name })),
+  };
+}
+
 export interface ArticleInput {
   headline: string;
   description: string;

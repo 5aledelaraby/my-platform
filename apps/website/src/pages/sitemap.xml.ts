@@ -1,18 +1,34 @@
 import { buildSitemapXml } from "@platform/seo";
-import { beltsUrl, products, styles } from "../store.ts";
+import { beltsUrl, coverOf, imageOf, products, styles } from "../store.ts";
 import { articleUrl, articles } from "../lib/articles.ts";
+import { looksOf } from "../lib/looks.ts";
 import { occasions } from "../lib/occasions.ts";
+import { NATURAL_LEATHER_ID } from "../lib/natural-leather.ts";
 import { JOURNAL_PATH, langPath, site } from "../site.ts";
 import { POLICY_IDS, policyPath } from "../policies/index.ts";
+import type { CatalogProduct } from "@platform/commerce";
+
+const abs = (path: string): string => `${site.url}${path}`;
+/** A belt's photos as its product page shows them: the belt, then the on-model photos (largest copy). */
+const photosOf = (p: CatalogProduct): string[] => [imageOf(p), ...looksOf(p).map((l) => l.src.replace(/-640\.webp$/, "-1200.webp"))].map(abs);
 
 export function GET(): Response {
+  // Photos listed with their page help Google Images find them (people in Egypt search "صور حزام فستان").
+  const images = new Map<string, string[]>();
   const paths = [
     ...(["en", "ar"] as const).flatMap((lang) => [
       langPath(lang, "/"),
       beltsUrl(lang),
-      ...styles.map((s) => beltsUrl(lang, s.id)),
-      ...products.map((p) => beltsUrl(lang, p.id)),
+      ...styles.map((s) => {
+        images.set(beltsUrl(lang, s.id), [abs(imageOf(coverOf(s.id)))]);
+        return beltsUrl(lang, s.id);
+      }),
+      ...products.map((p) => {
+        images.set(beltsUrl(lang, p.id), photosOf(p));
+        return beltsUrl(lang, p.id);
+      }),
       ...occasions.map((o) => beltsUrl(lang, o.id)),
+      beltsUrl(lang, NATURAL_LEATHER_ID),
       langPath(lang, "/about/"),
       langPath(lang, "/contact/"),
       langPath(lang, "/faq/"),
@@ -20,7 +36,10 @@ export function GET(): Response {
     // The policies are English only: one page for both languages.
     ...POLICY_IDS.map((id) => policyPath("en", id)),
     JOURNAL_PATH,
-    ...articles.map((a) => articleUrl(a.slug)),
+    ...articles.map((a) => {
+      images.set(articleUrl(a.slug), [abs(a.image)]);
+      return articleUrl(a.slug);
+    }),
   ];
   const lastmod = new Map<string, string>([
     ...articles.map((a) => [articleUrl(a.slug), a.dateModified ?? a.datePublished] as [string, string]),
@@ -28,7 +47,7 @@ export function GET(): Response {
   ]);
   const entries = paths.map((p) => {
     const date = lastmod.get(p);
-    return date ? { loc: `${site.url}${p}`, lastmod: date } : { loc: `${site.url}${p}` };
+    return { loc: abs(p), ...(date ? { lastmod: date } : {}), ...(images.has(p) ? { images: images.get(p) } : {}) };
   });
   return new Response(buildSitemapXml(entries), {
     headers: { "Content-Type": "application/xml; charset=utf-8" },

@@ -39,3 +39,8 @@ built around the occasions he sells for: soirée and evening, engagement, birthd
 - Each design page shows the design's one-line description under the heading and, under the belts, a short note on
   how to wear it and the same "More info" rows as the product page, with the design's colours and price read from the
   catalogue (`lib/design-copy.ts`).
+
+## Addendum (2026-11-26): an outfit page
+- A fifth page, `abaya-belts` ("مع العباية" / "With an abaya"), answers "حزام عباية", "حزام عباية اسود" and "belt for
+  abaya" (Google's suggestions for Egypt). It is an outfit rather than an occasion, so the list under the belts is now
+  titled "تسوّقي حسب المناسبة واللبس" / "Shop by occasion and outfit". Its belts and advice follow the two abaya guides.

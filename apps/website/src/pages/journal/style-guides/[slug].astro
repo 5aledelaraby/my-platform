@@ -49,9 +49,13 @@ const jsonLd = serializeJsonLd([
   ]),
 ]);
 const titleTag = `${article.title} | ${ar ? "فيكونا" : "Vicuna"}`;
+const articleMeta = [
+  { property: "article:published_time", content: article.datePublished },
+  { property: "article:modified_time", content: article.dateModified ?? article.datePublished },
+];
 ---
 
-<Base title={titleTag.length <= 70 ? titleTag : article.title} description={article.description} lang={lang} jsonLd={jsonLd} image={article.image} alternates={alternates} lcpImage={article.image} lcpSrcset={coverSrcset(article.image) || undefined}>
+<Base title={titleTag.length <= 70 ? titleTag : article.title} description={article.description} lang={lang} jsonLd={jsonLd} image={article.image} alternates={alternates} lcpImage={article.image} lcpSrcset={coverSrcset(article.image) || undefined} ogType="article" imageAlt={article.imageAlt} meta={articleMeta}>
   <Breadcrumbs items={crumbs} lang={lang} />
   <article class="wrap article">
     <header>

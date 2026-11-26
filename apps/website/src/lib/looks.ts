@@ -50,7 +50,13 @@ export const lookOf = (p: CatalogProduct): Look | null => looksOf(p)[0] ?? null;
 
 /** Short product films (owner, 2026-10-20): /video/<id>.mp4 with its poster /video/<id>.webp, shown on the product page
     after the photos. Muted, looping, and played only while on screen. */
-export const FILM_IDS: ReadonlySet<string> = new Set(["wide-tie-black"]);
-export interface Film { src: string; poster: string }
-export const filmOf = (p: CatalogProduct): Film | null =>
-  FILM_IDS.has(p.id) ? { src: `/video/${p.id}.mp4`, poster: `/video/${p.id}.webp` } : null;
+export const FILMS: Readonly<Record<string, { uploaded: string; seconds: number }>> = {
+  // Published with the belt on 2026-10-20; 5 seconds long. The date and length go into the page's VideoObject.
+  "wide-tie-black": { uploaded: "2026-10-20", seconds: 5 },
+};
+export const FILM_IDS: ReadonlySet<string> = new Set(Object.keys(FILMS));
+export interface Film { src: string; poster: string; uploaded: string; seconds: number }
+export const filmOf = (p: CatalogProduct): Film | null => {
+  const f = FILMS[p.id];
+  return f ? { src: `/video/${p.id}.mp4`, poster: `/video/${p.id}.webp`, ...f } : null;
+};

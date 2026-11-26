@@ -102,8 +102,9 @@ export function searchName(lang: Lang, p: CatalogProduct): string {
  */
 const SEARCH_PHRASE: Readonly<Record<string, Record<Lang, string>>> = {
   pattern: { en: "Wide Waist Belt with a Signature Pattern", ar: "حزام خصر عريض بنقشة مميزة" },
-  lace: { en: "Lace Waist Belt for Dresses", ar: "حزام خصر دانتيل للفستان" },
-  "wide-tie": { en: "Wide Waist Belt with Wide Tie for Dresses", ar: "حزام خصر عريض برباط للفستان" },
+  // The lace belt ties with a satin bow, and the wide tie makes a big bow (Google Egypt: "حزام فيونكة", "حزام فستان فيونكه").
+  lace: { en: "Lace Waist Belt with Satin Bow for Dresses", ar: "حزام خصر دانتيل بفيونكة ساتان للفستان" },
+  "wide-tie": { en: "Wide Waist Belt with Wide Tie for Dresses", ar: "حزام خصر عريض برباط فيونكة للفستان" },
   "thin-tie": { en: "Wide Waist Belt with Thin Tie", ar: "حزام خصر عريض برباط رفيع" },
   ruffle: { en: "Ruffle Waist Belt with Elastic", ar: "حزام خصر كشكشة بأستك" },
 };

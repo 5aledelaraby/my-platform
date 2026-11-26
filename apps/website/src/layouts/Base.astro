@@ -35,9 +35,15 @@ interface Props {
   howto?: boolean;
   /** The same page in each language, this page included (journal articles that have a translation). */
   alternates?: readonly { lang: Lang; href: string }[];
+  /** What the link preview describes (Open Graph type): a product page, an article, or the default "website". */
+  ogType?: "website" | "product" | "article";
+  /** Words that describe the preview image (og:image:alt), for screen readers in the apps that show the preview. */
+  imageAlt?: string;
+  /** More Open Graph tags for this type of page (product:price:amount, article:published_time...). */
+  meta?: readonly { property: string; content: string }[];
 }
 
-const { title, description, lang = "en", jsonLd, listJsonLd, noindex = false, image = "/img/looks/lace-white-1200.webp", lcpImage, lcpSrcset, overlayHeader = false, howto = false, alternates: given = [] } = Astro.props;
+const { title, description, lang = "en", jsonLd, listJsonLd, noindex = false, image = "/img/looks/lace-white-1200.webp", lcpImage, lcpSrcset, overlayHeader = false, howto = false, alternates: given = [], ogType = "website", imageAlt, meta = [] } = Astro.props;
 
 // Only the production build may be indexed (ADR 0005). DEPLOY_ENV is required at build time (see deploy-env.ts).
 const env = deployEnvironment();
@@ -72,14 +78,18 @@ const announce = ar ? `شحن مجاني من ${formatEgp(SHIPPING.freeOver)} ج
     <link rel="manifest" href="/site.webmanifest" />
     {/* The journal's feed in the page's language (lib/rss.ts). */}
     <link rel="alternate" type="application/rss+xml" title={lang === "ar" ? "فيكونا: دليل أحزمة الوسط" : "Vicuna: waist belt style guides"} href={lang === "ar" ? "/journal/rss-ar.xml" : "/journal/rss.xml"} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={ar ? "فيكونا" : "Vicuna"} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
-    <meta property="og:locale" content={lang === "ar" ? "ar_EG" : "en_US"} />
+    <meta property="og:locale" content={ar ? "ar_EG" : "en_US"} />
+    {alternates.some((a) => a.lang !== lang) && <meta property="og:locale:alternate" content={ar ? "en_US" : "ar_EG"} />}
+    {meta.map((m) => <meta property={m.property} content={m.content} />)}
     {lcpImage && <link rel="preload" href={lcpImage} imagesrcset={lcpSrcset} imagesizes={lcpSrcset ? "100vw" : undefined} as="image" type="image/webp" fetchpriority="high" />}
     <link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     {lang === "ar" && <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />}

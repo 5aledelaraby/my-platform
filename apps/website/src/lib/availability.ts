@@ -88,5 +88,6 @@ export function skipSoldOutSiblings(html: string, product: CatalogProduct, ar: b
 export function sitemapWithoutSoldOut(xml: string, soldOut: readonly string[]): string {
   if (soldOut.length === 0) return xml;
   const ids = soldOut.map(escapeRe).join("|");
-  return xml.replace(new RegExp(`\\n?\\s*<url><loc>[^<]*${escapeRe(BELTS)}(?:${ids})/</loc>(?:<lastmod>[^<]*</lastmod>)?</url>`, "g"), "");
+  // One <url> per line (buildSitemapXml), with its lastmod and photos: the whole line goes.
+  return xml.replace(new RegExp(`\\n?[ \\t]*<url><loc>[^<]*${escapeRe(BELTS)}(?:${ids})/</loc>[^\\n]*?</url>`, "g"), "");
 }

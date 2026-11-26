@@ -11,6 +11,8 @@ import {
   productListJsonLd,
   robotsDirective,
   serializeJsonLd,
+  serviceJsonLd,
+  videoJsonLd,
   websiteJsonLd,
   withoutListed,
 } from "../src/index.ts";
@@ -68,6 +70,34 @@ describe("buildSitemapXml", () => {
     const xml = buildSitemapXml([{ loc: "https://x.com/a?b=1&c=2", lastmod: "2026-10-01" }]);
     assert.match(xml, /<loc>https:\/\/x\.com\/a\?b=1&amp;c=2<\/loc>/);
     assert.match(xml, /<lastmod>2026-10-01<\/lastmod>/);
+  });
+
+  it("lists each page's photos (once each) on the page's own line, with the image namespace only when needed", () => {
+    const xml = buildSitemapXml([
+      { loc: "https://x.com/p/", lastmod: "2026-10-01", images: ["https://x.com/a.webp", "https://x.com/b.webp", "https://x.com/a.webp"] },
+      { loc: "https://x.com/q/" },
+    ]);
+    assert.match(xml, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
+    const line = xml.split("\n").find((l) => l.includes("https://x.com/p/")) ?? "";
+    assert.equal(line, "  <url><loc>https://x.com/p/</loc><lastmod>2026-10-01</lastmod><image:image><image:loc>https://x.com/a.webp</image:loc></image:image><image:image><image:loc>https://x.com/b.webp</image:loc></image:image></url>");
+    assert.doesNotMatch(buildSitemapXml([{ loc: "https://x.com/q/" }]), /xmlns:image/);
+  });
+});
+
+describe("videoJsonLd and serviceJsonLd", () => {
+  it("describes a short film with its poster, file, date and length", () => {
+    const v = videoJsonLd({ name: "Belt film", description: "d", thumbnailUrl: "https://x.com/f.webp", contentUrl: "https://x.com/f.mp4", uploadDate: "2026-10-20", seconds: 5.03 });
+    assert.equal(v["@type"], "VideoObject");
+    assert.deepEqual(v["thumbnailUrl"], ["https://x.com/f.webp"]);
+    assert.equal(v["duration"], "PT5S");
+    assert.equal(v["uploadDate"], "2026-10-20");
+  });
+  it("describes an in-person service with its provider and cities, and no price", () => {
+    const s = serviceJsonLd({ name: "n", description: "d", url: "https://x.com/s/", serviceType: "t", provider: { name: "Vicuna", url: "https://x.com/" }, areaServed: ["Cairo", "Giza"] });
+    assert.equal(s["@type"], "Service");
+    assert.deepEqual(s["areaServed"], [{ "@type": "City", name: "Cairo" }, { "@type": "City", name: "Giza" }]);
+    assert.equal((s["provider"] as Record<string, unknown>)["name"], "Vicuna");
+    assert.equal(s["offers"], undefined);
   });
 });
 

@@ -1,4 +1,4 @@
-// "Shop by occasion" pages (owner, 2026-11-11; ADR 0018): a short list of belts picked for one kind of occasion, on its
+// "Shop by occasion" pages (owner, 2026-11-11; ADR 0018; the abaya page, an outfit, 2026-11-26): a short list of belts picked for one kind of occasion, on its
 // own page under the belts collection, in both languages. People search by the occasion ("حزام فستان سواريه"), so each
 // page answers that search with belts to buy rather than an article. The belts are named by id; the page shows them in
 // catalogue order. Occasion ids share the namespace of designs and products under BELTS_PATH and are permanent.
@@ -156,6 +156,40 @@ export const occasions: readonly Occasion[] = [
           "A shirt and light wide trousers: a black or brown belt over the shirt.",
           "A plain midi or long dress: a dark belt draws the waist clearly.",
           "With a hijab: a belt over a long shirt or a kimono gathers the layers.",
+        ],
+      },
+    },
+  },
+  {
+    // An outfit rather than an occasion (2026-11-26): Google Egypt suggests "حزام عباية", "حزام عباية اسود",
+    // "belt for abaya". The belts and advice follow the abaya guides (belt-with-abaya, how-to-wear-a-belt-with-an-abaya).
+    id: "abaya-belts",
+    products: ["pattern-brown", "pattern-black", "lace-white", "wide-tie-white", "wide-tie-burgundy", "wide-tie-black", "thin-tie-camel", "thin-tie-croc-wine"],
+    text: {
+      ar: {
+        name: "مع العباية",
+        h1: "أحزمة وسط للعباية",
+        title: "حزام عباية: أحزمة وسط للعباية والكيمونو | فيكونا",
+        description: `حزام عباية من جلد PU مستورد: أحزمة وسط عريضة وبرباط رفيع ودانتيل، تحدد الخصر على العباية المفتوحة أو المقفولة والكيمونو. توصيل لكل مصر خلال ${d} أيام.`,
+        lead: "أحزمة وسط اخترناها للعباية: تحدد الخصر وتجمع العباية الواسعة عند الوسط دون أن تضيّقها.",
+        about: "قصة العباية الواسعة المستقيمة سر راحتها، لكنها تخفي الخصر. حزام الوسط يحدد الخصر فيبدو الطول أكثر والشكل متناسقًا، ويبقى القماش منسدلًا تحته. اربطيه مريحًا لا مشدودًا.",
+        tips: [
+          "عباية مفتوحة فوق فستان: اربطي الحزام على الفستان من الداخل، فتنزل العباية من الجانبين ويظهر الحزام في المنتصف.",
+          "عباية مقفولة: اربطي حزامًا عريضًا فوقها مباشرة عند أضيق نقطة في الخصر، فالحزام الرفيع يضيع في القماش.",
+          "عباية مطرزة: الدانتيل يكمّل التطريز ولا ينافسه، وعلى العباية السادة يمنحها حزام الكروكو أو النقشة شخصية.",
+        ],
+      },
+      en: {
+        name: "With an abaya",
+        h1: "Waist belts for abayas",
+        title: "Abaya belts: waist belts for abayas and kimonos | Vicuna",
+        description: `Waist belts for abayas in PU leather: wide, thin tie and lace belts that define the waist over an open or closed abaya or a kimono. Delivery in ${d} days.`,
+        lead: "Waist belts we picked for abayas: they define the waist and gather a loose abaya at the middle without making it tight.",
+        about: "A wide, straight cut is what makes an abaya comfortable, but it hides the waist. A waist belt defines it, so you look taller and better proportioned, while the fabric still falls freely below. Tie it comfortably, not tight.",
+        tips: [
+          "An open abaya over a dress: tie the belt on the dress underneath, so the abaya falls at the sides and the belt shows in the middle.",
+          "A closed abaya: tie a wide belt right over it at the narrowest point of the waist; a thin one gets lost in the fabric.",
+          "An embroidered abaya: lace finishes the embroidery instead of competing with it; on a plain abaya, a croc or patterned belt gives it character.",
         ],
       },
     },

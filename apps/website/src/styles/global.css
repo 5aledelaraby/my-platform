@@ -385,6 +385,9 @@ dialog.cart::backdrop { background: rgb(17 17 17 / .5); }
 .about-work { display: grid; margin: 0; padding: 0; list-style: none; }
 .about-work li { display: grid; gap: 6px; padding: 18px 0; border-top: 1px solid var(--line); }
 .about-work h3 { font-size: 18px; }
+/* The made-to-measure steps are a real sequence, so they are numbered. */
+.leather-steps { counter-reset: step; }
+.leather-steps h3::before { counter-increment: step; content: counter(step) ". "; color: var(--muted); }
 .about-legal { font-size: 12px; }
 .contact-head { margin-bottom: 26px; }
 .contact-head p { max-width: 34em; margin: 0 auto; }

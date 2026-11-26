@@ -29,7 +29,7 @@ export const homeCopy: Record<Lang, HomeCopy> = {
   ar: {
     // Title and description of the belts page, aimed at what people in Egypt search (Google suggestions, 2026-11-10):
     // "أحزمة وسط حريمي", "احزمه حريمي عريضه", "حزام عريض برباط", "حزام فستان سواريه".
-    title: "أحزمة وسط حريمي عريضة للفساتين والسواريه | فيكونا",
+    title: "أحزمة وسط حريمي عريضة للفساتين والسواريه في مصر | فيكونا",
     description: `أحزمة وسط حريمي عريضة من جلد PU مستورد: حزام عريض برباط، دانتيل، كشكشة وبنقشة مميزة، لفستان السواريه والخطوبة والمناسبات. توصيل خلال ${d} أيام واسترجاع ${r} يومًا.`,
     eyebrow: "فيكونا · أحزمة خصر نسائية",
     h1: "أحزمة وسط نسائية",
@@ -54,7 +54,8 @@ export const homeCopy: Record<Lang, HomeCopy> = {
     ],
   },
   en: {
-    title: "Women's wide waist belts for dresses | Vicuna",
+    // Google Egypt suggests "waist belt egypt", "women belts egypt", "belts egypt women" (2026-11-26).
+    title: "Women's wide waist belts for dresses in Egypt | Vicuna",
     description: `Women's wide waist belts in PU leather for dresses and occasions: wide tie, thin tie, lace, ruffle and pattern. Delivery in ${d} working days, ${r}-day returns.`,
     eyebrow: "Vicuna · Women's waist belts",
     h1: "Women's waist belts",

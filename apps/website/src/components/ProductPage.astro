@@ -1,5 +1,5 @@
 ---
-import { breadcrumbJsonLd, productJsonLd, serializeJsonLd } from "@platform/seo";
+import { breadcrumbJsonLd, productJsonLd, serializeJsonLd, videoJsonLd } from "@platform/seo";
 import Base from "../layouts/Base.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import { beltsUrl, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productTitle, productsOfStyle, searchName, shadeName, styleText, styles } from "../store.ts";
@@ -93,7 +93,30 @@ const jsonLd = serializeJsonLd([
     { name: crumbs[2]!.name, url: `${site.url}${crumbs[2]!.href}` },
     { name, url },
   ]),
+  // The belt's short film, when it has one (lib/looks.ts): Google can show it in video results.
+  ...(film
+    ? [
+        videoJsonLd({
+          name: ar ? `${name}، فيلم قصير` : `${name}, a short film`,
+          description: ar ? `${seoName} من فيكونا على الخصر، في فيلم قصير.` : `The ${name} waist belt by Vicuna, worn at the waist, in a short film.`,
+          thumbnailUrl: `${site.url}${film.poster}`,
+          contentUrl: `${site.url}${film.src}`,
+          uploadDate: film.uploaded,
+          seconds: film.seconds,
+        }),
+      ]
+    : []),
 ]);
+// Facebook and Pinterest read the product from these tags too (link previews, catalogue matching). A sold-out
+// belt's page redirects to its design (ADR 0013), so a page that is served is always in stock.
+const productMeta = [
+  { property: "product:brand", content: "Vicuna" },
+  { property: "product:availability", content: "in stock" },
+  { property: "product:condition", content: "new" },
+  { property: "product:price:amount", content: (priceOf(product) / PIASTERS_PER_EGP).toFixed(2) },
+  { property: "product:price:currency", content: "EGP" },
+  { property: "product:retailer_item_id", content: product.id },
+];
 const waFor = (p: CatalogProduct) => {
   const n = productName(lang, p);
   const text = ar ? `أهلاً فيكونا، عايزة أطلب: ${n} (${p.id})` : `Hello Vicuna, I would like to order: ${n} (${p.id})`;
@@ -119,7 +142,7 @@ const colourData = siblings.map((p) => {
     looks: looksOf(p),
     lookAlt: ar ? `${n} على الخصر` : `${n}, worn at the waist`,
     detail: detailOf(p),
-    film: filmOf(p),
+    film: ((f) => (f ? { src: f.src, poster: f.poster } : null))(filmOf(p)),
   };
 });
 const colourJson = JSON.stringify(colourData).replace(/</g, "\\u003c");
@@ -129,7 +152,7 @@ const orderText = ar
 const wa = whatsappUrl(orderText);
 ---
 
-<Base title={title} description={description} lang={lang} jsonLd={jsonLd} image={imageOf(product)}>
+<Base title={title} description={description} lang={lang} jsonLd={jsonLd} image={imageOf(product)} imageAlt={photoAlt(name)} ogType="product" meta={productMeta}>
   <Breadcrumbs items={crumbs} lang={lang} />
   <div class="wrap product">
     <div class="pdp-media">

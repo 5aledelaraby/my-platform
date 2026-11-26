@@ -43,6 +43,8 @@ export interface SitemapEntry {
   loc: string;
   /** ISO date (YYYY-MM-DD) or full ISO datetime. */
   lastmod?: string;
+  /** Absolute URLs of the photos shown on the page (Google image sitemap extension: image:loc only). */
+  images?: readonly string[];
 }
 
 function escapeXml(value: string): string {
@@ -54,12 +56,16 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
+/** One <url> per line (the site Worker removes sold-out products line by line); its photos follow its lastmod. */
 export function buildSitemapXml(entries: readonly SitemapEntry[]): string {
+  const withImages = entries.some((e) => e.images?.length);
   const rows = entries
     .map((e) => {
       const lastmod = e.lastmod ? `<lastmod>${escapeXml(e.lastmod)}</lastmod>` : "";
-      return `  <url><loc>${escapeXml(e.loc)}</loc>${lastmod}</url>`;
+      const images = [...new Set(e.images ?? [])].map((src) => `<image:image><image:loc>${escapeXml(src)}</image:loc></image:image>`).join("");
+      return `  <url><loc>${escapeXml(e.loc)}</loc>${lastmod}${images}</url>`;
     })
     .join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`;
+  const ns = withImages ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : "";
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${ns}>\n${rows}\n</urlset>\n`;
 }

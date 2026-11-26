@@ -88,6 +88,20 @@ describe("hiding sold-out belts", () => {
     assert.equal((out.match(/ruffle-brown/g) ?? []).length, 2);
   });
 
+  it("removes a sold-out page's whole line, photos included, from the real sitemap", async () => {
+    const { buildSitemapXml } = await import("@platform/seo");
+    const img = (id: string) => [`https://vicuna-eg.com/img/products/${id}.webp`, `https://vicuna-eg.com/img/looks/${id}-1200.webp`];
+    const xml = buildSitemapXml(["ruffle-red", "ruffle-brown"].flatMap((id) => [
+      { loc: `https://vicuna-eg.com${B}${id}/`, images: img(id) },
+      { loc: `https://vicuna-eg.com/ar${B}${id}/`, images: img(id) },
+    ]));
+    const out = sitemapWithoutSoldOut(xml, ["ruffle-red"]);
+    assert.doesNotMatch(out, /ruffle-red/);
+    assert.equal((out.match(/<url>/g) ?? []).length, 2);
+    assert.match(out, /<\/urlset>\n$/);
+    for (const line of out.split("\n").filter((l) => l.includes("<url>"))) assert.match(line, /^  <url>.*<\/url>$/);
+  });
+
   it("the components still have the markup the rewrites look for", () => {
     const read = (f: string) => readFileSync(new URL(`../src/components/${f}`, import.meta.url), "utf8");
     assert.match(read("ProductCard.astro"), /<article class="card reveal" data-color=\{product\.color\} data-product=\{product\.id\}/);

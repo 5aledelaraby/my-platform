@@ -1,0 +1,67 @@
+---
+// The made-to-measure natural leather page (lib/natural-leather.ts, ADR 0019): what the service is, how it works, the
+// difference from the PU leather of the ready-made belts, and a WhatsApp button to book. No product cards: natural
+// leather is never sold ready-made (AGENTS.md brand rules). Calm text layout, like About.
+import { breadcrumbJsonLd, serializeJsonLd, serviceJsonLd } from "@platform/seo";
+import Base from "../layouts/Base.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import Guides from "./Guides.astro";
+import Icon from "./ui/Icon.astro";
+import { beltsUrl } from "../store.ts";
+import { NATURAL_LEATHER_ID, naturalLeather } from "../lib/natural-leather.ts";
+import { langPath, site, whatsappUrl } from "../site.ts";
+import type { Lang } from "../site.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ar = lang === "ar";
+const t = naturalLeather[lang];
+const url = `${site.url}${beltsUrl(lang, NATURAL_LEATHER_ID)}`;
+const crumbs = [
+  { name: ar ? "الرئيسية" : "Home", href: langPath(lang, "/") },
+  { name: ar ? "أحزمة الخصر" : "Waist belts", href: beltsUrl(lang) },
+  { name: t.name },
+];
+const jsonLd = serializeJsonLd([
+  serviceJsonLd({
+    name: t.h1,
+    description: t.description,
+    url,
+    serviceType: ar ? "تفصيل حزام وسط من الجلد الطبيعي على المقاس" : "Made-to-measure natural leather waist belts",
+    provider: { name: ar ? site.nameAr : "Vicuna", url: `${site.url}${langPath(lang, "/")}` },
+    areaServed: ar ? ["القاهرة", "الجيزة"] : ["Cairo", "Giza"],
+  }),
+  breadcrumbJsonLd([
+    { name: crumbs[0]!.name, url: `${site.url}${crumbs[0]!.href}` },
+    { name: crumbs[1]!.name, url: `${site.url}${crumbs[1]!.href}` },
+    { name: t.name, url },
+  ]),
+]);
+---
+
+{/* The preview shows the owner fitting a belt on the dress form (craft), never a PU belt passed off as leather. */}
+<Base title={t.title} description={t.description} lang={lang} jsonLd={jsonLd} image="/img/founder-collage-1400.webp" imageAlt={ar ? "خالد العربي، مؤسس فيكونا، يضبط حزام خصر على مانيكان" : "Khaled Elaraby, Vicuna's founder, fitting a waist belt on a dress form"}>
+  <Breadcrumbs items={crumbs} lang={lang} />
+  <section class="wrap about-page">
+    <header class="about-head">
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <p><a class="btn" href={whatsappUrl(t.whatsapp)} rel="noopener noreferrer"><Icon name="whatsapp" size={18} /> {t.cta}</a></p>
+    </header>
+    <h2 class="about-h2">{t.stepsTitle}</h2>
+    <ol class="about-work leather-steps">
+      {t.steps.map((s) => (
+        <li>
+          <h3>{s.t}</h3>
+          <p class="muted">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+    <h2 class="about-h2">{t.compareTitle}</h2>
+    <p class="muted">{t.compare}</p>
+    <h2 class="about-h2">{t.elsewhereTitle}</h2>
+    <p class="muted">{t.elsewhere}</p>
+    <p><a class="textlink" href={beltsUrl(lang)}>{t.shop}</a></p>
+  </section>
+  <Guides lang={lang} />
+</Base>

@@ -2,12 +2,15 @@
 import ProductPage from "../../../../components/ProductPage.astro";
 import DesignPage from "../../../../components/DesignPage.astro";
 import OccasionPage from "../../../../components/OccasionPage.astro";
+import NaturalLeatherPage from "../../../../components/NaturalLeatherPage.astro";
 import { getProduct, products, styles } from "../../../../store.ts";
 import { getOccasion, occasions } from "../../../../lib/occasions.ts";
+import { NATURAL_LEATHER_ID } from "../../../../lib/natural-leather.ts";
 
 export function getStaticPaths() {
-  // Designs, belts and occasions share one namespace under the belts collection (ADR 0009, ADR 0018).
-  return [...styles, ...products, ...occasions].map((x) => ({ params: { slug: x.id } }));
+  // Designs, belts, occasions and the made-to-measure page share one namespace under the belts collection
+  // (ADR 0009, ADR 0018, ADR 0019).
+  return [...styles, ...products, ...occasions, { id: NATURAL_LEATHER_ID }].map((x) => ({ params: { slug: x.id } }));
 }
 
 const { slug } = Astro.params;
@@ -15,4 +18,4 @@ const product = getProduct(slug!);
 const occasion = getOccasion(slug!);
 ---
 
-{product ? <ProductPage lang="ar" product={product} /> : occasion ? <OccasionPage lang="ar" occasionId={occasion.id} /> : <DesignPage lang="ar" styleId={slug!} />}
+{product ? <ProductPage lang="ar" product={product} /> : occasion ? <OccasionPage lang="ar" occasionId={occasion.id} /> : slug === NATURAL_LEATHER_ID ? <NaturalLeatherPage lang="ar" /> : <DesignPage lang="ar" styleId={slug!} />}
