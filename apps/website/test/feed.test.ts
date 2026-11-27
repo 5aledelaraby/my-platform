@@ -129,7 +129,7 @@ describe("catalog feed", () => {
           assert.match(r[arCol(name)]!, /[\u0600-\u06FF]/, `${r[0]} ${name} is Arabic`);
         }
         assert.ok(r[arCol("title")]!.startsWith("حزام خصر "), r[0]);
-        assert.ok(r[arCol("product_type")]!.startsWith("أحزمة الخصر > "), r[0]);
+        assert.ok(r[arCol("product_type")]!.startsWith("إكسسوارات حريمي > أحزمة الخصر > "), r[0]);
         assert.ok(!r.join(" ").includes("جلد طبيعي"), `${r[0]}: regular belts are PU leather`);
       }
     });

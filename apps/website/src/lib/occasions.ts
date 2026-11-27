@@ -42,7 +42,7 @@ export const occasions: readonly Occasion[] = [
         title: "حزام فستان سواريه وسهرة | أحزمة وسط | فيكونا",
         description: `حزام فستان سواريه وسهرة من جلد PU مستورد: عريض برباط، دانتيل، كروكو وبنقشة مميزة، يحدد الخصر ويغيّر شكل الفستان. توصيل لكل مصر خلال ${d} أيام واسترجاع ${r} يومًا.`,
         lead: "أحزمة وسط اخترناها لفستان السواريه والسهرة: تحدد الخصر وتمنح الفستان السادة التفصيلة التي تكفيه.",
-        about: "حزام واحد في مكانه الصحيح يغيّر فستان السهرة كله: يرسم الخصر، ويوازن الفستان المنفوش أو الواسع من الأسفل، ويجعل فستانًا ارتديتِه من قبل يبدو جديدًا.",
+        about: "حزام الوسط أبسط إكسسوارات فساتين السواريه وأكثرها تأثيرًا: يرسم الخصر، ويوازن الفستان المنفوش أو الواسع من الأسفل، ويجعل فستانًا ارتديتِه من قبل يبدو جديدًا.",
         tips: [
           "فستان سادة؟ اختاري حزام وسط فيه تفصيلة: دانتيل، كروكو، كشكشة أو نقشة مميزة.",
           "فستان مشغول بالترتر أو التطريز؟ يكفيه حزام وسط عريض سادة.",
@@ -55,7 +55,7 @@ export const occasions: readonly Occasion[] = [
         title: "Belts for soirée and evening dresses | Vicuna",
         description: `Waist belts for soirée and evening dresses in PU leather: wide tie, lace, croc and signature pattern. Delivery across Egypt in ${d} working days, ${r}-day returns.`,
         lead: "Waist belts we picked for soirée and evening dresses: they define the waist and give a plain dress the one detail it needs.",
-        about: "One belt in the right place changes an evening dress: it draws the waist, balances a full skirt, and makes a dress you have worn before look new.",
+        about: "A waist belt is the simplest evening dress accessory, and the one that changes it most: it draws the waist, balances a full skirt, and makes a dress you have worn before look new.",
         tips: [
           "A plain dress? Choose a belt with a detail: lace, croc, ruffle or the signature pattern.",
           "A dress with sequins or embroidery? A plain wide belt is enough.",
@@ -74,7 +74,7 @@ export const occasions: readonly Occasion[] = [
         title: "حزام فستان خطوبة وكتب كتاب | أحزمة وسط | فيكونا",
         description: `حزام وسط لفستان الخطوبة وكتب الكتاب من جلد PU مستورد: دانتيل ورباط عريض وكروكو بألوان هادئة، يكمّل الفستان البسيط ويحدد الخصر. توصيل لكل مصر خلال ${d} أيام.`,
         lead: "أحزمة وسط تكمّل فستان الخطوبة أو كتب الكتاب البسيط: ألوان هادئة وتفاصيل رقيقة تظهر جميلة في الصور.",
-        about: "الفستان البسيط يحتاج تفصيلة واحدة تجعله فستان مناسبة، وحزام الوسط أسهلها: يحدد الخصر، ويبقى مريحًا طوال اليوم لأن رباطه يُضبط على مقاسكِ.",
+        about: "الفستان البسيط يحتاج تفصيلة واحدة تجعله فستان مناسبة، وحزام الوسط أسهل إكسسوارات الخطوبة: يحدد الخصر، ويبقى مريحًا طوال اليوم لأن رباطه يُضبط على مقاسكِ.",
         tips: [
           "فستان أبيض أو أوف وايت: أبيض على أبيض لإطلالة هادئة، أو لون غامق لتباين واضح.",
           "فستان ساتان سادة: الدانتيل يضيف رقة دون أن يثقل الفستان.",
@@ -87,7 +87,7 @@ export const occasions: readonly Occasion[] = [
         title: "Belts for engagement dresses | Vicuna",
         description: `Waist belts for engagement and katb el-ketab dresses in PU leather: lace, wide tie and croc in soft colours. Delivery in ${d} working days, ${r}-day returns.`,
         lead: "Waist belts that finish a simple engagement or katb el-ketab dress: soft colours and fine details that look good in photos.",
-        about: "A simple dress needs one detail to become an occasion dress, and a waist belt is the easiest: it defines the waist and stays comfortable all day, because the tie adjusts to your size.",
+        about: "A simple dress needs one detail to become an occasion dress, and a waist belt is the easiest engagement accessory: it defines the waist and stays comfortable all day, because the tie adjusts to your size.",
         tips: [
           "A white or off-white dress: white on white for a quiet look, or a dark colour for clear contrast.",
           "A plain satin dress: lace adds softness without weighing the dress down.",

@@ -51,9 +51,10 @@ export interface FeedOptions {
  */
 const FEED_WORDS: Record<Lang, { title: (name: string) => string; material: string; type: (design: string) => string }> = {
   // e.g. "Thin Tie Croc Black Waist Belt"
-  en: { title: (name) => `${name} Waist Belt`, material: "PU leather", type: (design) => `Belts > ${design}` },
+  // product_type starts at "women's accessories": how many people in Egypt search (Google suggestions, 2026-11-26).
+  en: { title: (name) => `${name} Waist Belt`, material: "PU leather", type: (design) => `Women's accessories > Belts > ${design}` },
   // e.g. "حزام خصر رباط رفيع أحمر من جلد PU" (AGENTS.md: "حزام خصر", and regular belts are "جلد PU")
-  ar: { title: (name) => `حزام خصر ${name} من جلد PU`, material: "جلد PU", type: (design) => `أحزمة الخصر > ${design}` },
+  ar: { title: (name) => `حزام خصر ${name} من جلد PU`, material: "جلد PU", type: (design) => `إكسسوارات حريمي > أحزمة الخصر > ${design}` },
 };
 
 export function buildFeedCsv(o: FeedOptions): string {
