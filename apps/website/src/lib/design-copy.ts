@@ -37,8 +37,8 @@ const wear: Readonly<Record<string, Record<Lang, string>>> = {
     en: "Our softest design: it suits satin and chiffon dresses and light colours, and adds a romantic touch to an engagement, katb el-ketab or quiet evening dress. Lace finishes a plain dress; a dress that is already embroidered is better with a plain belt.",
   },
   "wide-tie": {
-    ar: "الفيونكة الكبيرة هي ما يلفت النظر، لذلك يليق بالفستان السادة الطويل، وبالقميص مع البنطلون الواسع، وبالعباية والكيمونو. اختاري لونًا هادئًا لإطلالة كلاسيكية، أو لونًا قويًا عندما تريدين لحزام الوسط أن يكون لون الإطلالة.",
-    en: "The big bow is what catches the eye, so it suits a plain long dress, a shirt with wide trousers, an abaya or a kimono. Choose a quiet colour for a classic look, or a strong one when you want the belt to be the colour of the outfit.",
+    ar: "حزام لف يلتف حول الخصر ويُربط من الأمام، وفيونكته الكبيرة هي ما يلفت النظر، لذلك يليق بالفستان السادة الطويل، وبالقميص مع البنطلون الواسع، وبالعباية والكيمونو. اختاري لونًا هادئًا لإطلالة كلاسيكية، أو لونًا قويًا عندما تريدين لحزام الوسط أن يكون لون الإطلالة.",
+    en: "A wrap belt that goes around the waist and ties at the front; its big bow is what catches the eye, so it suits a plain long dress, a shirt with wide trousers, an abaya or a kimono. Choose a quiet colour for a classic look, or a strong one when you want the belt to be the colour of the outfit.",
   },
   "thin-tie": {
     ar: "الحزام عريض ورباطه رفيع، فيحدد الخصر بهدوء دون فيونكة كبيرة. يليق بالفستان المجسّم وفستان القميص والأقمشة الخفيفة، وبالبلوزة مع الجيبة. السادة للإطلالات اليومية، والكروكو بملمسه البارز للسهرة والمناسبات.",

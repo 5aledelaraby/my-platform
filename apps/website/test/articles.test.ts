@@ -45,7 +45,11 @@ describe("journal guides", () => {
         for (const m of text.matchAll(/^ {2}- ([a-z0-9-]+)$/gm)) assert.ok(beltIds.has(m[1]!), `products: unknown belt "${m[1]}"`);
       });
       it("names only current prices and fees", () => {
-        const found = [...text.matchAll(/(\d[\d,]*)\s*جنيه|(?:EGP|LE)\s*(\d[\d,]*)/g)].map((m) => (m[1] ?? m[2] ?? "").replace(/,/g, ""));
+        // A gift budget ("تحت 500 جنيه", owner 2026-11-28) is not a price: it only needs a belt that fits it.
+        const budget = /(?:تحت|في حدود)\s*(\d[\d,]*)\s*جنيه/g;
+        const cheapest = Math.min(...[...amounts].map(Number));
+        for (const m of text.matchAll(budget)) assert.ok(Number(m[1]!.replace(/,/g, "")) >= cheapest, `no belt fits a budget of ${m[1]}`);
+        const found = [...text.replace(budget, "").matchAll(/(\d[\d,]*)\s*جنيه|(?:EGP|LE)\s*(\d[\d,]*)/g)].map((m) => (m[1] ?? m[2] ?? "").replace(/,/g, ""));
         for (const n of found) assert.ok(amounts.has(n), `${n} is not a current price or fee (${[...amounts].join(", ")})`);
       });
       it("says nothing the rules forbid", () => {

@@ -4,6 +4,7 @@ title: "هدية لصاحبتي: أفكار هدايا بنات كبار في ح
 slug: "gift-for-a-friend"
 description: "عايزة هدية لصاحبتك؟ ليه حزام الوسط هدية مضمونة من غير ما تعرفي مقاسها، وأفكار في حدود 200 جنيه لعيد ميلادها وخطوبتها وفرحها، وإزاي تختاري اللون."
 datePublished: "2026-11-26"
+dateModified: "2026-11-28"
 image: "/img/looks/thin-tie-rose-1200.webp"
 imageWidth: 1200
 imageHeight: 1500
@@ -31,9 +32,9 @@ products:
 - **الكروكو، 200 جنيه:** ملمس بارز بيدي فخامة، زي [الكروكو البينك](/ar/collections/vicuna-belts/thin-tie-croc-pink/).
 - **الكشكشة، 200 جنيه:** كشكشة من فوق ومن تحت وأستك جوه، شوفي [الكشكشة](/ar/collections/vicuna-belts/ruffle/).
 
-## لو الميزانية أكبر
+## هدايا بنات تحت 500 جنيه
 
-[حزام الدانتيل الأبيض](/ar/collections/vicuna-belts/lace-white/) بـ 300 جنيه هدية رقيقة جدًا، و[الحزام بنقشة مميزة](/ar/collections/vicuna-belts/pattern/) بـ 700 جنيه هدية فخمة هتفضل فاكراها.
+[حزام الدانتيل الأبيض](/ar/collections/vicuna-belts/lace-white/) بـ 300 جنيه هدية رقيقة جدًا، أو حزامين بلونين مختلفين من الرباط الرفيع والعريض. ولو الميزانية أكبر، [الحزام بنقشة مميزة](/ar/collections/vicuna-belts/pattern/) بـ 700 جنيه هدية فخمة هتفضل فاكراها.
 
 ## هدية لصاحبتي في عيد ميلادها
 
