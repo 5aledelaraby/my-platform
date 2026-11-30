@@ -24,8 +24,13 @@ answering customers on WhatsApp.
 - **Feeds:** both product feeds gain `product_highlight` (5 to 7 short facts: the design, croc print, size, material,
   craft, how to wear it) and `product_detail` (width, length, stretched length, fastening, craft), in the feed's
   language, from `lib/highlights.ts`. Only facts the belt pages state; no ASCII comma inside a value, because a text
-  feed separates values with commas. On-model photos are not added to the feeds: Google requires generative-AI
-  metadata on AI-made images, and the owner has not said how they were made.
+  feed separates values with commas.
+- **On-model photos (owner, 2026-12-01: the belt photos are real, the on-model photos are AI-made):** Google requires an
+  AI-made image to say so in the file (IPTC digital source type `trainedAlgorithmicMedia` in its XMP). Every on-model
+  photo on the site now carries it (`lib/ai-photo.ts`, `scripts/mark-ai-photos.ts`, which adds it without re-encoding;
+  `test/ai-photo.test.ts` fails on an unmarked one). JPEG copies in `/catalog/img/looks/` go into both feeds as
+  `additional_image_link` and `lifestyle_image_link` for the belts in `FEED_LOOKS`: the 15 whose photo shows the real
+  belt. The white lace photo (a beaded gold belt) and the brown ruffle photo (a darker brown) stay out.
 - **Cart-link tool:** `/ar/tools/cart-link/` (Arabic, for the owner; noindex, out of the sitemap, linked from nowhere,
   listed in check-dist's `NOINDEX_PAGES`) lists every belt with its live stock (`/api/stock`), and builds the cart link,
   the total with shipping, and a ready message to copy or send on WhatsApp. Links carry `utm_source` (WhatsApp,

@@ -1,13 +1,14 @@
 // The catalog feed for Meta and Google Merchant Center: same columns as the old site, catalogue ids and prices,
 // and sold-out rows marked by the site Worker.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { catalog, lookupProduct } from "@platform/commerce";
-import { AR_FEED_HEADER, AR_FEED_PATH, FEED_HEADER, FEED_PATH, LOCAL_FEED_HEADER, LOCAL_FEED_PATH, NOT_IN_FEED, STORE_CODE, buildFeedCsv, buildLocalInventoryCsv, feedWithStock } from "../src/lib/feed.ts";
+import { AR_FEED_HEADER, AR_FEED_PATH, FEED_HEADER, FEED_LOOKS, FEED_PATH, LOCAL_FEED_HEADER, LOCAL_FEED_PATH, NOT_IN_FEED, STORE_CODE, buildFeedCsv, buildLocalInventoryCsv, feedWithStock } from "../src/lib/feed.ts";
 import worker from "../src/worker.ts";
 import { GTINS } from "../src/lib/identifiers.ts";
 import { detailsOf, highlightsOf } from "../src/lib/highlights.ts";
+import { hasAiMark } from "../src/lib/ai-photo.ts";
 
 const csv = buildFeedCsv({
   siteUrl: "https://vicuna-eg.com",
@@ -27,8 +28,8 @@ const col = (name: (typeof FEED_HEADER)[number]) => FEED_HEADER.indexOf(name);
 describe("catalog feed", () => {
   it("keeps the old feed's columns plus Google's highlights and details, one row per product, ids = catalogue ids (= Pixel content_ids)", () => {
     assert.equal(csv.split("\n")[0], FEED_HEADER.join(","));
-    assert.equal(FEED_HEADER.length, 23);
-    assert.deepEqual(FEED_HEADER.slice(-2), ["product_highlight", "product_detail"]);
+    assert.equal(FEED_HEADER.length, 24);
+    assert.deepEqual(FEED_HEADER.slice(-3), ["product_highlight", "product_detail", "lifestyle_image_link"]);
     assert.deepEqual(rows.map((r) => r[0]), catalog.products.filter((p) => !NOT_IN_FEED.has(p.style)).map((p) => p.id));
     for (const r of rows) assert.equal(r.length, FEED_HEADER.length, r[0]);
   });
@@ -56,7 +57,7 @@ describe("catalog feed", () => {
     assert.equal(rows.find((r) => r[0] === "thin-tie-croc-wine")?.[col("title")], "Thin Tie Croc Wine Waist Belt");
     assert.equal(rows.find((r) => r[0] === "lace-white")?.[col("title")], "Lace White Waist Belt");
     for (const r of rows) {
-      for (const link of [r[col("image_link")], r[col("additional_image_link")]]) {
+      for (const link of [r[col("image_link")], r[col("additional_image_link")], r[col("lifestyle_image_link")]]) {
         if (!link) continue;
         const file = new URL(`../public${new URL(link).pathname}`, import.meta.url);
         assert.ok(existsSync(file), `missing ${link}`);
@@ -88,6 +89,17 @@ describe("catalog feed", () => {
     const croc = rows.find((r) => r[0] === "thin-tie-croc-wine")![col("product_highlight")]!.split(",");
     assert.ok(croc.includes("Croc print with a raised texture"));
     assert.ok(!rows.find((r) => r[0] === "thin-tie-red")![col("product_highlight")]!.includes("Croc"), "plain belts are not called croc");
+  });
+
+  it("sends the on-model photo only for the belts picked, marked as AI-made in the file, as Google requires", () => {
+    for (const r of rows) {
+      const want = FEED_LOOKS.has(r[0]!) ? `https://vicuna-eg.com/catalog/img/looks/${r[0]}.jpg` : "";
+      assert.equal(r[col("additional_image_link")], want, r[0]);
+      assert.equal(r[col("lifestyle_image_link")], want, r[0]);
+      if (want) assert.ok(hasAiMark(new Uint8Array(readFileSync(new URL(`../public/catalog/img/looks/${r[0]}.jpg`, import.meta.url)))), `${r[0]}: AI mark`);
+    }
+    assert.equal(FEED_LOOKS.has("lace-white") || FEED_LOOKS.has("ruffle-brown"), false, "their photos show a different belt");
+    for (const id of FEED_LOOKS) assert.ok(rows.some((r) => r[0] === id), `${id} is in the feed`);
   });
 
   it("leaves the site-only designs out of the ad catalogue", () => {

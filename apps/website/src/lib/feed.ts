@@ -1,6 +1,6 @@
 // The product feed for Meta (Commerce Manager, "Vicuna designs catalog") and Google Merchant Center (product source
 // "PRODUCTS SOURCE EN", language English, Egypt), served at /catalog/products.csv like on the old site, with the same
-// columns plus Google's product highlights and details (2026-12-01, ADR 0021). Product ids are the catalogue ids, the same ids
+// columns plus Google's product highlights and details and a lifestyle photo (2026-12-01, ADR 0021). Product ids are the catalogue ids, the same ids
 // the Pixel sends as content_ids and the product pages use as sku, so catalog ads match each visitor's belts.
 // Every row is "in stock": the site Worker drops sold-out rows when it serves the file (ADR 0013).
 // An Arabic copy for Google Merchant Center (owner, 2026-11-10; ADR 0017) is served at /catalog/products-ar.csv: the same
@@ -20,7 +20,7 @@ export const AR_FEED_PATH = "/catalog/products-ar.csv";
 export const FEED_HEADER = [
   "id", "title", "description", "availability", "condition", "price", "link", "image_link", "additional_image_link",
   "brand", "google_product_category", "fb_product_category", "product_type", "item_group_id", "color", "material", "gender", "age_group",
-  "identifier_exists", "mpn", "gtin", "product_highlight", "product_detail",
+  "identifier_exists", "mpn", "gtin", "product_highlight", "product_detail", "lifestyle_image_link",
 ] as const;
 /** Columns only Meta reads: left out of the Google-only Arabic feed. */
 const META_ONLY_COLUMNS: ReadonlySet<string> = new Set(["fb_product_category"]);
@@ -33,6 +33,18 @@ export const AR_FEED_HEADER = FEED_HEADER.filter((c) => !META_ONLY_COLUMNS.has(c
  * identifiers, so the feed says they exist.
  */
 const IDENTIFIER_EXISTS = "yes";
+
+/**
+ * Belts whose on-model photo goes with them as an extra and lifestyle image (owner, 2026-12-01; ADR 0021). The on-model
+ * photos are AI-made and say so in the file (lib/ai-photo.ts), as Google requires; JPEG copies live in
+ * /catalog/img/looks/. Only photos whose belt matches the real one: in the white lace and brown ruffle photos the belt
+ * looks different (a beaded gold belt; a darker brown), so they stay out.
+ */
+export const FEED_LOOKS: ReadonlySet<string> = new Set([
+  "wide-tie-white", "wide-tie-mustard", "wide-tie-burgundy", "wide-tie-green", "wide-tie-black",
+  "thin-tie-red", "thin-tie-rose", "thin-tie-orange", "thin-tie-camel", "thin-tie-green", "thin-tie-sky-blue", "thin-tie-royal-blue",
+  "thin-tie-croc-wine", "thin-tie-croc-pink", "ruffle-red",
+]);
 
 /** Designs kept off the ad catalogue and sold on the site only (owner, 2026-10-16: "Signature pattern"). */
 export const NOT_IN_FEED: ReadonlySet<string> = new Set(["pattern"]);
@@ -66,6 +78,7 @@ export function buildFeedCsv(o: FeedOptions): string {
   const keep = FEED_HEADER.map((c) => lang === "en" || !META_ONLY_COLUMNS.has(c));
   const rows = catalog.products.filter((p) => !NOT_IN_FEED.has(p.style)).map((p) => {
     const st = styleText(lang, p.style);
+    const look = FEED_LOOKS.has(p.id) ? `${o.siteUrl}/catalog/img/looks/${p.id}.jpg` : "";
     return [
       p.id,
       words.title(productName(lang, p)),
@@ -75,7 +88,7 @@ export function buildFeedCsv(o: FeedOptions): string {
       `${(priceOf(p) / PIASTERS_PER_EGP).toFixed(2)} EGP`,
       o.productUrl(p),
       `${o.siteUrl}/catalog/img/${p.id}.jpg`,
-      "",
+      look,
       o.brand,
       "169",
       "Clothing & Accessories > Accessories > Belts",
@@ -91,6 +104,7 @@ export function buildFeedCsv(o: FeedOptions): string {
       // Google only (Meta ignores them): several values in one cell, separated by commas (lib/highlights.ts).
       highlightsOf(lang, p).join(","),
       detailsOf(lang, p).join(","),
+      look,
     ]
       .filter((_, i) => keep[i])
       .map(cell)
