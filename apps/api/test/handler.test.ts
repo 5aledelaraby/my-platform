@@ -383,9 +383,12 @@ describe("rate limits", () => {
     assert.equal((await handler(check())).status, 429);
   });
 
-  it("a failing limiter lets the request through (the stock CHECK still protects the shop)", async () => {
-    const { handler } = setup({ allow: () => Promise.reject(new Error("down")) });
-    assert.equal((await handler(from("4.4.4.4", post(body())))).status, 201);
+  it("fails closed when the rate limiter is unavailable", async () => {
+    const { handler, repository } = setup({ allow: () => Promise.reject(new Error("down")) });
+    const response = await handler(from("4.4.4.4", post(body())));
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get("Retry-After"), "60");
+    assert.equal(repository.orders.size, 0);
   });
 });
 

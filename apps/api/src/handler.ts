@@ -222,7 +222,7 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
     const path = url.pathname.replace(/^\/api(?=\/|$)/, "").replace(/\/+$/, "") || "/";
     // Cloudflare sets CF-Connecting-IP to the visitor's address; it cannot be set by the visitor.
     const visitor = request.headers.get("CF-Connecting-IP") ?? "unknown";
-    const limited = async (kind: RateKind) => (deps.allow ? !(await deps.allow(kind, visitor).catch(() => true)) : false);
+    const limited = async (kind: RateKind) => (deps.allow ? !(await deps.allow(kind, visitor).catch(() => false)) : false);
     const origin = request.headers.get("Origin");
     const originAllowed = origin !== null && deps.allowedOrigins.includes(origin);
     const cors: Record<string, string> = originAllowed
