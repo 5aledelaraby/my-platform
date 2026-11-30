@@ -41,9 +41,14 @@ interface Props {
   imageAlt?: string;
   /** More Open Graph tags for this type of page (product:price:amount, article:published_time...). */
   meta?: readonly { property: string; content: string }[];
+  /**
+   * A page for the owner only (the cart-link tool, ADR 0021): no analytics or ad tags and no visit notices to his
+   * Telegram, so his own use never counts as a customer's. Such a page is noindex too.
+   */
+  ownerOnly?: boolean;
 }
 
-const { title, description, lang = "en", jsonLd, listJsonLd, noindex = false, image = "/img/looks/lace-white-1200.webp", lcpImage, lcpSrcset, overlayHeader = false, howto = false, alternates: given = [], ogType = "website", imageAlt, meta = [] } = Astro.props;
+const { title, description, lang = "en", jsonLd, listJsonLd, noindex = false, image = "/img/looks/lace-white-1200.webp", lcpImage, lcpSrcset, overlayHeader = false, howto = false, alternates: given = [], ogType = "website", imageAlt, meta = [], ownerOnly = false } = Astro.props;
 
 // Only the production build may be indexed (ADR 0005). DEPLOY_ENV is required at build time (see deploy-env.ts).
 const env = deployEnvironment();
@@ -62,7 +67,7 @@ const announce = ar ? `شحن مجاني من ${formatEgp(SHIPPING.freeOver)} ج
 ---
 
 <!doctype html>
-<html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-track={env === "production" ? undefined : "off"}>
+<html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-track={env === "production" && !ownerOnly ? undefined : "off"} data-owner-page={ownerOnly ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

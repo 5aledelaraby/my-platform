@@ -3,6 +3,7 @@
 // text. Sent with sendBeacon to the site Worker, which forwards a short message to the owner's Telegram.
 // Rules this file keeps:
 // - Nothing is sent after the visitor chose "Reject" in Cookie settings (checked before every notice).
+// - Nothing is sent from a page for the owner only (data-owner-page on <html>, Base ownerOnly: the cart-link tool).
 // - Nothing runs while the page loads: the first notice waits for the page to finish loading and an idle moment.
 // - The same action is not sent twice within 5 seconds.
 import { ACTIVITY_PATH, sourceOf } from "../lib/activity.ts";
@@ -42,6 +43,7 @@ function send(body: Record<string, unknown>): void {
 }
 
 export function initActivity(): void {
+  if (document.documentElement.hasAttribute("data-owner-page")) return;
   const { sid, first } = visit();
   const last = new Map<string, number>();
   const act = (what: string): void => {

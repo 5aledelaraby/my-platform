@@ -9,7 +9,7 @@ const SITE = "https://vicuna-eg.com";
 const PLANNED_PREFIXES = [];
 const JS_BUDGET_BYTES = 90 * 1024;
 // Pages that must stay out of search results and the sitemap even in production.
-const NOINDEX_PAGES = new Set(["/thanks/", "/ar/thanks/", "/favorites/", "/ar/favorites/", "/404.html"]);
+const NOINDEX_PAGES = new Set(["/thanks/", "/ar/thanks/", "/favorites/", "/ar/favorites/", "/ar/tools/cart-link/", "/404.html"]);
 
 const errors = [];
 /** Pages and the hreflang alternates they declare, checked both ways after every page is read. */
@@ -108,7 +108,7 @@ for (const file of pages) {
   if (!robots) fail(name, "missing robots meta");
   else if (NOINDEX_PAGES.has(url)) {
     const want = robotsDirective(env, { noindex: true });
-    if (robots !== want) fail(name, `thank-you, favourites and 404 pages must be ${want}, got ${robots}`);
+    if (robots !== want) fail(name, `thank-you, favourites, the owner's cart-link tool and 404 pages must be ${want}, got ${robots}`);
   } else if (robots !== robotsDirective(env)) fail(name, `${env} page must be ${robotsDirective(env)}, got ${robots}`);
 
   const h1s = html.match(/<h1[\s>]/g)?.length ?? 0;

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { catalog } from "@platform/commerce";
 import { designPath, hideSoldOut, isSoldOut, productFromPath, productIdFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "../src/lib/availability.ts";
+import { productGroupJsonLd, serializeJsonLd } from "@platform/seo";
 import { productListOf } from "../src/lib/product-list.ts";
 import worker from "../src/worker.ts";
 
@@ -67,6 +68,25 @@ describe("hiding sold-out belts", () => {
     assert.equal(hideSoldOut(html, []), html);
     const broken = '<script type="application/ld+json" data-product-list>{not json</script>';
     assert.equal(hideSoldOut(broken, ["ruffle-red"]), broken, "a list it cannot read is left as it is");
+  });
+
+  it("takes sold-out colours out of a product page's design (the ProductGroup's other variants), keeping the page's own colour", () => {
+    const group = productGroupJsonLd({
+      name: "Ruffle waist belt",
+      description: "d",
+      groupId: "ruffle",
+      brand: "Vicuna",
+      variesBy: ["color"],
+      variant: { name: "Ruffle Brown", description: "d", url: `https://vicuna-eg.com${B}ruffle-brown/`, images: [], sku: "ruffle-brown", brand: "Vicuna", price: 200, currency: "EGP", inStock: true },
+      otherVariantUrls: [`https://vicuna-eg.com${B}ruffle-red/`],
+    });
+    const html = `<script type="application/ld+json">${serializeJsonLd([group, { "@type": "BreadcrumbList" }])}</script>`;
+    const out = hideSoldOut(html, ["ruffle-red"]);
+    const [data] = JSON.parse(/>(\[[\s\S]*\])</.exec(out)![1]!) as Array<{ hasVariant: Array<Record<string, unknown>> }>;
+    assert.equal(data!.hasVariant.length, 1);
+    assert.equal(data!.hasVariant[0]!["sku"], "ruffle-brown");
+    assert.equal(hideSoldOut(html, []), html);
+    assert.equal(hideSoldOut(html, ["ruffle-brown"]).includes('"sku":"ruffle-brown"'), true, "the page's own colour is never removed (a sold-out page redirects instead)");
   });
 
   it("product photo arrows skip sold-out colours; with no other colour left, arrows and counter go", () => {

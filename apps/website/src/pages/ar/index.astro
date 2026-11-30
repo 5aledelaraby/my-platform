@@ -11,6 +11,8 @@ const title = "فيكونا | إكسسوارات حريمي: أحزمة وسط �
 const description = `أحزمة وسط حريمي من جلد PU مستورد من فيكونا: عريضة وبرباط رفيع ودانتيل وكشكشة وبنقشة مميزة، إكسسوار ملابس حريمي يكمّل كل إطلالة. توصيل لكل مصر خلال ${site.deliveryDays} أيام.`;
 const jsonLd = serializeJsonLd([
   organizationJsonLd({
+    // Google: the most specific type, OnlineStore for a shop that sells on its website.
+    type: "OnlineStore",
     name: site.nameAr,
     legalName: site.legalNameAr,
     url: site.url,

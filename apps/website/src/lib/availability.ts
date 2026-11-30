@@ -37,7 +37,11 @@ export const designPath = (p: CatalogProduct, ar: boolean): string => `${ar ? "/
 /** The listing pages' structured data (Base listJsonLd): the belts on the page, as an ItemList. */
 const PRODUCT_LIST = /(<script type="application\/ld\+json" data-product-list[^>]*>)([\s\S]*?)(<\/script>)/;
 
-/** Removes product cards, colour swatches and the structured-data list entries of sold-out products from a built page. */
+/**
+ * Removes product cards, colour swatches and the structured-data entries of sold-out products from a built page: the
+ * listing pages' product list, and on a product page the other colours of its design (the ProductGroup's `hasVariant`
+ * names them by address only, as `{"url":"…"}`, after the page's own colour; ADR 0021).
+ */
 export function hideSoldOut(html: string, soldOut: readonly string[]): string {
   if (soldOut.length === 0) return html;
   let out = html;
@@ -45,7 +49,8 @@ export function hideSoldOut(html: string, soldOut: readonly string[]): string {
     const q = escapeRe(id);
     out = out
       .replace(new RegExp(`<article class="card[^"]*"[^>]*\\bdata-product="${q}"[\\s\\S]*?</article>`, "g"), "")
-      .replace(new RegExp(`<a class="swatch[^"]*" href="(?:/ar)?${escapeRe(BELTS)}${q}/"[^>]*></a>`, "g"), "");
+      .replace(new RegExp(`<a class="swatch[^"]*" href="(?:/ar)?${escapeRe(BELTS)}${q}/"[^>]*></a>`, "g"), "")
+      .replace(new RegExp(`,\\{"url":"[^"]*${escapeRe(BELTS)}${q}/"\\}`, "g"), "");
   }
   return out.replace(PRODUCT_LIST, (all, open: string, body: string, close: string) => {
     try {

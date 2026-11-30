@@ -35,12 +35,61 @@ export interface OrganizationInput {
   areaServed?: readonly string[];
   /** The store's return policy, the same as on each product's offer. */
   returnPolicy?: { country: string; days: number; freeReturn: boolean };
+  /**
+   * The schema.org type. Google asks for the most specific one: "OnlineStore" for a shop that sells on its website
+   * (Google's organization markup guide). Organization when not given.
+   */
+  type?: "Organization" | "OnlineStore";
+  /** The store's standard delivery (Google's merchant shipping policy markup). Google wants it on the shipping page only. */
+  shipping?: ShippingServiceInput;
+}
+
+/**
+ * The store's standard delivery, for Google's merchant shipping policy markup (ShippingService under the Organization):
+ * one flat rate to one country, free from an order value when the store has a free-shipping threshold, with the same
+ * handling and transit days as each product's offer.
+ */
+export interface ShippingServiceInput {
+  name: string;
+  description?: string;
+  /** ISO 3166-1 alpha-2, e.g. "EG". */
+  country: string;
+  currency: string;
+  /** The rate in major units (pounds), for orders below `freeFrom`. */
+  rate: number;
+  /** The order value (major units) from which this delivery is free; left out when it never is. */
+  freeFrom?: number;
+  handlingDays: readonly [number, number];
+  transitDays: readonly [number, number];
+}
+
+function shippingServiceJsonLd(s: ShippingServiceInput): JsonLd {
+  const destination = { "@type": "DefinedRegion", addressCountry: s.country };
+  const transitTime = { "@type": "ServicePeriod", duration: days(s.transitDays) };
+  const condition = (orderValue: JsonLd, rate: number): JsonLd => ({
+    "@type": "ShippingConditions",
+    shippingDestination: destination,
+    orderValue: { "@type": "MonetaryAmount", ...orderValue, currency: s.currency },
+    shippingRate: { "@type": "MonetaryAmount", value: rate, currency: s.currency },
+    transitTime,
+  });
+  return {
+    "@type": "ShippingService",
+    name: s.name,
+    ...(s.description ? { description: s.description } : {}),
+    fulfillmentType: "https://schema.org/FulfillmentTypeDelivery",
+    handlingTime: { "@type": "ServicePeriod", duration: days(s.handlingDays) },
+    shippingConditions:
+      s.freeFrom === undefined
+        ? [condition({ minValue: 0 }, s.rate)]
+        : [condition({ minValue: 0, maxValue: Math.round((s.freeFrom - 0.01) * 100) / 100 }, s.rate), condition({ minValue: s.freeFrom }, 0)],
+  };
 }
 
 export function organizationJsonLd(input: OrganizationInput): JsonLd {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": input.type ?? "Organization",
     name: input.name,
     ...(input.alternateName?.length ? { alternateName: [...input.alternateName] } : {}),
     url: input.url,
@@ -53,6 +102,7 @@ export function organizationJsonLd(input: OrganizationInput): JsonLd {
     ...(input.description ? { description: input.description } : {}),
     ...(input.areaServed?.length ? { areaServed: input.areaServed.map((c) => ({ "@type": "Country", name: c })) } : {}),
     ...(input.returnPolicy ? { hasMerchantReturnPolicy: returnPolicyJsonLd(input.returnPolicy) } : {}),
+    ...(input.shipping ? { hasShippingService: shippingServiceJsonLd(input.shipping) } : {}),
   };
 }
 
@@ -170,15 +220,7 @@ export function productJsonLd(input: ProductInput): JsonLd {
     ...(input.material ? { material: input.material } : {}),
     ...(input.groupId ? { inProductGroupWithID: input.groupId } : {}),
     ...(input.category ? { category: input.category } : {}),
-    ...(input.audience
-      ? {
-          audience: {
-            "@type": "PeopleAudience",
-            suggestedGender: input.audience.gender,
-            ...(input.audience.adult ? { suggestedAge: { "@type": "QuantitativeValue", minValue: 13, unitCode: "ANN" } } : {}),
-          },
-        }
-      : {}),
+    ...(input.audience ? { audience: audienceJsonLd(input.audience) } : {}),
     ...(input.measurements?.length
       ? { additionalProperty: input.measurements.map((m) => ({ "@type": "PropertyValue", name: m.name, value: m.value, unitCode: m.unitCode })) }
       : {}),
@@ -210,6 +252,61 @@ export function productJsonLd(input: ProductInput): JsonLd {
           }
         : {}),
     },
+  };
+}
+
+/** What can change between the variants of a product group (the values Google supports in `variesBy`). */
+export type VariesBy = "color" | "size" | "material" | "pattern" | "suggestedAge" | "suggestedGender";
+
+export interface ProductGroupInput {
+  /** The group's name, shared by its variants (e.g. the design); each variant has its own, more specific name. */
+  name: string;
+  description: string;
+  /** The group's id (the parent SKU), the same on every variant page. */
+  groupId: string;
+  brand: string;
+  variesBy: readonly VariesBy[];
+  /** Shared by every variant: stated once on the group. */
+  material?: string;
+  audience?: ProductInput["audience"];
+  category?: string;
+  /** The variant this page shows, in full, with its own offer and page address. */
+  variant: ProductInput & { pattern?: string };
+  /** The addresses of the group's other variants. Each has its own page, which describes it in full. */
+  otherVariantUrls: readonly string[];
+}
+
+/**
+ * Google's product variant markup for a site where every variant has its own page (multi-page): each variant page
+ * repeats the whole ProductGroup, describes its own variant in full under `hasVariant`, and names the other variants
+ * by their page address only. The group has no `url` of its own (no single page stands for it). Brand, material,
+ * audience and category are stated once on the group, not on the variant.
+ */
+export function productGroupJsonLd(input: ProductGroupInput): JsonLd {
+  // What the group states once is left off the variant (Google: brand, material and audience on the ProductGroup).
+  const variant: JsonLd = { ...productJsonLd(input.variant) };
+  for (const key of ["@context", "brand", "material", "audience", "category", "inProductGroupWithID"]) delete variant[key];
+  if (input.variant.pattern) variant["pattern"] = input.variant.pattern;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProductGroup",
+    name: input.name,
+    description: input.description,
+    productGroupID: input.groupId,
+    variesBy: input.variesBy.map((v) => `https://schema.org/${v}`),
+    brand: { "@type": "Brand", name: input.brand },
+    ...(input.material ? { material: input.material } : {}),
+    ...(input.category ? { category: input.category } : {}),
+    ...(input.audience ? { audience: audienceJsonLd(input.audience) } : {}),
+    hasVariant: [variant, ...input.otherVariantUrls.map((url) => ({ url }))],
+  };
+}
+
+function audienceJsonLd(a: NonNullable<ProductInput["audience"]>): JsonLd {
+  return {
+    "@type": "PeopleAudience",
+    suggestedGender: a.gender,
+    ...(a.adult ? { suggestedAge: { "@type": "QuantitativeValue", minValue: 13, unitCode: "ANN" } } : {}),
   };
 }
 

@@ -17,7 +17,8 @@ describe("cart links", () => {
   it("ignores unknown ids, junk and empty values, and caps quantities", () => {
     assert.deepEqual(parseAddParam(null, known), []);
     assert.deepEqual(parseAddParam("not-a-belt,<script>,wide-tie-black:0", known), [{ id: "wide-tie-black", quantity: 1 }]);
-    assert.equal(parseAddParam("wide-tie-black:99", known)[0]!.quantity, LIMITS.maxTotalQuantity);
+    assert.equal(parseAddParam("wide-tie-black:99", known)[0]!.quantity, LIMITS.maxQuantityPerItem);
+    assert.equal(parseAddParam("wide-tie-black:15,wide-tie-black:15", known)[0]!.quantity, LIMITS.maxQuantityPerItem, "repeats too");
     const many = products.map((p) => p.id).join(",");
     assert.ok(parseAddParam(many, known).length <= LIMITS.maxDistinctItems);
   });
@@ -26,5 +27,13 @@ describe("cart links", () => {
     const link = cartLink("ar", items);
     assert.equal(link, "https://vicuna-eg.com/ar/collections/vicuna-belts/?add=wide-tie-black:2,lace-white");
     assert.deepEqual(parseAddParam(new URL(link).searchParams.get("add"), known), items);
+  });
+  it("tags a link with where it is sent, for analytics and the visit messages, and the cart still reads it", () => {
+    const link = new URL(cartLink("en", [{ id: "lace-white", quantity: 1 }], "whatsapp"));
+    assert.equal(link.pathname, "/collections/vicuna-belts/");
+    assert.equal(link.searchParams.get("utm_source"), "whatsapp");
+    assert.equal(link.searchParams.get("utm_medium"), "chat");
+    assert.equal(link.searchParams.get("utm_campaign"), "cart-link");
+    assert.deepEqual(parseAddParam(link.searchParams.get("add"), known), [{ id: "lace-white", quantity: 1 }]);
   });
 });

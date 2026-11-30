@@ -7,6 +7,7 @@ import { catalog, lookupProduct } from "@platform/commerce";
 import { AR_FEED_HEADER, AR_FEED_PATH, FEED_HEADER, FEED_PATH, LOCAL_FEED_HEADER, LOCAL_FEED_PATH, NOT_IN_FEED, STORE_CODE, buildFeedCsv, buildLocalInventoryCsv, feedWithStock } from "../src/lib/feed.ts";
 import worker from "../src/worker.ts";
 import { GTINS } from "../src/lib/identifiers.ts";
+import { detailsOf, highlightsOf } from "../src/lib/highlights.ts";
 
 const csv = buildFeedCsv({
   siteUrl: "https://vicuna-eg.com",
@@ -24,9 +25,10 @@ const rows = csv.trim().split("\n").slice(1).map(parse);
 const col = (name: (typeof FEED_HEADER)[number]) => FEED_HEADER.indexOf(name);
 
 describe("catalog feed", () => {
-  it("keeps the old feed's columns, one row per product, ids = catalogue ids (= Pixel content_ids)", () => {
+  it("keeps the old feed's columns plus Google's highlights and details, one row per product, ids = catalogue ids (= Pixel content_ids)", () => {
     assert.equal(csv.split("\n")[0], FEED_HEADER.join(","));
-    assert.equal(FEED_HEADER.length, 21);
+    assert.equal(FEED_HEADER.length, 23);
+    assert.deepEqual(FEED_HEADER.slice(-2), ["product_highlight", "product_detail"]);
     assert.deepEqual(rows.map((r) => r[0]), catalog.products.filter((p) => !NOT_IN_FEED.has(p.style)).map((p) => p.id));
     for (const r of rows) assert.equal(r.length, FEED_HEADER.length, r[0]);
   });
@@ -60,6 +62,32 @@ describe("catalog feed", () => {
         assert.ok(existsSync(file), `missing ${link}`);
       }
     }
+  });
+
+  it("gives every belt 4 to 10 highlights and its measured details, in Google's text format, with only facts the pages state", () => {
+    for (const lang of ["en", "ar"] as const) {
+      for (const p of catalog.products) {
+        const hs = highlightsOf(lang, p);
+        assert.ok(hs.length >= 4 && hs.length <= 10, `${lang} ${p.id}: ${hs.length} highlights`);
+        assert.equal(new Set(hs).size, hs.length, `${lang} ${p.id}: no repeats`);
+        for (const h of hs) {
+          assert.ok(h.length >= 1 && h.length <= 150, `${lang} ${p.id}: "${h}" is 1 to 150 characters`);
+          assert.ok(!h.includes(","), `${lang} ${p.id}: "${h}" has no comma (a comma separates two highlights)`);
+          assert.ok(!h.includes("جلد طبيعي") && !/genuine|natural leather/i.test(h), `${lang} ${p.id}: regular belts are PU leather`);
+          assert.equal(/[\u0600-\u06FF]/.test(h), lang === "ar", `${lang} ${p.id}: "${h}" is in the feed's language`);
+        }
+        for (const d of detailsOf(lang, p)) {
+          assert.equal(d.split(":").length, 3, `${lang} ${p.id}: "${d}" is section:name:value`);
+          assert.ok(!d.includes(","), `${lang} ${p.id}: "${d}" has no comma`);
+        }
+      }
+    }
+    const wide = rows.find((r) => r[0] === "wide-tie-black")!;
+    assert.equal(wide[col("product_detail")], "Dimensions:Width:14 cm,Dimensions:Length:140 cm,General:Fastening:Tie,General:Craft:Laser-cut and sewn by hand");
+    assert.ok(wide[col("product_highlight")]!.split(",").includes("14 cm wide and 140 cm long"));
+    const croc = rows.find((r) => r[0] === "thin-tie-croc-wine")![col("product_highlight")]!.split(",");
+    assert.ok(croc.includes("Croc print with a raised texture"));
+    assert.ok(!rows.find((r) => r[0] === "thin-tie-red")![col("product_highlight")]!.includes("Croc"), "plain belts are not called croc");
   });
 
   it("leaves the site-only designs out of the ad catalogue", () => {

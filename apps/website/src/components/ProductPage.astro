@@ -1,5 +1,6 @@
 ---
-import { breadcrumbJsonLd, productJsonLd, serializeJsonLd, videoJsonLd } from "@platform/seo";
+import { breadcrumbJsonLd, productGroupJsonLd, serializeJsonLd, videoJsonLd } from "@platform/seo";
+import type { VariesBy } from "@platform/seo";
 import Base from "../layouts/Base.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import { beltsUrl, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productTitle, productsOfStyle, searchName, shadeName, styleText, styles } from "../store.ts";
@@ -57,35 +58,52 @@ const measurements = [
   ...(cm.length ? [{ name: ar ? "الطول" : "Length", value: cm.length, unitCode: "CMT" }] : []),
   ...(cm.stretch ? [{ name: ar ? "الطول بعد التمدد" : "Stretched length", value: cm.stretch, unitCode: "CMT" }] : []),
 ];
+// Google's product variant markup (ADR 0021): every colour page carries the whole design as a ProductGroup, this colour
+// in full and the design's other colours by their page address. The site Worker takes sold-out colours out of the list.
+// Thin Tie comes plain and in croc print, so its colours also differ by pattern.
+const textures = new Set(siblings.map((p) => p.texture));
+const variesBy: VariesBy[] = textures.size > 1 ? ["color", "pattern"] : ["color"];
+const patternOf = (p: CatalogProduct): string => (p.texture === "croc" ? (ar ? "كروكو" : "Croc print") : ar ? "سادة" : "Plain");
+const shade = shadeName(lang, product);
 const jsonLd = serializeJsonLd([
-  productJsonLd({
-    name,
+  productGroupJsonLd({
+    // "حزام وسط عريض برباط عريض" / "Wide Tie waist belt": the design, which every colour shares.
+    name: ar ? `حزام وسط ${st.name}` : `${st.name} waist belt`,
     description: st.intro,
-    url,
-    // The belt photo, then the on-model photos shown on the page (largest copy).
-    images: [`${site.url}${imageOf(product)}`, ...looks.map((l) => `${site.url}${l.src.replace(/-640\.webp$/, "-1200.webp")}`)],
-    sku: product.id,
-    mpn: mpnOf(product),
-    gtin: gtinOf(product) || undefined,
+    groupId: product.style,
     brand: "Vicuna",
-    color: shadeName(lang, product),
+    variesBy,
     // As the design text says: lace is embroidered on a PU leather lining; every other design is PU leather.
     material: product.style === "lace" ? (ar ? "دانتيل على بطانة من جلد PU" : "Lace on a PU leather lining") : ar ? "جلد PU" : "PU leather",
-    isNew: true,
-    warrantyMonths: site.warrantyMonths,
-    groupId: product.style,
-    measurements,
     // The same audience and category as the Merchant Center feed (lib/feed.ts).
     audience: { gender: "female", adult: true },
     category: "Clothing & Accessories > Accessories > Belts",
-    price: Number(priceOfProduct(product)),
-    currency: "EGP",
-    // Built as in stock; the site Worker switches it to OutOfStock when the live stock is zero (ADR 0013).
-    inStock: true,
-    // Standard delivery only: Google needs a delivery time for every rate, and the express date is agreed with each
-    // customer (owner, 2026-11-10), so express has no fixed time to state.
-    shipping: [{ rate: SHIPPING.standard / PIASTERS_PER_EGP, country: "EG", handlingDays: site.handlingDays, transitDays: site.transitDays }],
-    returnPolicy: { country: "EG", days: site.returnDays, freeReturn: true },
+    variant: {
+      name,
+      // The design's text, then the colour that sets this variant apart.
+      description: ar ? `${st.intro} اللون: ${shade}.` : `${st.intro} Colour: ${shade}.`,
+      url,
+      // The belt photo, then the on-model photos shown on the page (largest copy).
+      images: [`${site.url}${imageOf(product)}`, ...looks.map((l) => `${site.url}${l.src.replace(/-640\.webp$/, "-1200.webp")}`)],
+      sku: product.id,
+      mpn: mpnOf(product),
+      gtin: gtinOf(product) || undefined,
+      brand: "Vicuna",
+      color: shade,
+      ...(variesBy.includes("pattern") ? { pattern: patternOf(product) } : {}),
+      isNew: true,
+      warrantyMonths: site.warrantyMonths,
+      measurements,
+      price: Number(priceOfProduct(product)),
+      currency: "EGP",
+      // Built as in stock; the site Worker switches it to OutOfStock when the live stock is zero (ADR 0013).
+      inStock: true,
+      // Standard delivery only: Google needs a delivery time for every rate, and the express date is agreed with each
+      // customer (owner, 2026-11-10), so express has no fixed time to state.
+      shipping: [{ rate: SHIPPING.standard / PIASTERS_PER_EGP, country: "EG", handlingDays: site.handlingDays, transitDays: site.transitDays }],
+      returnPolicy: { country: "EG", days: site.returnDays, freeReturn: true },
+    },
+    otherVariantUrls: siblings.filter((p) => p.id !== product.id).map((p) => `${site.url}${beltsUrl(lang, p.id)}`),
   }),
   breadcrumbJsonLd([
     { name: crumbs[0]!.name, url: `${site.url}${crumbs[0]!.href}` },

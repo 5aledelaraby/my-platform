@@ -1,5 +1,6 @@
 // The product feed for Meta (Commerce Manager, "Vicuna designs catalog") and Google Merchant Center (product source
-// "PRODUCTS SOURCE EN", language English, Egypt), served at /catalog/products.csv like on the old site, with the same columns. Product ids are the catalogue ids, the same ids
+// "PRODUCTS SOURCE EN", language English, Egypt), served at /catalog/products.csv like on the old site, with the same
+// columns plus Google's product highlights and details (2026-12-01, ADR 0021). Product ids are the catalogue ids, the same ids
 // the Pixel sends as content_ids and the product pages use as sku, so catalog ads match each visitor's belts.
 // Every row is "in stock": the site Worker drops sold-out rows when it serves the file (ADR 0013).
 // An Arabic copy for Google Merchant Center (owner, 2026-11-10; ADR 0017) is served at /catalog/products-ar.csv: the same
@@ -12,13 +13,14 @@ import type { Lang } from "../site.ts";
 import { PIASTERS_PER_EGP, catalog, priceOf } from "@platform/commerce";
 import type { CatalogProduct } from "@platform/commerce";
 import { gtinOf, mpnOf } from "./identifiers.ts";
+import { detailsOf, highlightsOf } from "./highlights.ts";
 
 export const FEED_PATH = "/catalog/products.csv";
 export const AR_FEED_PATH = "/catalog/products-ar.csv";
 export const FEED_HEADER = [
   "id", "title", "description", "availability", "condition", "price", "link", "image_link", "additional_image_link",
   "brand", "google_product_category", "fb_product_category", "product_type", "item_group_id", "color", "material", "gender", "age_group",
-  "identifier_exists", "mpn", "gtin",
+  "identifier_exists", "mpn", "gtin", "product_highlight", "product_detail",
 ] as const;
 /** Columns only Meta reads: left out of the Google-only Arabic feed. */
 const META_ONLY_COLUMNS: ReadonlySet<string> = new Set(["fb_product_category"]);
@@ -86,6 +88,9 @@ export function buildFeedCsv(o: FeedOptions): string {
       IDENTIFIER_EXISTS,
       mpnOf(p),
       gtinOf(p),
+      // Google only (Meta ignores them): several values in one cell, separated by commas (lib/highlights.ts).
+      highlightsOf(lang, p).join(","),
+      detailsOf(lang, p).join(","),
     ]
       .filter((_, i) => keep[i])
       .map(cell)

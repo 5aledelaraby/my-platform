@@ -65,6 +65,8 @@ export function sourceOf(search: string, referrer: string): string {
   if (q.has("gclid") || q.has("gbraid") || q.has("wbraid") || /google/.test(utm)) return `إعلان جوجل${tail}`;
   if (q.has("ttclid") || /tiktok/.test(utm)) return `تيك توك${tail}`;
   if (q.has("ScCid") || /snap/.test(utm)) return `سناب شات${tail}`;
+  // Cart links the owner sends in chats (the cart-link tool tags them utm_source=whatsapp).
+  if (/whatsapp/.test(utm)) return `واتساب${tail}`;
   if (utm) return `${utm}${tail}`;
   let host = "";
   try {

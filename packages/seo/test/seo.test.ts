@@ -7,6 +7,7 @@ import {
   faqPageJsonLd,
   organizationJsonLd,
   parseDeployEnvironment,
+  productGroupJsonLd,
   productJsonLd,
   productListJsonLd,
   robotsDirective,
@@ -314,5 +315,109 @@ describe("articleJsonLd", () => {
   it("lets a brand be the author as an Organization", () => {
     const ld = articleJsonLd({ ...base, authorType: "Organization" });
     assert.deepEqual(ld["author"], { "@type": "Organization", name: "فيكونا" });
+  });
+});
+
+describe("organizationJsonLd: online store and shipping policy", () => {
+  it("is an Organization unless the type is given", () => {
+    assert.equal(organizationJsonLd({ name: "V", url: "u", logo: "l" })["@type"], "Organization");
+    assert.equal(organizationJsonLd({ name: "V", url: "u", logo: "l", type: "OnlineStore" })["@type"], "OnlineStore");
+  });
+
+  it("states the standard delivery as Google's ShippingService: the rate below the free threshold, free from it, with handling and transit days", () => {
+    assert.equal("hasShippingService" in organizationJsonLd({ name: "V", url: "u", logo: "l" }), false, "nothing added when not given");
+    const data = organizationJsonLd({
+      name: "V",
+      url: "u",
+      logo: "l",
+      type: "OnlineStore",
+      shipping: { name: "Standard delivery", country: "EG", currency: "EGP", rate: 80, freeFrom: 1500, handlingDays: [0, 1], transitDays: [1, 2] },
+    });
+    const q = (minValue: number, maxValue: number) => ({ "@type": "QuantitativeValue", minValue, maxValue, unitCode: "DAY" });
+    const condition = (orderValue: Record<string, number>, value: number) => ({
+      "@type": "ShippingConditions",
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" },
+      orderValue: { "@type": "MonetaryAmount", ...orderValue, currency: "EGP" },
+      shippingRate: { "@type": "MonetaryAmount", value, currency: "EGP" },
+      transitTime: { "@type": "ServicePeriod", duration: q(1, 2) },
+    });
+    assert.deepEqual(data["hasShippingService"], {
+      "@type": "ShippingService",
+      name: "Standard delivery",
+      fulfillmentType: "https://schema.org/FulfillmentTypeDelivery",
+      handlingTime: { "@type": "ServicePeriod", duration: q(0, 1) },
+      shippingConditions: [condition({ minValue: 0, maxValue: 1499.99 }, 80), condition({ minValue: 1500 }, 0)],
+    });
+  });
+
+  it("gives one condition for every order value when nothing is ever free", () => {
+    const service = organizationJsonLd({
+      name: "V", url: "u", logo: "l",
+      shipping: { name: "S", country: "EG", currency: "EGP", rate: 80, handlingDays: [0, 1], transitDays: [1, 2] },
+    })["hasShippingService"] as Record<string, unknown>;
+    const conditions = service["shippingConditions"] as Record<string, unknown>[];
+    assert.equal(conditions.length, 1);
+    assert.deepEqual(conditions[0]!["orderValue"], { "@type": "MonetaryAmount", minValue: 0, currency: "EGP" });
+  });
+});
+
+describe("productGroupJsonLd", () => {
+  const variant = {
+    name: "Wide Tie Black",
+    description: "Wide Tie Black: a wide belt.",
+    url: "https://vicuna-eg.com/c/wide-tie-black/",
+    images: ["https://vicuna-eg.com/i/wide-tie-black.webp"],
+    sku: "wide-tie-black",
+    brand: "Vicuna",
+    price: 200,
+    currency: "EGP",
+    inStock: true,
+    color: "Black",
+    material: "PU leather",
+    groupId: "wide-tie",
+    audience: { gender: "female" as const, adult: true },
+    category: "Clothing & Accessories > Accessories > Belts",
+  };
+  const group = productGroupJsonLd({
+    name: "Wide Tie waist belt",
+    description: "A wide belt with wide ties.",
+    groupId: "wide-tie",
+    brand: "Vicuna",
+    variesBy: ["color"],
+    material: "PU leather",
+    audience: { gender: "female", adult: true },
+    category: "Clothing & Accessories > Accessories > Belts",
+    variant,
+    otherVariantUrls: ["https://vicuna-eg.com/c/wide-tie-white/", "https://vicuna-eg.com/c/wide-tie-green/"],
+  });
+
+  it("is one ProductGroup with its id, what varies, and the shared brand, material, audience and category, and no url of its own", () => {
+    assert.equal(group["@type"], "ProductGroup");
+    assert.equal(group["productGroupID"], "wide-tie");
+    assert.deepEqual(group["variesBy"], ["https://schema.org/color"]);
+    assert.deepEqual(group["brand"], { "@type": "Brand", name: "Vicuna" });
+    assert.equal(group["material"], "PU leather");
+    assert.equal((group["audience"] as Record<string, unknown>)["suggestedGender"], "female");
+    assert.equal(group["category"], "Clothing & Accessories > Accessories > Belts");
+    assert.equal("url" in group, false, "multi-page sites: no url on the ProductGroup");
+    assert.equal("aggregateRating" in group || "review" in group, false);
+  });
+
+  it("describes this page's variant in full, without what the group already states, then the other variants by address only", () => {
+    const [own, ...others] = group["hasVariant"] as Record<string, unknown>[];
+    assert.equal(own!["@type"], "Product");
+    assert.equal(own!["sku"], "wide-tie-black");
+    assert.equal(own!["color"], "Black");
+    assert.equal((own!["offers"] as Record<string, unknown>)["url"], "https://vicuna-eg.com/c/wide-tie-black/");
+    for (const k of ["@context", "brand", "material", "audience", "category", "inProductGroupWithID"]) assert.equal(k in own!, false, k);
+    assert.deepEqual(others, [{ url: "https://vicuna-eg.com/c/wide-tie-white/" }, { url: "https://vicuna-eg.com/c/wide-tie-green/" }]);
+  });
+
+  it("adds the variant's pattern only when given", () => {
+    const own = (g: Record<string, unknown>) => (g["hasVariant"] as Record<string, unknown>[])[0]!;
+    assert.equal("pattern" in own(group), false);
+    const croc = productGroupJsonLd({ name: "T", description: "d", groupId: "thin-tie", brand: "Vicuna", variesBy: ["color", "pattern"], variant: { ...variant, pattern: "Croc print" }, otherVariantUrls: [] });
+    assert.equal(own(croc)["pattern"], "Croc print");
+    assert.deepEqual(croc["variesBy"], ["https://schema.org/color", "https://schema.org/pattern"]);
   });
 });

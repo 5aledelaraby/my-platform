@@ -6,8 +6,8 @@ import type { PolicyId } from "../policies/index.ts";
 import { langPath, site } from "../site.ts";
 import type { Lang } from "../site.ts";
 
-interface Props { id: PolicyId; lang: Lang }
-const { id, lang } = Astro.props;
+interface Props { id: PolicyId; lang: Lang; /** Structured data for this policy (the shipping page carries the store's shipping policy). */ jsonLd?: string }
+const { id, lang, jsonLd } = Astro.props;
 const ar = lang === "ar";
 const doc = getPolicy(id);
 // Table of contents from the page's own headings (each gets an id so the links work).
@@ -20,7 +20,7 @@ const html = doc.html.replace(/<h2(?: id="([^"]+)")?>([^<]+)<\/h2>/g, (_m, given
 const crumbs = [{ name: ar ? "الرئيسية" : "Home", href: langPath(lang, "/") }, { name: doc.title }];
 ---
 
-<Base title={`${doc.title} | ${ar ? site.nameAr : site.nameEn}`} description={doc.description} lang={lang}>
+<Base title={`${doc.title} | ${ar ? site.nameAr : site.nameEn}`} description={doc.description} lang={lang} jsonLd={jsonLd}>
   <Breadcrumbs items={crumbs} lang={lang} />
   <article class="wrap article policy">
     <header>

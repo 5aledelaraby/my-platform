@@ -1,5 +1,31 @@
 ---
 import PolicyPage from "../../components/PolicyPage.astro";
+import { organizationJsonLd, serializeJsonLd } from "@platform/seo";
+import { PIASTERS_PER_EGP, SHIPPING } from "@platform/commerce";
+import { site } from "../../site.ts";
+
+// Google's merchant shipping policy markup (ADR 0021), on this page only, as Google asks: standard delivery to every
+// governorate at the standard rate, free from the free-shipping threshold, with the same handling and transit days as
+// each product's offer. Express (its date is agreed with each customer) and pickup have no fixed delivery time to state.
+const freeFrom = SHIPPING.freeOver / PIASTERS_PER_EGP;
+const jsonLd = serializeJsonLd(
+  organizationJsonLd({
+    type: "OnlineStore",
+    name: site.nameEn,
+    url: site.url,
+    logo: `${site.url}/brand/vicuna-logo.png`,
+    shipping: {
+      name: "Standard delivery",
+      description: `Delivery to every governorate in Egypt within ${site.deliveryDays} working days, free on orders of EGP ${freeFrom} or more.`,
+      country: "EG",
+      currency: "EGP",
+      rate: SHIPPING.standard / PIASTERS_PER_EGP,
+      freeFrom,
+      handlingDays: site.handlingDays,
+      transitDays: site.transitDays,
+    },
+  }),
+);
 ---
 
-<PolicyPage id="shipping" lang="en" />
+<PolicyPage id="shipping" lang="en" jsonLd={jsonLd} />

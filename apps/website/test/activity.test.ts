@@ -44,6 +44,7 @@ describe("sourceOf", () => {
     assert.match(sourceOf("?utm_source=fb_ads", ""), /فيسبوك/);
   });
   it("does not take a word that only contains ig or fb for Facebook", () => {
+    assert.equal(sourceOf("?utm_source=whatsapp&utm_campaign=cart-link", ""), "واتساب (حملة: cart-link)", "a cart link sent in a chat");
     assert.equal(sourceOf("?utm_source=digital_newsletter", ""), "digital_newsletter");
     assert.equal(sourceOf("?utm_source=bigdeal", ""), "bigdeal");
   });

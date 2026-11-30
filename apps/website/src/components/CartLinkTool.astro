@@ -1,0 +1,115 @@
+---
+// The cart-link tool (owner, 2026-12-01; ADR 0021): the owner picks belts and quantities and gets a cart link
+// (lib/cart-link.ts) and the message to send with it, for a WhatsApp chat or a direct message. For the owner: not
+// indexed, not in the sitemap, linked from nowhere on the store (check-dist NOINDEX_PAGES), and no analytics, ad tags
+// or visit notices (Base ownerOnly), so the owner's own taps never count as a customer's. Arabic only.
+import Base from "../layouts/Base.astro";
+import { formatEgp, priceOf } from "@platform/commerce";
+import { productsOfStyle, shadeName, styleText, styles, thumbOf } from "../store.ts";
+import { LINK_SOURCES } from "../lib/cart-link.ts";
+
+const sourceNames: Record<(typeof LINK_SOURCES)[number], string> = { whatsapp: "واتساب", instagram: "إنستجرام", facebook: "فيسبوك", tiktok: "تيك توك" };
+---
+
+<Base
+  title="لينك سلة جاهز | فيكونا"
+  description="أداة فيكونا الداخلية: اختار أحزمة الوسط والكمية، وخد لينك يفتح السلة جاهزة بالأحزمة، مع رسالة تبعتها للعميلة على واتساب أو في الرسائل."
+  lang="ar"
+  noindex
+  ownerOnly
+>
+  <section class="wrap tool" data-cart-link-tool>
+    <h1>لينك سلة جاهز</h1>
+    <p class="muted">اختار الأحزمة والكمية، وابعت اللينك للعميلة: لما تفتحه تلاقي الأحزمة في السلة، تكتب اسمها ورقمها وعنوانها وتأكد الطلب.</p>
+
+    <div class="tool-options">
+      <fieldset class="tool-seg">
+        <legend>لغة الصفحة اللي هتفتح</legend>
+        <label><input type="radio" name="link-lang" value="ar" checked /> <span>عربي</span></label>
+        <label><input type="radio" name="link-lang" value="en" /> <span lang="en">English</span></label>
+      </fieldset>
+      <label class="tool-source">
+        <span>هتبعته فين</span>
+        <select data-source>
+          {LINK_SOURCES.map((s) => <option value={s}>{sourceNames[s]}</option>)}
+          <option value="">مكان تاني</option>
+        </select>
+      </label>
+    </div>
+
+    {
+      styles.map((s) => (
+        <section class="tool-design">
+          <h2>حزام وسط {styleText("ar", s.id).name}</h2>
+          <ul>
+            {productsOfStyle(s.id).map((p) => (
+              <li data-belt={p.id}>
+                <img src={thumbOf(p)} alt="" width="56" height="56" loading="lazy" decoding="async" />
+                <span class="tool-name">
+                  {shadeName("ar", p)}
+                  <small>
+                    {formatEgp(priceOf(p))} جنيه <span data-stock />
+                  </small>
+                </span>
+                <span class="cart-qty">
+                  <button type="button" data-minus aria-label={`قلّل ${shadeName("ar", p)}`} disabled>−</button>
+                  <output data-qty>0</output>
+                  <button type="button" data-plus aria-label={`زوّد ${shadeName("ar", p)}`}>+</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <div class="tool-bar">
+      <p data-summary aria-live="polite">اختار حزام وسط واحد على الأقل.</p>
+      <input class="tool-link" type="text" readonly data-link aria-label="لينك السلة" dir="ltr" placeholder="اللينك هيظهر هنا" />
+      <div class="tool-actions">
+        <button type="button" class="btn" data-copy-message disabled>انسخ الرسالة</button>
+        <button type="button" class="btn btn-white" data-copy-link disabled>انسخ اللينك</button>
+      </div>
+      <p class="tool-more">
+        <a class="textlink" data-whatsapp href="https://wa.me/" target="_blank" rel="noopener" aria-disabled="true">ابعت على واتساب</a>
+        <a class="textlink" data-open href="/ar/collections/vicuna-belts/" target="_blank" rel="noopener" aria-disabled="true">جرّب اللينك</a>
+        <button type="button" class="textlink" data-clear>ابدأ من جديد</button>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tool { padding-bottom: 260px; }
+  .tool h1 { margin-bottom: 8px; }
+  .tool-options { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: end; margin: 24px 0 8px; }
+  .tool-seg { display: flex; gap: 8px; border: 0; padding: 0; margin: 0; }
+  .tool-seg legend { font-size: 14px; color: var(--muted, #666); margin-bottom: 8px; padding: 0; }
+  .tool-seg label { position: relative; }
+  .tool-seg input { position: absolute; opacity: 0; inset: 0; }
+  .tool-seg span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+  .tool-seg input:checked + span { background: var(--ink); color: #fff; box-shadow: none; }
+  .tool-seg input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .tool-source { display: grid; gap: 8px; font-size: 14px; color: var(--muted, #666); }
+  .tool-source select { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 15px; }
+  .tool-design { margin-top: 28px; }
+  .tool-design h2 { font-size: 17px; margin: 0 0 6px; }
+  .tool-design ul { list-style: none; margin: 0; padding: 0; }
+  .tool-design li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .tool-design img { flex: none; width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #f6f6f6; }
+  .tool-name { flex: 1; display: grid; gap: 2px; font-size: 15px; }
+  .tool-name small { color: var(--muted, #666); font-size: 13px; }
+  .tool-design li.out .tool-name { opacity: .5; }
+  .tool-design output { min-width: 1.6em; text-align: center; font-variant-numeric: tabular-nums; }
+  .tool-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 5; display: grid; gap: 10px; padding: 14px max(16px, calc((100% - 720px) / 2)) calc(14px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -1px 0 var(--line); }
+  .tool-bar p { margin: 0; }
+  .tool-link { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; color: var(--ink); background: #fafafa; }
+  .tool-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tool-more { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+  .tool-more button { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+  .tool-more a[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+</style>
+
+<script>
+  import "../scripts/cart-link-tool.ts";
+</script>
