@@ -108,6 +108,8 @@ const sourceNames: Record<(typeof LINK_SOURCES)[number], string> = { whatsapp: "
   .tool-more { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
   .tool-more button { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
   .tool-more a[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+  /* The bar stays at the bottom of the screen: the site's back-to-top button would sit on its buttons. */
+  :global(.to-top) { display: none; }
 </style>
 
 <script>
