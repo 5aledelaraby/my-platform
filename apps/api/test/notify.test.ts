@@ -25,7 +25,7 @@ describe("formatOrderMessage", () => {
 
   it("has everything needed to confirm and ship the order", () => {
     for (const part of [
-      "طلب جديد V-1009-98LGT",
+      "🛍️ طلب جديد V-1009-98LGT",
       "الاسم: منى أحمد",
       "الموبايل: 01012345678",
       "https://wa.me/201012345678",
@@ -73,7 +73,7 @@ describe("formatStatusMessage", () => {
 
   it("says which order moved, from what to what, and how to reach the customer", () => {
     const text = formatStatusMessage(order, "new", "confirmed", at);
-    for (const part of ["الطلب V-1009-98LGT: جديد ← اتأكد", "الاسم: منى أحمد", "الموبايل: 01012345678", "https://wa.me/201012345678", "الإجمالي: 700 ج"]) {
+    for (const part of ["📦 الطلب V-1009-98LGT: جديد ← اتأكد", "الاسم: منى أحمد", "الموبايل: 01012345678", "https://wa.me/201012345678", "الإجمالي: 700 ج"]) {
       assert.ok(text.includes(part), part);
     }
     assert.match(text, /15:05|3:05/, "Cairo time (UTC+3)");

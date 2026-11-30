@@ -96,18 +96,50 @@ export interface RequestFacts {
 /** First line of every message from staging, so a test visit is never taken for a real one. */
 export const ACTIVITY_STAGING_TAG = "🧪 تجربة من موقع الـ staging";
 
-/** The Telegram message for one event: a few short lines, in Arabic like the order messages. */
+/**
+ * One sign per visit, so the messages of one visitor are easy to follow in the chat (2026-12-01: the random visit code
+ * read as noise). The same visit always gets the same sign; two visits at once rarely share one.
+ */
+const SIGNS = ["🦋", "🌷", "🍀", "🌙", "⭐", "🍒", "🌻", "🐬", "🍋", "🌈", "🎈", "🐞", "🌵", "🍉", "🦚", "🌸", "🍄", "🐳", "🍓", "🌼", "🦄", "🍇", "🐢", "🌺", "🍑", "🐠", "🌴", "🍁", "🐝", "🥥"];
+
+export function visitSign(sid: string): string {
+  let h = 0;
+  for (const c of sid) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return sid ? SIGNS[h % SIGNS.length]! : "👤";
+}
+
+/** The country's name in Arabic ("EG" → "مصر"), or the code when the runtime has no names. */
+function countryName(code: string | undefined): string | undefined {
+  if (!code) return undefined;
+  try {
+    return new Intl.DisplayNames(["ar"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/**
+ * The Telegram message for one event, in Arabic like the order messages (2026-12-01: shorter and clearer). A visit's
+ * first page has the full picture (where the visitor came from, the page, device, rough place, time); every later page
+ * or action is one or two lines under the visit's sign. Pages are named by their title, never by their address.
+ */
 export function activityMessage(e: ActivityEvent, f: RequestFacts): string {
-  const head = e.t === "view" ? (e.first ? `👀 زائر جديد فتح ${e.path}` : `📄 فتح ${e.path}`) : `👆 ${e.what}`;
-  const place = [f.city, f.country].filter(Boolean).join("، ") || "مكان غير معروف";
-  return [
-    f.staging && ACTIVITY_STAGING_TAG,
-    head,
-    e.title && `الصفحة: ${e.title}${e.t === "act" ? ` (${e.path})` : ""}`,
-    e.t === "view" && e.first && e.src && `جاي من: ${e.src}`,
-    `🕒 ${f.time} بتوقيت القاهرة · 📍 ${place}${f.network ? ` · ${f.network}` : ""}`,
-    `📱 ${f.device}${e.sid ? ` · زيارة رقم ${e.sid}` : ""}`,
-  ]
+  const sign = visitSign(e.sid);
+  const page = e.title || e.path;
+  if (e.t === "view" && e.first) {
+    const place = [f.city, countryName(f.country)].filter(Boolean).join("، ");
+    return [
+      f.staging && ACTIVITY_STAGING_TAG,
+      `${sign} زائر جديد`,
+      e.src && `جاي من: ${e.src}`,
+      `فتح: ${page}`,
+      `📱 ${f.device}${place ? ` · 📍 ${place} (تقريبًا)` : ""}${f.network ? ` · ${f.network}` : ""}`,
+      `🕒 ${f.time}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+  return [f.staging && ACTIVITY_STAGING_TAG, e.t === "view" ? `${sign} فتح: ${page}` : `${sign} ${e.what}\nفي صفحة: ${page}`]
     .filter(Boolean)
     .join("\n");
 }

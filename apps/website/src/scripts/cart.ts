@@ -441,7 +441,7 @@ function openCart(): void {
 function goToCheckout(): void {
   step = "checkout";
   void loadPaypal();
-  track({ type: "begin_checkout", value: currentTotals().total, items: lines.map((l) => ({ id: l.id, quantity: l.quantity, price: lookupProduct(l.id)?.unitPrice })) });
+  track({ type: "begin_checkout", value: currentTotals().total, items: lines.map((l) => ({ id: l.id, name: ((p) => (p ? productName(lang, p) : l.id))(getProduct(l.id)), quantity: l.quantity, price: lookupProduct(l.id)?.unitPrice })) });
   render();
   // On a phone, do not pop the keyboard up straight away: show the form from its top and let the customer tap.
   if (matchMedia("(pointer: fine)").matches) form?.querySelector<HTMLInputElement>('[name="customer.name"]')?.focus();

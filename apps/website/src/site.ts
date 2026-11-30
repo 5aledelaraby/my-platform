@@ -40,7 +40,7 @@ export const site = {
   /** Egyptian Consumer Protection Agency. */
   consumerAgency: { hotline: "19588", url: "https://cpa.gov.eg" },
   /** Date the policy pages last changed (YYYY-MM-DD). Update with every change to src/policies. */
-  policiesUpdated: "2026-11-16",
+  policiesUpdated: "2026-12-01",
   maxWeightKg: 90,
   /** Every name the brand is searched by (structured data alternateName, so Google ties them to this site). */
   brandNames: ["Vicuna", "Vicuna Designs", "فيكونا", "فيكونا ديزاينز"],

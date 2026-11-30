@@ -23,7 +23,8 @@ export function formatOrderMessage(order: Order): string {
   const c = order.customer;
   const t = order.totals;
   const lines = [
-    `طلب جديد ${order.id}`,
+    // The marker sets an order apart from the visit notices in the same chat (2026-12-01).
+    `🛍️ طلب جديد ${order.id}`,
     cairoTime(new Date(order.createdAt)),
     "",
     `الاسم: ${c.name}`,
@@ -49,7 +50,7 @@ export function formatOrderMessage(order: Order): string {
 export function formatStatusMessage(order: Order, from: OrderStatus, to: OrderStatus, at: Date): string {
   const c = order.customer;
   const lines = [
-    `الطلب ${order.id}: ${STATUS_AR[from]} ← ${STATUS_AR[to]}`,
+    `📦 الطلب ${order.id}: ${STATUS_AR[from]} ← ${STATUS_AR[to]}`,
     cairoTime(at),
     "",
     `الاسم: ${c.name}`,

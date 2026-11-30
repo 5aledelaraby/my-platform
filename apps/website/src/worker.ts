@@ -76,7 +76,7 @@ async function activity(request: Request, env: Env, ctx: Ctx): Promise<Response>
     }
   }
   const cf = (request as Request & { cf?: { city?: string; country?: string; asOrganization?: string } }).cf;
-  const time = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeStyle: "medium", timeZone: "Africa/Cairo" }).format(new Date());
+  const time = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeStyle: "short", timeZone: "Africa/Cairo" }).format(new Date());
   const text = activityMessage(event, {
     staging: !url.hostname.endsWith("vicuna-eg.com") || url.hostname.startsWith("staging."),
     city: cf?.city,

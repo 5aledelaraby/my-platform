@@ -1,7 +1,7 @@
 // Visit and action notices (lib/activity.ts): what a posted body may contain, robots, devices, sources, the message.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ACTIVITY_STAGING_TAG, activityMessage, deviceOf, isRobot, parseActivity, sourceOf } from "../src/lib/activity.ts";
+import { ACTIVITY_STAGING_TAG, activityMessage, deviceOf, isRobot, parseActivity, sourceOf, visitSign } from "../src/lib/activity.ts";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const facts = { staging: false, city: "Cairo", country: "EG", network: "Telecom Egypt", device: "iPhone, Safari", time: "10:15:00" };
@@ -58,19 +58,23 @@ describe("sourceOf", () => {
 });
 
 describe("activityMessage", () => {
-  it("a first page view says where the visitor came from", () => {
-    const m = activityMessage({ t: "view", path: "/", title: "Vicuna", first: true, src: "بحث جوجل", sid: "ab12cd" }, facts);
-    assert.match(m, /^👀 زائر جديد فتح \//);
-    assert.match(m, /جاي من: بحث جوجل/);
-    assert.match(m, /Cairo، EG · Telecom Egypt/);
-    assert.match(m, /زيارة رقم ab12cd/);
+  it("a visit's first page gives the full picture: where from, which page, device, rough place in Arabic, time", () => {
+    const m = activityMessage({ t: "view", path: "/", title: "فيكونا", first: true, src: "بحث جوجل", sid: "ab12cd" }, facts);
+    const lines = m.split("\n");
+    assert.equal(lines[0], `${visitSign("ab12cd")} زائر جديد`);
+    assert.equal(lines[1], "جاي من: بحث جوجل");
+    assert.equal(lines[2], "فتح: فيكونا");
+    assert.match(m, /📍 Cairo، مصر \(تقريبًا\) · Telecom Egypt/);
+    assert.ok(!m.includes("ab12cd"), "no random visit code");
   });
-  it("later pages and actions are short; staging is marked", () => {
-    const v = activityMessage({ t: "view", path: "/faq/", title: "FAQ", first: false, src: "", sid: "" }, facts);
-    assert.ok(!v.includes("جاي من"));
-    const a = activityMessage({ t: "act", path: "/", title: "Vicuna", what: "ضغط على واتساب", sid: "x" }, { ...facts, staging: true });
-    assert.equal(a.split("\n")[0], ACTIVITY_STAGING_TAG);
-    assert.match(a, /👆 ضغط على واتساب/);
-    assert.match(a, /الصفحة: Vicuna \(\/\)/);
+  it("later pages and actions are one or two lines under the same sign, named by the page title; staging is marked", () => {
+    const v = activityMessage({ t: "view", path: "/faq/", title: "الأسئلة الشائعة", first: false, src: "", sid: "ab12cd" }, facts);
+    assert.equal(v, `${visitSign("ab12cd")} فتح: الأسئلة الشائعة`);
+    const a = activityMessage({ t: "act", path: "/", title: "فيكونا", what: "ضغط على واتساب", sid: "ab12cd" }, { ...facts, staging: true });
+    assert.deepEqual(a.split("\n"), [ACTIVITY_STAGING_TAG, `${visitSign("ab12cd")} ضغط على واتساب`, "في صفحة: فيكونا"]);
+  });
+  it("gives each visit a steady sign", () => {
+    assert.equal(visitSign("ab12cd"), visitSign("ab12cd"));
+    assert.equal(visitSign(""), "👤");
   });
 });

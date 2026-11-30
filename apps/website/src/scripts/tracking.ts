@@ -236,7 +236,15 @@ let waiting = false;
 const held: TrackEvent[] = [];
 
 /** Sends the event unless the visitor refused; then it is dropped (never kept for later). */
+/** The DOM event every tracked step also fires, so the owner's visit notices (scripts/activity.ts) can name it. */
+export const TRACK_EVENT = "vicuna:track";
+
 export function track(e: TrackEvent): boolean {
+  try {
+    document.dispatchEvent(new CustomEvent<TrackEvent>(TRACK_EVENT, { detail: e }));
+  } catch {
+    /* no DOM events: the notices just say less */
+  }
   if (revoked || consent() !== "granted") return false;
   if (waiting && e.type === "view_item") {
     held.push(e);
