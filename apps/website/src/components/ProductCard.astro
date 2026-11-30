@@ -28,7 +28,9 @@ const look = lookOf(product);
     </a>
     <button type="button" class="quick-add bag-cta" data-add={product.id} aria-label={ar ? `أضيفي ${name} للسلة` : `Add ${name} to cart`}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button type="button" class="fav-btn" data-fav={product.id} data-fav-name={name} aria-pressed="false" aria-label={ar ? `إضافة ${name} للمفضلة` : `Add ${name} to favourites`}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.3s-7.3-4.4-9.2-8.9C1.5 8.3 3.4 4.8 6.9 4.8c2 0 3.5 1.1 5.1 2.9 1.6-1.8 3.1-2.9 5.1-2.9 3.5 0 5.4 3.5 4.1 6.6-1.9 4.5-9.2 8.9-9.2 8.9z" /></svg></button>
-    <span class="card-out" data-soldout-for={product.id} hidden>{ar ? "نفدت الكمية" : "Sold out"}</span>
+    {/* Empty until the cart script finds the belt sold out (it writes the words then): a hidden "sold out" in the HTML
+        was read as the stock by AI assistants and crawlers that ignore `hidden`. */}
+    <span class="card-out" data-soldout-for={product.id} hidden></span>
   </div>
   <div class="card-body">
     <Heading class="card-name"><a href={href}>{name}</a></Heading>

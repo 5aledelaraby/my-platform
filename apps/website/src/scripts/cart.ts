@@ -31,7 +31,7 @@ const T = {
     busy: "الخدمة مشغولة، جرّبي تاني بعد ثواني.", fix: "راجعي الخانات المميزة.", qtyMax: "أقصى كمية",
     full: `وصلتِ للحد الأقصى للطلب الواحد (${LIMITS.maxTotalQuantity} حزام أو ${LIMITS.maxDistinctItems} منتج مختلف). للكميات الأكبر كلمينا على واتساب.`,
     items: "في مشكلة في منتجات السلة. راجعي الكميات أو احذفي المنتج وأضيفيه تاني.",
-    soldOut: "بعض المنتجات نفدت أو المتاح منها أقل، فعدّلنا السلة. راجعيها وأكّدي الطلب تاني.", soldOutBtn: "نفدت الكمية",
+    soldOut: "بعض المنتجات نفدت أو المتاح منها أقل، فعدّلنا السلة. راجعيها وأكّدي الطلب تاني.", soldOutBtn: "نفدت الكمية", soldOutNote: "نفدت الكمية حاليًا. كلمينا على واتساب نبلغك أول ما يتوفر.",
     trimmed: "عدّلنا بعض الكميات في السلة على حسب المتاح.",
     added: "اتضاف للسلة", notAdded: "مش متاح نضيف أكتر من المنتج ده",
     usd: "المبلغ اللي هيتخصم",
@@ -51,7 +51,7 @@ const T = {
     busy: "The service is busy, please try again in a few seconds.", fix: "Please check the highlighted fields.", qtyMax: "Maximum quantity",
     full: `You have reached the limit for one order (${LIMITS.maxTotalQuantity} belts or ${LIMITS.maxDistinctItems} different products). For larger orders, contact us on WhatsApp.`,
     items: "There is a problem with the items in your cart. Check the quantities, or remove the product and add it again.",
-    soldOut: "Some items sold out or have fewer left, so we updated your cart. Please check it and place the order again.", soldOutBtn: "Sold out",
+    soldOut: "Some items sold out or have fewer left, so we updated your cart. Please check it and place the order again.", soldOutBtn: "Sold out", soldOutNote: "Sold out for now. Message us on WhatsApp and we will tell you when it is back.",
     trimmed: "We adjusted some quantities in your cart to what is available.",
     added: "Added to your cart", notAdded: "We cannot add more of this item",
     usd: "Amount charged",
@@ -591,7 +591,10 @@ function trimToStock(): boolean {
 function markSoldOut(): void {
   if (!stock) return;
   document.querySelectorAll<HTMLElement>("[data-soldout-for]").forEach((n) => {
-    n.hidden = stock?.get(n.dataset["soldoutFor"] ?? "") !== 0;
+    const out = stock?.get(n.dataset["soldoutFor"] ?? "") === 0;
+    // The words are written only here, never in the HTML (ProductCard): a belt in stock carries no "sold out" text.
+    n.textContent = out ? (n.dataset["soldoutNote"] !== undefined ? T.soldOutNote : T.soldOutBtn) : "";
+    n.hidden = !out;
   });
   document.querySelectorAll<HTMLButtonElement>("button[data-add]").forEach((b) => {
     const out = stock?.get(b.dataset["add"] ?? "") === 0;
