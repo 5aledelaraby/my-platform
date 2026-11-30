@@ -41,6 +41,8 @@ export function llmsText(guidesList: readonly Guide[]): string {
     `- Contact: WhatsApp or phone, or ${site.email}. Custom sizes on request.`,
     `- [Wholesale](${u(WHOLESALE_PATH)}): waist belts for accessory shops, boutiques and online sellers; wholesale prices on request.`,
     "",
+    `Every detail (each belt, colour, price and link, the full FAQ, in English and Arabic): [/llms-full.txt](${u("/llms-full.txt")}).`,
+    "",
     "## Designs",
     "",
     `- [All waist belts](${u(beltsUrl("en"))}) ([Arabic](${u(beltsUrl("ar"))}))`,
