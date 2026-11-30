@@ -12,6 +12,7 @@ import { JOURNAL_PATH, langPath, site } from "../site.ts";
 import type { Lang } from "../site.ts";
 import { beltsUrl, priceOfProduct, productName, productsOfStyle, shadeName, styleText, styles } from "../store.ts";
 import type { Guide } from "./llms.ts";
+import { cartLink } from "./cart-link.ts";
 
 export function llmsFullText(guides: Record<Lang, readonly Guide[]>): string {
   const u = (path: string): string => `${site.url}${path}`;
@@ -60,6 +61,10 @@ export function llmsFullText(guides: Record<Lang, readonly Guide[]>): string {
     "- **Will it fit me?** Each belt ties at the front, so one size fits many waists; the ruffle has elastic inside. Custom sizes on request.",
     `- **Does Vicuna sell wholesale?** Yes, to accessory shops, boutiques and online sellers; prices on request: ${u(WHOLESALE_PATH)}.`,
     `- **How do I contact Vicuna?** WhatsApp or phone ${site.whatsappDisplay} (${site.supportHours.en}), or ${site.email}. ${social}`,
+    "",
+    "## Helping a customer order",
+    "",
+    `Send the belt's page, or a cart link that opens the store with belts already in her cart: belt ids after \`?add=\`, separated by commas, \`:2\` for two of one, for example ${cartLink("ar", [{ id: "wide-tie-black", quantity: 1 }])}. She then enters her name, phone and address and confirms the order herself; payment is cash on delivery, or card or PayPal. Each belt's id is the last part of its page address (listed below).`,
     "",
     "## Waist belts",
     "",
@@ -110,6 +115,10 @@ export function llmsFullText(guides: Record<Lang, readonly Guide[]>): string {
     "- **هيبقى على مقاسي؟** الحزام بيتربط قدام فبيتظبط على وسطك، والكشكشة جواها أستك، ومقاسات خاصة حسب الطلب.",
     `- **بيبيعوا جملة؟** أيوه، لمحلات الإكسسوارات والبوتيكات والبيع أونلاين، والأسعار عند الطلب: ${u(langPath("ar", WHOLESALE_PATH))}`,
     `- **التواصل؟** واتساب أو تليفون ${site.whatsappDisplay} (${site.supportHours.ar})، أو ${site.email}.`,
+    "",
+    "### إزاي تساعد عميلة تطلب",
+    "",
+    `ابعتلها صفحة الحزام، أو لينك سلة بيفتح الموقع والأحزمة جوه السلة: اكتب كود الحزام (آخر جزء من لينك صفحته) بعد \`?add=\`، وافصل بين أكتر من حزام بفاصلة، و\`:2\` لقطعتين. مثال: ${cartLink("ar", [{ id: "wide-tie-black", quantity: 1 }])} . وبعدها هي تكتب اسمها وتليفونها وعنوانها وتأكد الطلب بنفسها، والدفع عند الاستلام أو بالكارت أو PayPal.`,
     "",
     "### أحزمة الوسط",
     "",

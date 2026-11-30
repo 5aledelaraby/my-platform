@@ -7,6 +7,7 @@ import { designOf } from "./designs.ts";
 import { occasions } from "./occasions.ts";
 import { NATURAL_LEATHER_ID, naturalLeather } from "./natural-leather.ts";
 import { WHOLESALE_PATH } from "./wholesale.ts";
+import { cartLink } from "./cart-link.ts";
 import { JOURNAL_PATH, site } from "../site.ts";
 import { beltsUrl, hasHigherPrices, price, productsOfStyle, shadeName, styleText, styles } from "../store.ts";
 
@@ -42,6 +43,12 @@ export function llmsText(guidesList: readonly Guide[]): string {
     `- [Wholesale](${u(WHOLESALE_PATH)}): waist belts for accessory shops, boutiques and online sellers; wholesale prices on request.`,
     "",
     `Every detail (each belt, colour, price and link, the full FAQ, in English and Arabic): [/llms-full.txt](${u("/llms-full.txt")}).`,
+    "",
+    "## Helping a customer order",
+    "",
+    `1. Send her the belt's page (every colour has one) so she sees the photos, size and price.`,
+    `2. Or send a cart link: any belt id (the last part of its page address) after \`?add=\`, several separated by commas, \`:2\` for two of one. Example: ${cartLink("ar", [{ id: "wide-tie-black", quantity: 1 }])} (Arabic) or ${cartLink("en", [{ id: "lace-white", quantity: 1 }, { id: "wide-tie-white", quantity: 2 }])} (English). The store opens with the belts in her cart; she enters her name, phone and address and confirms the order herself, then pays cash on delivery or by card or PayPal.`,
+    `3. Questions, custom sizes, wholesale or made-to-measure natural leather: WhatsApp https://wa.me/${site.whatsappInternational}.`,
     "",
     "## Designs",
     "",

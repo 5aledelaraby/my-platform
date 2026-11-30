@@ -3,6 +3,7 @@
 import { LIMITS, SHIPPING, calculateTotals, formatEgp, formatUsd, isUsdRate, lookupProduct, normalizeEgyptianMobile, normalizePromoCode, promoAmountFor, remainingQuantity, toUsdCents, untilFreeShipping } from "@platform/commerce";
 import type { CartLine, ShippingMethod } from "@platform/commerce";
 import { getProduct, productName, thumbOf } from "../store.ts";
+import { ADD_PARAM, parseAddParam } from "../lib/cart-link.ts";
 import type { Lang } from "../site.ts";
 import { consent, track } from "./tracking.ts";
 
@@ -670,3 +671,28 @@ window.addEventListener("storage", (e) => {
   }
 });
 render();
+
+/** A cart link (`?add=wide-tie-black` or `?add=id:2,other-id`, lib/cart-link.ts): add those belts once, clean the
+ * address so a reload or a shared link does not add them again, and open the cart. */
+function addFromLink(): void {
+  const url = new URL(location.href);
+  if (!url.searchParams.has(ADD_PARAM)) return;
+  const items = parseAddParam(url.searchParams.get(ADD_PARAM), (id) => lookupProduct(id) !== undefined);
+  url.searchParams.delete(ADD_PARAM);
+  history.replaceState(history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  let added = false;
+  for (const item of items) {
+    const take = Math.min(item.quantity, remainingQuantity(lines, item.id, stock));
+    if (take <= 0) continue;
+    const existing = lines.find((l) => l.id === item.id);
+    if (existing) existing.quantity += take;
+    else lines.push({ id: item.id, quantity: take });
+    added = true;
+    const p = getProduct(item.id);
+    track({ type: "add_to_cart", item: { id: item.id, name: p ? productName(lang, p) : item.id, price: lookupProduct(item.id)?.unitPrice } });
+  }
+  if (!added) return;
+  save();
+  openCart();
+}
+addFromLink();
