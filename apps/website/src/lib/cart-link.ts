@@ -37,8 +37,12 @@ export function parseAddParam(value: string | null, known: (id: string) => boole
 /** The value of ?add= for these belts: "wide-tie-black:2,lace-white". */
 export const addValue = (items: readonly LinkItem[]): string => items.map((i) => (i.quantity > 1 ? `${i.id}:${i.quantity}` : i.id)).join(",");
 
-/** The full link to the belts page in that language with these belts, tagged with where it is sent when given. */
+/**
+ * The full link with these belts, tagged with where it is sent when given. It opens the first belt's own page (the cart
+ * reads ?add= on every page), so a chat's link preview shows that belt's photo and name, not the belts page's general
+ * photo (owner, 2026-12-01).
+ */
 export function cartLink(lang: Lang, items: readonly LinkItem[], source?: LinkSource): string {
-  const link = `${site.url}${beltsUrl(lang)}?${ADD_PARAM}=${addValue(items)}`;
+  const link = `${site.url}${beltsUrl(lang, items[0]?.id)}?${ADD_PARAM}=${addValue(items)}`;
   return source ? `${link}&utm_source=${source}&utm_medium=chat&utm_campaign=cart-link` : link;
 }

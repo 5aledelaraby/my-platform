@@ -25,12 +25,12 @@ describe("cart links", () => {
   it("builds a link the parser reads back", () => {
     const items = [{ id: "wide-tie-black", quantity: 2 }, { id: "lace-white", quantity: 1 }];
     const link = cartLink("ar", items);
-    assert.equal(link, "https://vicuna-eg.com/ar/collections/vicuna-belts/?add=wide-tie-black:2,lace-white");
+    assert.equal(link, "https://vicuna-eg.com/ar/collections/vicuna-belts/wide-tie-black/?add=wide-tie-black:2,lace-white", "the first belt's page, so the preview shows it");
     assert.deepEqual(parseAddParam(new URL(link).searchParams.get("add"), known), items);
   });
   it("tags a link with where it is sent, for analytics and the visit messages, and the cart still reads it", () => {
     const link = new URL(cartLink("en", [{ id: "lace-white", quantity: 1 }], "whatsapp"));
-    assert.equal(link.pathname, "/collections/vicuna-belts/");
+    assert.equal(link.pathname, "/collections/vicuna-belts/lace-white/");
     assert.equal(link.searchParams.get("utm_source"), "whatsapp");
     assert.equal(link.searchParams.get("utm_medium"), "chat");
     assert.equal(link.searchParams.get("utm_campaign"), "cart-link");
