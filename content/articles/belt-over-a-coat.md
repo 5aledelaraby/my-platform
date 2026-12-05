@@ -71,6 +71,6 @@ A wide belt (14 cm) suits a long, straight coat; a thin tie belt (10 cm) suits a
 
 A big bow for a clear statement, or a hidden knot for a quiet look. Every way, step by step, is in [how to tie a waist belt](/journal/style-guides/how-to-tie-a-waist-belt/), and every size is in our [guide to sizes and materials](/journal/style-guides/waist-belt-size-and-material-guide/).
 
-We deliver to every governorate in Egypt within 3 working days; pay cash on delivery, or by card or PayPal.
+We deliver to every governorate in Egypt within 3 working days, and in [Cairo and Giza](/cairo/) you can also collect your order in Nasr City. Pay cash on delivery, or by card or PayPal.
 
 Not sure which belt goes with your coat? Send us a photo of it and we will tell you what we think. [Message us on WhatsApp](https://api.whatsapp.com/send/?phone=201221988192&text&type=phone_number&app_absent=0)

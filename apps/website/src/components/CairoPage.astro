@@ -1,0 +1,82 @@
+---
+// The Cairo and Giza page (lib/cairo.ts, ADR 0022): how to get a belt in Cairo and Giza (delivery, express, pickup in
+// Nasr City, natural leather made to measure), the districts we deliver to, the designs, and the city's questions.
+// Calm text layout, like the wholesale and About pages; no new styles.
+import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@platform/seo";
+import Base from "../layouts/Base.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import Icon from "./ui/Icon.astro";
+import { beltsUrl, coverOf, srcsetOf, styleText, styles, thumbOf } from "../store.ts";
+import { AREAS, CAIRO_PATH, cairo } from "../lib/cairo.ts";
+import { NATURAL_LEATHER_ID } from "../lib/natural-leather.ts";
+import { langPath, site, whatsappUrl } from "../site.ts";
+import type { Lang } from "../site.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ar = lang === "ar";
+const t = cairo[lang];
+const areas = AREAS[lang];
+const sep = ar ? "، " : ", ";
+const url = `${site.url}${langPath(lang, CAIRO_PATH)}`;
+const crumbs = [{ name: ar ? "الرئيسية" : "Home", href: langPath(lang, "/") }, { name: t.name }];
+const designs = styles.map((s) => {
+  const cover = coverOf(s.id);
+  const name = ar ? `حزام وسط ${styleText(lang, s.id).name}` : `${styleText(lang, s.id).name} waist belt`;
+  return { href: beltsUrl(lang, s.id), name, src: thumbOf(cover), srcset: srcsetOf(cover) };
+});
+const jsonLd = serializeJsonLd([
+  faqPageJsonLd(t.faq.map((f) => ({ question: f.q, answer: f.a })), url),
+  breadcrumbJsonLd([
+    { name: crumbs[0]!.name, url: `${site.url}${crumbs[0]!.href}` },
+    { name: t.name, url },
+  ]),
+]);
+const lastWay = t.ways.length - 1;
+---
+
+<Base title={t.title} description={t.description} lang={lang} jsonLd={jsonLd}>
+  <Breadcrumbs items={crumbs} lang={lang} />
+  <section class="wrap about-page">
+    <header class="about-head">
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <p><a class="btn" href={beltsUrl(lang)}>{ar ? "تسوّقي أحزمة الوسط" : "Shop waist belts"}</a></p>
+    </header>
+    <h2 class="about-h2">{t.waysTitle}</h2>
+    <ul class="about-work">
+      {t.ways.map((w, i) => (
+        <li>
+          <h3>{w.t}</h3>
+          <p class="muted">{w.d}</p>
+          {i === lastWay && <p><a class="textlink" href={beltsUrl(lang, NATURAL_LEATHER_ID)}>{t.leatherLink}</a></p>}
+        </li>
+      ))}
+    </ul>
+    <h2 class="about-h2">{t.areasTitle}</h2>
+    <p><b>{t.cairoLabel}:</b> {areas.cairo.join(sep)}</p>
+    <p><b>{t.gizaLabel}:</b> {areas.giza.join(sep)}</p>
+    <p class="muted">{t.areasNote}</p>
+    <h2 class="about-h2">{t.designsTitle}</h2>
+    <ul class="wholesale-designs">
+      {designs.map((d) => (
+        <li>
+          <a href={d.href}>
+            <img src={d.src} srcset={d.srcset} sizes="(min-width: 760px) 30vw, 45vw" alt={d.name} width="480" height="480" loading="lazy" decoding="async" />
+            <span>{d.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <h2 class="about-h2">{t.faqTitle}</h2>
+    <ul class="about-work">
+      {t.faq.map((f) => (
+        <li>
+          <h3>{f.q}</h3>
+          <p class="muted">{f.a}</p>
+        </li>
+      ))}
+    </ul>
+    <p><a class="btn" href={whatsappUrl(t.whatsapp)} rel="noopener noreferrer"><Icon name="whatsapp" size={18} /> {t.cta}</a></p>
+  </section>
+</Base>

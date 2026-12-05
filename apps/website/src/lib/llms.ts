@@ -7,6 +7,7 @@ import { designOf } from "./designs.ts";
 import { occasions } from "./occasions.ts";
 import { NATURAL_LEATHER_ID, naturalLeather } from "./natural-leather.ts";
 import { WHOLESALE_PATH } from "./wholesale.ts";
+import { CAIRO_PATH } from "./cairo.ts";
 import { cartLink } from "./cart-link.ts";
 import { JOURNAL_PATH, site } from "../site.ts";
 import { beltsUrl, hasHigherPrices, price, productsOfStyle, shadeName, styleText, styles } from "../store.ts";
@@ -41,6 +42,7 @@ export function llmsText(guidesList: readonly Guide[]): string {
     `- Free returns within ${site.returnDays} days of delivery, and a one-year warranty against manufacturing defects.`,
     `- Contact: WhatsApp or phone, or ${site.email}. Custom sizes on request.`,
     `- [Wholesale](${u(WHOLESALE_PATH)}): waist belts for accessory shops, boutiques and online sellers; wholesale prices on request.`,
+    `- [Cairo and Giza](${u(CAIRO_PATH)}): delivery to every area of Cairo and Giza (New Cairo, Sheikh Zayed, Maadi, Zamalek, Heliopolis...), free pickup in Nasr City, and natural leather belts made to measure (Cairo and Giza only). No showroom.`,
     "",
     `Every detail (each belt, colour, price and link, the full FAQ, in English and Arabic): [/llms-full.txt](${u("/llms-full.txt")}).`,
     "",

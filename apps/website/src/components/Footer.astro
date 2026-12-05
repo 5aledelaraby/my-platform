@@ -5,6 +5,7 @@ import { JOURNAL_PATH, langPath, site } from "../site.ts";
 import { beltsUrl, styleText, styles } from "../store.ts";
 import { NATURAL_LEATHER_ID, naturalLeather } from "../lib/natural-leather.ts";
 import { WHOLESALE_PATH } from "../lib/wholesale.ts";
+import { CAIRO_PATH } from "../lib/cairo.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang; switchHref: string }
@@ -42,6 +43,7 @@ const socialIcon: Record<string, string> = {
           <li><a href={langPath(lang, "/faq/")}>{ar ? "الأسئلة الشائعة" : "FAQ"}</a></li>
           <li><a href={JOURNAL_PATH}>{ar ? "المقالات" : "Journal"}</a></li>
           <li><a href={langPath(lang, WHOLESALE_PATH)}>{ar ? "تجار الجملة" : "Wholesale"}</a></li>
+          <li><a href={langPath(lang, CAIRO_PATH)}>{ar ? "القاهرة والجيزة" : "Cairo and Giza"}</a></li>
           <li>{ar ? <a class="lang-switch" href={switchHref} hreflang="en" lang="en">English</a> : <a class="lang-switch" href={switchHref} hreflang="ar" lang="ar">العربية</a>}</li>
         </ul>
       </details>

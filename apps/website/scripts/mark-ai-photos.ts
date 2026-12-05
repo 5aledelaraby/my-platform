@@ -23,4 +23,4 @@ for (const dir of dirs) {
     marked += 1;
   }
 }
-console.log(`mark-ai-photos: ${marked} file(s) marked`);
+process.stdout.write(`mark-ai-photos: ${marked} file(s) marked\n`);
