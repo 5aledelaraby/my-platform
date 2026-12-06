@@ -1,6 +1,6 @@
 ---
 import type { CatalogProduct } from "@platform/commerce";
-import { beltsUrl, priceOfProduct, productName, srcsetOf, thumbOf } from "../store.ts";
+import { beltsUrl, priceOfProduct, productName, srcsetOf, thumbOf, tintOf } from "../store.ts";
 import type { Lang } from "../site.ts";
 import { lookOf } from "../lib/looks.ts";
 
@@ -15,7 +15,7 @@ const look = lookOf(product);
 ---
 
 <article class="card reveal" data-color={product.color} data-product={product.id} data-style={product.style} style={`--i:${index % 2}`}>
-  <div class={look ? "card-media has-model" : "card-media"}>
+  <div class={look ? "card-media has-model" : "card-media"} style={`--tint:${tintOf(product)}`}>
     <a href={href} aria-label={name}>
       {look ? (
         <>

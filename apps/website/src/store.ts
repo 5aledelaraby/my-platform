@@ -120,6 +120,19 @@ export const priceOfProduct = (p: CatalogProduct): string => formatEgp(priceOf(p
 /** True when some products of the style cost more than its base price (patterned belts). */
 export const hasHigherPrices = (styleId: string): boolean => productsOfStyle(styleId).some((p) => priceOf(p) !== getStyle(styleId).price);
 export const imageOf = (p: CatalogProduct): string => `/img/products/${p.id}.webp`;
+
+/**
+ * A soft tint of the belt's own colour, behind its own photo on cards and on its page (ADR 0025): 14% of the colour on
+ * white. Very light belts (white, cream) keep the stone background, so a white belt never sits on white.
+ */
+export function tintOf(p: CatalogProduct): string {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(p.hex);
+  if (!m) return "var(--stone)";
+  const [r, g, b] = [m[1]!, m[2]!, m[3]!].map((h) => parseInt(h, 16)) as [number, number, number];
+  if ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.75) return "var(--stone)";
+  const mix = (c: number) => Math.round(c * 0.14 + 255 * 0.86);
+  return `rgb(${mix(r)} ${mix(g)} ${mix(b)})`;
+}
 export const thumbOf = (p: CatalogProduct): string => `/img/products/${p.id}-480.webp`;
 /** Every size of the product photo (square): 480, 800 and 1200 px wide. */
 export const srcsetOf = (p: CatalogProduct): string =>

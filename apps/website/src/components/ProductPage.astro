@@ -4,7 +4,7 @@ import { REVIEWS_SLOT } from "../lib/reviews.ts";
 import type { VariesBy } from "@platform/seo";
 import Base from "../layouts/Base.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
-import { beltsUrl, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productTitle, productsOfStyle, searchName, shadeName, styleText, styles } from "../store.ts";
+import { beltsUrl, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productTitle, productsOfStyle, searchName, shadeName, styleText, styles, tintOf } from "../store.ts";
 import { PIASTERS_PER_EGP, SHIPPING, priceOf } from "@platform/commerce";
 import type { CatalogProduct } from "@platform/commerce";
 import ProductCard from "./ProductCard.astro";
@@ -187,7 +187,7 @@ const wa = whatsappUrl(orderText);
             </figure>
           )}
       </div>
-    <figure class="pdp-photo" data-swipe-next={nextP ? beltsUrl(lang, nextP.id) : undefined} data-swipe-prev={prevP ? beltsUrl(lang, prevP.id) : undefined}>
+    <figure class="pdp-photo" style={`--tint:${tintOf(product)}`} data-swipe-next={nextP ? beltsUrl(lang, nextP.id) : undefined} data-swipe-prev={prevP ? beltsUrl(lang, prevP.id) : undefined}>
       <img data-pdp-img src={imageOf(product)} srcset={srcsetOf(product)} sizes="(min-width: 900px) 52vw, 100vw" alt={photoAlt(name)} width="1200" height="1200" fetchpriority={looks.length ? undefined : "high"} loading={looks.length ? "lazy" : undefined} />
       {nextP && prevP && (
         <>

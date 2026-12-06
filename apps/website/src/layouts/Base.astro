@@ -98,6 +98,8 @@ const announce = ar ? `شحن مجاني من ${formatEgp(SHIPPING.freeOver)} ج
     {lcpImage && <link rel="preload" href={lcpImage} imagesrcset={lcpSrcset} imagesizes={lcpSrcset ? "100vw" : undefined} as="image" type="image/webp" fetchpriority="high" />}
     <link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     {lang === "ar" && <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />}
+    {/* the heading face (ADR 0025), so the first screen's title does not change shape when it arrives */}
+    <link rel="preload" href={lang === "ar" ? "/fonts/reem-kufi-arabic-600-normal.woff2" : "/fonts/reem-kufi-latin-600-normal.woff2"} as="font" type="font/woff2" crossorigin />
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     {listJsonLd && <script type="application/ld+json" data-product-list set:html={listJsonLd} />}
     {/* Browsers that support it fetch a page in the background as soon as a finger or the mouse rests on its link,
