@@ -33,3 +33,19 @@ ones: reviews help a shopper choose, and Google shows stars only for reviews wri
   until then `/api/health` answers 503 and reviews cannot be sent (orders are not affected).
 - The privacy policy lists reviews (what is collected, that the phone is never published, how long they stay).
 - Reviews are not sent to Google Merchant Center as a product ratings feed: that program needs at least 50 reviews.
+
+## Update (owner, 2026-12-06): review links for earlier customers
+- **One-time review links**: in the admin ("التقييمات" tab) the owner makes a link for a customer who bought before the
+  site, so her order is not in the database; for one belt or for any. He sends it on WhatsApp or Facebook. She writes
+  her own review on the site with it, once; it waits for his approval like the others, and once approved counts like
+  them, on the page and in the JSON-LD: it is a review a customer wrote on this site. Stored with order id
+  `I-<token>`; the link is marked used in the same transaction (migration 0008, `review_invites`). The link's label is
+  the owner's own note on who it is for and is never shown.
+- The admin asks him to send links only to real customers, with no gift or discount for the review: Google forbids
+  fake or undisclosed incentivized reviews (review snippet guidelines, July 2026).
+- The summary line under "Customer reviews" now says "from Vicuna customers", not "who received their orders", because
+  a link review is not checked against an order.
+- Reviews copied from other sites (the old Facebook pages) do not go into the stars or the JSON-LD: Google does not use
+  republished reviews for rich results and its guidelines forbid aggregating them; the owner was told. If he sends them,
+  they are shown as their own section, with their source.
+- Migration 0008 goes into both databases before this reaches `main`, like 0007.

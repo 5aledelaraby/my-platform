@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { SHIPPING, lookupProduct } from "@platform/commerce";
-import { createHandler, d1Repository, formatReviewMessage, formatStatusMessage, memoryRepository, parseReview } from "../src/index.ts";
+import { ADMIN_HEADER, createAdminHandler, createHandler, d1Repository, formatReviewMessage, formatStatusMessage, memoryRepository, parseReview } from "../src/index.ts";
 import type { HandlerDeps, NewReview } from "../src/index.ts";
 import { sqliteD1 } from "./sqlite-d1.ts";
 
@@ -126,6 +126,78 @@ describe("reviews: what the site shows", () => {
   });
 });
 
+describe("reviews: one-time links for customers who bought before the site", () => {
+  const TOKEN = "0123456789abcdef01234567";
+  const byLink = (extra: Record<string, unknown> = {}) =>
+    new Request(`${ORIGIN}/api/reviews`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: ORIGIN },
+      body: JSON.stringify({ invite: TOKEN, productId: "wide-tie-black", rating: 5, body: "اشتريته من سنة ولسه زي ما هو", name: "هبة", ...extra }),
+    });
+  const notifiedWith: string[] = [];
+  async function withLink(productId: string | null) {
+    const repository = memoryRepository();
+    await repository.createReviewInvite({ token: TOKEN, label: "هبة من فيسبوك", productId }, NOW.toISOString());
+    const handler = createHandler({
+      lookup: lookupProduct, shipping: SHIPPING, repository, allowedOrigins: [ORIGIN], now: () => NOW,
+      randomBytes: (n) => new Uint8Array(n).fill(7),
+      notifyReview: (_review, _name, via) => { notifiedWith.push(via ?? ""); return Promise.resolve(); },
+    });
+    return { handler, repository };
+  }
+
+  it("takes one review from a link, with no order number or phone, keeps it pending and tells the owner where it came from", async () => {
+    const { handler, repository } = await withLink(null);
+    assert.equal((await handler(byLink())).status, 201);
+    const [stored] = await repository.listReviews({ limit: 5 });
+    assert.equal(stored?.status, "pending");
+    assert.equal(stored?.orderId, `I-${TOKEN}`);
+    assert.equal((await repository.getReviewInvite(TOKEN))?.reviewId, stored?.id);
+    assert.deepEqual(notifiedWith.at(-1), "لينك تقييم: هبة من فيسبوك");
+    const again = await handler(byLink({ productId: "ruffle-red" }));
+    assert.deepEqual(await again.json(), { error: "invite_not_found" }, "a link is used once");
+  });
+
+  it("refuses an unknown link, another belt than the link's, and a malformed link", async () => {
+    const { handler } = await withLink("wide-tie-black");
+    assert.deepEqual(await (await handler(byLink({ productId: "ruffle-red" }))).json(), { error: "not_in_invite" });
+    assert.deepEqual(await (await handler(byLink({ invite: "ffffffffffffffffffffffff" }))).json(), { error: "invite_not_found" });
+    const bad = await handler(byLink({ invite: "x" }));
+    assert.equal(bad.status, 422);
+    assert.deepEqual(Object.keys(((await bad.json()) as { errors: Record<string, string> }).errors), ["invite"]);
+    assert.equal((await handler(byLink())).status, 201);
+  });
+
+  it("the owner makes links in the admin, for one belt or any, and sees which were used", async () => {
+    const repository = d1Repository(sqliteD1());
+    let i = 0;
+    const admin = createAdminHandler({
+      repository, verify: () => Promise.resolve("owner@example.com"), now: () => NOW,
+      randomBytes: (n) => Uint8Array.from({ length: n }, () => i++ % 256), siteOrigin: "https://vicuna-eg.com",
+    });
+    const handler = createHandler({ lookup: lookupProduct, shipping: SHIPPING, repository, allowedOrigins: [], now: () => NOW, randomBytes: (n) => new Uint8Array(n), admin, adminHost: "admin.vicuna-eg.com" });
+    const post = (body: unknown) =>
+      handler(new Request("https://admin.vicuna-eg.com/api/review-invites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", [ADMIN_HEADER]: "1", Origin: "https://admin.vicuna-eg.com" },
+        body: JSON.stringify(body),
+      }));
+    const made = await post({ label: "  منى   من الواتساب ", productId: "wide-tie-black" });
+    assert.equal(made.status, 201);
+    const { invite, url } = (await made.json()) as { invite: { token: string; label: string }; url: string };
+    assert.match(invite.token, /^[a-f0-9]{24}$/);
+    assert.equal(invite.label, "منى من الواتساب");
+    assert.equal(url, `https://vicuna-eg.com/ar/review/?invite=${invite.token}&product=wide-tie-black`);
+    assert.equal((await post({ label: "سارة" })).status, 201, "any belt");
+    assert.equal((await post({ label: "" })).status, 400);
+    assert.equal((await post({ label: "x".repeat(61) })).status, 400);
+    assert.equal((await post({ label: "ندى", productId: "no-such-belt" })).status, 400);
+    const list = (await (await handler(new Request("https://admin.vicuna-eg.com/api/review-invites"))).json()) as { invites: Array<{ label: string; usedAt: string | null }>; products: unknown[] };
+    assert.deepEqual(list.invites.map((x) => x.label).sort(), ["سارة", "منى من الواتساب"]);
+    assert.ok(list.products.length > 10);
+  });
+});
+
 describe("reviews in D1", () => {
   it("stores one review per order and belt, lists by status and product, and records the decision", async () => {
     const repo = d1Repository(sqliteD1());
@@ -138,5 +210,19 @@ describe("reviews in D1", () => {
     assert.equal(stored?.decidedAt, NOW.toISOString());
     assert.equal(await repo.setReviewStatus("R-ffffffffffffffff", "rejected", NOW.toISOString()), false);
     assert.equal(await repo.schemaReady(), true);
+  });
+
+  it("a one-time link adds its review and is marked used in one step, once", async () => {
+    const repo = d1Repository(sqliteD1());
+    const token = "abcdefabcdefabcdefabcdef";
+    await repo.createReviewInvite({ token, label: "منى", productId: null }, NOW.toISOString());
+    const r = { id: "R-1111111111111111", orderId: `I-${token}`, productId: "ruffle-red", rating: 4, body: "حلو ومريح على الفستان", name: "منى" };
+    assert.equal(await repo.addInvitedReview(token, r, NOW.toISOString()), "ok");
+    assert.equal(await repo.addInvitedReview(token, { ...r, id: "R-2222222222222222" }, NOW.toISOString()), "used");
+    assert.equal(await repo.addInvitedReview("000000000000000000000000", { ...r, id: "R-3333333333333333" }, NOW.toISOString()), "used");
+    assert.equal((await repo.listReviews({ limit: 10 })).length, 1);
+    const [invite] = await repo.listReviewInvites(10);
+    assert.equal(invite?.usedAt, NOW.toISOString());
+    assert.equal(invite?.reviewId, r.id);
   });
 });

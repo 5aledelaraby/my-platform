@@ -170,6 +170,7 @@ export default {
       randomBytes,
       reportError,
       ...(send ? { notifyStatus: (order, from, to) => send(formatStatusMessage(order, from, to, now(), `${siteOrigin}/ar/review/?order=${encodeURIComponent(order.id)}`)) } : {}),
+      siteOrigin,
       ...waitUntil,
     });
     const handler = createHandler({
@@ -192,7 +193,7 @@ export default {
       ...(reportPurchase ? { reportPurchase } : {}),
       ...(paypal ? { paypal } : {}),
       ...(send ? { notifyPayment: (order, state) => send(formatPaymentMessage(order, state, now())) } : {}),
-      ...(send ? { notifyReview: (review, productName) => send(formatReviewMessage(review, productName)) } : {}),
+      ...(send ? { notifyReview: (review, productName, via) => send(formatReviewMessage(review, productName, via)) } : {}),
       ...waitUntil,
     });
     return handler(request);

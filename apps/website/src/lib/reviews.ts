@@ -60,8 +60,8 @@ export function reviewsSection(data: ReviewData, lang: Lang): string {
   const ar = lang === "ar";
   const avg = data.average.toFixed(1);
   const summary = ar
-    ? `${avg} من 5 · ${arCount(data.count)} من عميلات استلمن طلباتهن`
-    : `${avg} out of 5 · ${data.count} ${data.count === 1 ? "review" : "reviews"} from customers who received their orders`;
+    ? `${avg} من 5 · ${arCount(data.count)} من عميلات فيكونا`
+    : `${avg} out of 5 · ${data.count} ${data.count === 1 ? "review" : "reviews"} from Vicuna customers`;
   const item = (r: ReviewData["reviews"][number]) =>
     `<li><p class="review-stars" aria-label="${ar ? `${r.rating} من 5` : `${r.rating} out of 5`}">${stars(r.rating)}</p>` +
     `<p class="review-body">${escapeHtml(r.body)}</p>` +

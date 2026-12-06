@@ -25,7 +25,7 @@ describe("parseActivity", () => {
 
 describe("isRobot and deviceOf", () => {
   it("skips robots, keeps people", () => {
-    for (const ua of ["", "Googlebot/2.1", "facebookexternalhit/1.1", "WhatsApp/2.23", "Mozilla/5.0 Chrome-Lighthouse", "curl/8.0"]) assert.equal(isRobot(ua), true, ua);
+    for (const ua of ["", "Googlebot/2.1", "facebookexternalhit/1.1", "WhatsApp/2.23", "Mozilla/5.0 Chrome-Lighthouse", "curl/8.0", "Mozilla/5.0 (Linux; Android 6.0.1) Chrome/120 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0;)"]) assert.equal(isRobot(ua), true, ua);
     assert.equal(isRobot(IPHONE), false);
   });
   it("names the device and browser", () => {

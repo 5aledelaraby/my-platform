@@ -40,7 +40,7 @@ export function parseActivity(body: unknown): ActivityEvent | null {
 
 /** Search engines, link previews, page-speed tests and other robots: no message for them. */
 export function isRobot(userAgent: string): boolean {
-  return !userAgent || /bot|crawl|spider|slurp|preview|lighthouse|pagespeed|headless|facebookexternalhit|whatsapp|telegram|curl|wget|python|node-fetch|axios/i.test(userAgent);
+  return !userAgent || /bot|crawl|spider|slurp|preview|lighthouse|pagespeed|headless|inspectiontool|googleother|facebookexternalhit|whatsapp|telegram|curl|wget|python|node-fetch|axios/i.test(userAgent);
 }
 
 /** "iPhone, Safari" and the like, from the browser's user agent. */

@@ -70,7 +70,20 @@ export const ADMIN_HTML = `<!doctype html>
         </select>
       </label>
     </div>
-    <p class="hint">كل تقييم هنا من عميلة استلمت طلبها فعلًا (اتأكدنا من رقم الطلب والموبايل). وافق عليه علشان يظهر في صفحة الحزام. ارفض بس الكلام المسيء أو الإعلانات أو اللي فيه بيانات شخصية أو مالوش علاقة بالحزام، <b>مش التقييم السلبي</b>: جوجل والعملاء بيثقوا في التقييمات لما الحقيقية كلها بتبان.</p>
+    <form id="invite-form" class="card promo-form" novalidate>
+      <h2>لينك تقييم لعميلة قديمة</h2>
+      <p class="hint">لعميلة اشترت منك قبل الموقع: تكتب رأيها بنفسها من اللينك، مرة واحدة، ويستنى موافقتك زي باقي التقييمات. ابعته بس لعميلة اشترت منك فعلًا، ومن غير هدية أو خصم مقابل التقييم.</p>
+      <label>اسمها أو ملاحظة (ليك انت بس، مش بيظهر في الموقع)<input name="label" maxlength="60" autocomplete="off" required></label>
+      <label>الحزام<select name="productId" id="invite-product"><option value="">أي حزام تختاره هي</option></select></label>
+      <button type="submit" class="btn">اعمل اللينك</button>
+      <p id="invite-msg" class="msg" role="status"></p>
+      <div id="invite-result" hidden>
+        <input id="invite-url" readonly dir="ltr">
+        <div class="actions"><button type="button" class="btn" id="invite-copy">نسخ اللينك</button> <a class="btn" id="invite-wa" target="_blank" rel="noopener noreferrer">ابعته على واتساب</a></div>
+      </div>
+    </form>
+    <div id="invites-list"></div>
+    <p class="hint">كل تقييم هنا من عميلة استلمت طلبها (اتأكدنا من رقم الطلب والموبايل)، أو من عميلة قديمة بعتلها لينك تقييم. وافق عليه علشان يظهر في صفحة الحزام. ارفض بس الكلام المسيء أو الإعلانات أو اللي فيه بيانات شخصية أو مالوش علاقة بالحزام، <b>مش التقييم السلبي</b>: جوجل والعملاء بيثقوا في التقييمات لما الحقيقية كلها بتبان.</p>
     <p id="reviews-msg" class="msg" role="status"></p>
     <div id="reviews-list"></div>
   </section>
@@ -127,6 +140,7 @@ button { font: inherit; cursor: pointer; color: var(--ink); }
 .promo-form { display: grid; gap: 10px; }
 .promo-form h2 { font-size: 1rem; margin: 0; }
 .promo-form label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+#invite-url { width: 100%; margin: 8px 0; }
 .code { font-weight: 800; direction: ltr; letter-spacing: .04em; }
 .off { opacity: .55; }
 .badge.paid { background: #dcfce7; } .badge.unpaid { background: #fff2cc; }
@@ -200,6 +214,8 @@ export const ADMIN_JS = `
     if (code === "promo_exists") return "الكود ده اتعمل قبل كده. اختار اسم تاني (الأكواد القديمة مش بتتمسح).";
     if (code === "validation_failed") return "راجع الخانات المعلّمة.";
     if (code === "invalid_rate") return "السعر لازم يكون بين 10 و 1000 جنيه.";
+    if (code === "invalid_label") return "اكتب اسمها أو ملاحظة (لحد 60 حرف).";
+    if (code === "invalid_product") return "اختار حزام من القايمة.";
     return "حصل خطأ، جرب تاني. (" + code + ")";
   }
 
@@ -511,7 +527,7 @@ export const ADMIN_JS = `
   function reviewCard(r) {
     var card = el("article", "card");
     var head = el("div", "row");
-    head.append(el("b", null, "★".repeat(r.rating) + "☆".repeat(5 - r.rating)), el("span", "muted", r.productId + " · الطلب " + r.orderId));
+    head.append(el("b", null, "★".repeat(r.rating) + "☆".repeat(5 - r.rating)), el("span", "muted", r.productId + " · " + (r.orderId.indexOf("I-") === 0 ? "لينك تقييم" : "الطلب " + r.orderId)));
     var text = el("p", null, r.body);
     text.style.whiteSpace = "pre-line";
     var who = el("div", "muted", "من: " + r.name + " · " + lastDay(new Date(Date.parse(r.createdAt) + 1).toISOString()));
@@ -542,6 +558,56 @@ export const ADMIN_JS = `
   }
   reviewsFilter.addEventListener("change", loadReviews);
 
+  // One-time review links for customers who bought before the site (ADR 0024).
+  var inviteForm = document.getElementById("invite-form");
+  var inviteMsg = document.getElementById("invite-msg");
+  var inviteProduct = document.getElementById("invite-product");
+  var inviteResult = document.getElementById("invite-result");
+  var inviteUrl = document.getElementById("invite-url");
+  var inviteWa = document.getElementById("invite-wa");
+  var invitesList = document.getElementById("invites-list");
+  var productNames = {};
+  function loadInvites() {
+    call("GET", "/review-invites").then(function (data) {
+      if (inviteProduct.options.length === 1) {
+        data.products.forEach(function (p) { productNames[p.id] = p.name; inviteProduct.append(new Option(p.name, p.id)); });
+      }
+      invitesList.replaceChildren();
+      if (data.invites.length) invitesList.append(el("h2", "group", "اللينكات اللي اتعملت"));
+      data.invites.forEach(function (i) {
+        var row = el("div", "card row");
+        row.append(
+          el("b", null, i.label),
+          el("span", "muted", (i.productId ? productNames[i.productId] || i.productId : "أي حزام") + " · " + lastDay(new Date(Date.parse(i.createdAt) + 1).toISOString())),
+          el("span", i.usedAt ? null : "muted", i.usedAt ? "كتبت التقييم ✓" : "لسه ما كتبتش")
+        );
+        invitesList.append(row);
+      });
+    }).catch(function (err) { inviteMsg.textContent = explain(err); });
+  }
+  inviteForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var label = inviteForm.elements.label.value.trim();
+    if (!label) { inviteMsg.textContent = explain({ message: "invalid_label" }); return; }
+    var button = inviteForm.querySelector("button[type=submit]");
+    button.disabled = true;
+    inviteMsg.textContent = "";
+    call("POST", "/review-invites", { label: label, productId: inviteProduct.value || null }).then(function (data) {
+      inviteUrl.value = data.url;
+      inviteWa.href = "https://wa.me/?text=" + encodeURIComponent("أهلًا! شكرًا إنك اشتريتي من فيكونا. لو حابة تقولي رأيك في حزام الوسط، اكتبيه من اللينك ده: " + data.url);
+      inviteResult.hidden = false;
+      inviteForm.elements.label.value = "";
+      inviteMsg.textContent = "اللينك جاهز. ابعته لها.";
+      loadInvites();
+    }).catch(function (err) { inviteMsg.textContent = explain(err); }).then(function () { button.disabled = false; });
+  });
+  document.getElementById("invite-copy").addEventListener("click", function () {
+    navigator.clipboard.writeText(inviteUrl.value).then(
+      function () { inviteMsg.textContent = "اتنسخ ✓"; },
+      function () { inviteUrl.select(); }
+    );
+  });
+
   // ---------------- tabs
   document.querySelectorAll("[data-tab]").forEach(function (tab) {
     tab.addEventListener("click", function () {
@@ -552,7 +618,7 @@ export const ADMIN_JS = `
       document.getElementById("promos-view").hidden = name !== "promos";
       document.getElementById("paypal-view").hidden = name !== "paypal";
       document.getElementById("reviews-view").hidden = name !== "reviews";
-      if (name === "reviews" && !reviewsLoaded) loadReviews();
+      if (name === "reviews" && !reviewsLoaded) { loadReviews(); loadInvites(); }
       if (name === "paypal" && !rateLoaded) loadRate();
       if (name === "stock" && !stockLoaded) loadStock();
       if (name === "promos" && !promosLoaded) loadPromos();

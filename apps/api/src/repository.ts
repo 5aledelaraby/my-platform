@@ -46,6 +46,20 @@ export interface StoredReview extends NewReview {
   createdAt: string;
   decidedAt: string | null;
 }
+/**
+ * A one-time review link (ADR 0024): made by the owner for a customer who bought before the site, so her order is not in
+ * this database. The review it brings is stored with order id "I-<token>".
+ */
+export interface ReviewInvite {
+  token: string;
+  /** The owner's own note on who it is for; never shown on the site. */
+  label: string;
+  /** The belt it is for, or null for any belt. */
+  productId: string | null;
+  createdAt: string;
+  usedAt: string | null;
+  reviewId: string | null;
+}
 /** "stale": the stored quantity is no longer the one the owner saw (an order took units meanwhile). */
 export type StockResult = { ok: true } | { ok: false; current: number | null };
 
@@ -127,6 +141,12 @@ export interface OrderRepository {
   listReviews(options: { status?: ReviewStatus; productId?: string; limit: number }): Promise<StoredReview[]>;
   /** false when there is no such review. */
   setReviewStatus(id: string, status: Exclude<ReviewStatus, "pending">, now: string): Promise<boolean>;
+  createReviewInvite(invite: { token: string; label: string; productId: string | null }, now: string): Promise<void>;
+  getReviewInvite(token: string): Promise<ReviewInvite | null>;
+  /** Newest first. */
+  listReviewInvites(limit: number): Promise<ReviewInvite[]>;
+  /** Stores the review and marks the link used, together. "used": the link does not exist or was used meanwhile. */
+  addInvitedReview(token: string, review: NewReview, now: string): Promise<"ok" | "used">;
   /** Piasters per US dollar for PayPal orders, set by the owner (ADR 0014); null until set. */
   usdRate(): Promise<number | null>;
   setUsdRate(rate: number, now: string): Promise<void>;
@@ -147,6 +167,7 @@ interface MemoryState {
   settings: Map<string, string>;
   promos: Map<string, StoredPromo>;
   reviews: Map<string, StoredReview>;
+  invites: Map<string, ReviewInvite>;
   inventory: Map<string, number>;
   /** order id -> product ids whose units were taken from stock. */
   taken: Map<string, Set<string>>;
@@ -158,6 +179,7 @@ export function memoryRepository(initialStock: Record<string, number> = {}): Ord
     settings: new Map(),
     promos: new Map(),
     reviews: new Map(),
+    invites: new Map(),
     inventory: new Map(Object.entries(initialStock)),
     taken: new Map(),
   };
@@ -292,6 +314,25 @@ export function memoryRepository(initialStock: Record<string, number> = {}): Ord
       r.status = status;
       r.decidedAt = now;
       return Promise.resolve(true);
+    },
+    createReviewInvite(invite, now) {
+      state.invites.set(invite.token, { ...invite, createdAt: now, usedAt: null, reviewId: null });
+      return Promise.resolve();
+    },
+    getReviewInvite(token) {
+      const i = state.invites.get(token);
+      return Promise.resolve(i ? { ...i } : null);
+    },
+    listReviewInvites(limit) {
+      return Promise.resolve([...state.invites.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit).map((i) => ({ ...i })));
+    },
+    addInvitedReview(token, review, now) {
+      const invite = state.invites.get(token);
+      if (!invite || invite.usedAt) return Promise.resolve("used");
+      state.reviews.set(review.id, { ...review, status: "pending", createdAt: now, decidedAt: null });
+      invite.usedAt = now;
+      invite.reviewId = review.id;
+      return Promise.resolve("ok");
     },
     usdRate() {
       const v = state.settings.get(USD_RATE_KEY);
@@ -444,6 +485,24 @@ interface ReviewRow {
   decided_at: string | null;
 }
 
+interface InviteRow {
+  token: string;
+  label: string;
+  product_id: string | null;
+  created_at: string;
+  used_at: string | null;
+  review_id: string | null;
+}
+
+const inviteFromRow = (r: InviteRow): ReviewInvite => ({
+  token: r.token,
+  label: r.label,
+  productId: r.product_id,
+  createdAt: r.created_at,
+  usedAt: r.used_at,
+  reviewId: r.review_id,
+});
+
 const reviewFromRow = (r: ReviewRow): StoredReview => ({
   id: r.id,
   orderId: r.order_id,
@@ -557,6 +616,7 @@ WHERE oi.stock_taken = 1 AND o.status IN ('new', 'confirmed') GROUP BY oi.produc
           db.prepare("SELECT pickup FROM orders LIMIT 0"),
           db.prepare("SELECT paypal, paypal_order_id, paypal_usd_cents, paypal_capture_id, paid_at FROM orders LIMIT 0"),
           db.prepare("SELECT id, order_id, product_id, rating, body, name, status, created_at, decided_at FROM reviews LIMIT 0"),
+          db.prepare("SELECT token, label, product_id, created_at, used_at, review_id FROM review_invites LIMIT 0"),
           db.prepare("SELECT key, value, updated_at FROM settings LIMIT 0"),
           db.prepare("SELECT code, amount, min_subtotal, max_uses, used, expires_at, active, created_at FROM promo_codes LIMIT 0"),
         ]);
@@ -700,6 +760,38 @@ shipping_method, payment_method, version, pickup, paypal, paid_at FROM orders ${
     async setReviewStatus(id, status, now) {
       const result = await db.prepare("UPDATE reviews SET status = ?, decided_at = ? WHERE id = ?").bind(status, now, id).run();
       return (result.meta?.changes ?? 0) === 1;
+    },
+
+    async createReviewInvite(invite, now) {
+      await db
+        .prepare("INSERT INTO review_invites (token, label, product_id, created_at) VALUES (?, ?, ?, ?)")
+        .bind(invite.token, invite.label, invite.productId, now)
+        .run();
+    },
+
+    async getReviewInvite(token) {
+      const row = await db.prepare("SELECT * FROM review_invites WHERE token = ?").bind(token).first<InviteRow>();
+      return row ? inviteFromRow(row) : null;
+    },
+
+    async listReviewInvites(limit) {
+      const { results = [] } = await db.prepare("SELECT * FROM review_invites ORDER BY created_at DESC LIMIT ?").bind(limit).all<InviteRow>();
+      return results.map(inviteFromRow);
+    },
+
+    async addInvitedReview(token, review, now) {
+      // One transaction: the review goes in only while the link is unused, and the link is marked used only when it did.
+      const [inserted] = await db.batch([
+        db
+          .prepare(
+            "INSERT INTO reviews (id, order_id, product_id, rating, body, name, status, created_at) SELECT ?, ?, ?, ?, ?, ?, 'pending', ? WHERE EXISTS (SELECT 1 FROM review_invites WHERE token = ? AND used_at IS NULL)",
+          )
+          .bind(review.id, review.orderId, review.productId, review.rating, review.body, review.name, now, token),
+        db
+          .prepare("UPDATE review_invites SET used_at = ?, review_id = ? WHERE token = ? AND used_at IS NULL AND EXISTS (SELECT 1 FROM reviews WHERE id = ?)")
+          .bind(now, review.id, token, review.id),
+      ]);
+      return (inserted?.meta?.changes ?? 0) === 1 ? "ok" : "used";
     },
 
     async usdRate() {

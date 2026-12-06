@@ -23,6 +23,8 @@ export interface AdminDeps {
   notifyStatus?: StatusNotifier;
   /** Keeps background work alive after the response (Workers `ctx.waitUntil`). */
   waitUntil?: (work: Promise<unknown>) => void;
+  /** The store's origin, for the one-time review links (ADR 0024). The live site when not given. */
+  siteOrigin?: string;
 }
 
 export const ADMIN_HEADER = "X-Vicuna-Admin";
@@ -227,6 +229,23 @@ export function createAdminHandler(deps: AdminDeps): (request: Request, path: st
         if (status !== "approved" && status !== "rejected") return json(400, { error: "invalid_status" });
         const done = await deps.repository.setReviewStatus(reviewMatch[1]!, status, deps.now().toISOString());
         return done ? json(200, { id: reviewMatch[1], status }) : json(404, { error: "not_found" });
+      }
+
+      // GET /review-invites: the one-time review links made, newest first, with the belts to make one for.
+      // POST /review-invites {label, productId?}: a new link for a customer who bought before the site (ADR 0024).
+      if (route === "/review-invites" && method === "GET") {
+        return json(200, { invites: await deps.repository.listReviewInvites(LIST_LIMIT_MAX), products: products.map((p) => ({ id: p.id, name: p.name })) });
+      }
+      if (route === "/review-invites" && method === "POST") {
+        const label = typeof body["label"] === "string" ? body["label"].replace(/[\u0000-\u001F\u007F]/g, "").replace(/\s+/g, " ").trim() : "";
+        if ([...label].length < 1 || [...label].length > 60) return json(400, { error: "invalid_label" });
+        const rawProduct = body["productId"];
+        const productId = rawProduct === undefined || rawProduct === null || rawProduct === "" ? null : rawProduct;
+        if (productId !== null && (typeof productId !== "string" || !productIds.has(productId))) return json(400, { error: "invalid_product" });
+        const token = [...deps.randomBytes(12)].map((b) => b.toString(16).padStart(2, "0")).join("");
+        await deps.repository.createReviewInvite({ token, label, productId }, deps.now().toISOString());
+        const url = `${deps.siteOrigin ?? "https://vicuna-eg.com"}/ar/review/?invite=${token}${productId ? `&product=${productId}` : ""}`;
+        return json(201, { invite: { token, label, productId }, url });
       }
 
       // GET /settings, PUT /settings {usdRate}: piasters per US dollar for PayPal orders (ADR 0014).

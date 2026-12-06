@@ -7,7 +7,7 @@ import type { Notifier } from "./notify.ts";
 import { PAYPAL_ORDER_ID, PaypalDeclined } from "./paypal.ts";
 import type { PaypalApi, PaypalOrderInfo } from "./paypal.ts";
 import type { NewReview, OrderRepository, StoredOrder } from "./repository.ts";
-import { canReview, parseReview, publicReviews } from "./reviews.ts";
+import { canReview, canReviewByInvite, parseReview, publicReviews } from "./reviews.ts";
 
 export { MAX_BODY_BYTES };
 
@@ -53,7 +53,8 @@ export interface HandlerDeps {
   /** Tells the owner about a PayPal payment ("paid" or "pending": PayPal is still checking it). Never fails the request. */
   notifyPayment?: (order: StoredOrder, state: "paid" | "pending") => Promise<void>;
   /** Tells the owner about a new review waiting for his decision (ADR 0024). Never fails the request. */
-  notifyReview?: (review: NewReview, productName: string) => Promise<void>;
+  /** `via` says where the review came from when it is not an order on the site (a one-time review link). */
+  notifyReview?: (review: NewReview, productName: string, via?: string) => Promise<void>;
 }
 
 export type RateKind = "order" | "promo" | "payment" | "review";
@@ -324,11 +325,28 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       if (!parsed.ok) return json(422, { error: "validation_failed", errors: parsed.errors }, cors);
       try {
         const input = parsed.value;
+        const reviewId = () => `R-${[...deps.randomBytes(8)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+        // A one-time review link (a customer who bought before the site): no order to check, the link itself is the proof.
+        if (input.invite) {
+          const invite = await deps.repository.getReviewInvite(input.invite);
+          const verdict = canReviewByInvite(invite, input.productId);
+          if (verdict !== "ok") return json(422, { error: verdict }, cors);
+          const product = deps.lookup(input.productId);
+          if (!product) return json(422, { error: "validation_failed", errors: { productId: "invalid" } }, cors);
+          const review = { id: reviewId(), orderId: `I-${input.invite}`, productId: input.productId, rating: input.rating, body: input.body, name: input.name };
+          if ((await deps.repository.addInvitedReview(input.invite, review, deps.now().toISOString())) === "used") {
+            return json(422, { error: "invite_not_found" }, cors);
+          }
+          if (deps.notifyReview) {
+            const sent = deps.notifyReview(review, product.name, `لينك تقييم: ${invite!.label}`).catch((error: unknown) => deps.reportError?.(`notify_failed:${errorLabel(error)}`));
+            deps.waitUntil?.(sent);
+          }
+          return json(201, { ok: true }, cors);
+        }
         const order = await deps.repository.getOrder(input.orderId);
         const verdict = canReview(order, order?.status, input);
         if (verdict !== "ok") return json(422, { error: verdict }, cors);
-        const id = `R-${[...deps.randomBytes(8)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
-        const review = { id, orderId: input.orderId, productId: input.productId, rating: input.rating, body: input.body, name: input.name };
+        const review = { id: reviewId(), orderId: input.orderId, productId: input.productId, rating: input.rating, body: input.body, name: input.name };
         const added = await deps.repository.addReview(review, deps.now().toISOString());
         if (added === "exists") return json(409, { error: "already_reviewed" }, cors);
         if (deps.notifyReview) {

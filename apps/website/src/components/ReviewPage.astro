@@ -1,7 +1,9 @@
 ---
 // The review form (ADR 0024): a customer who received her order rates a belt from it. The owner sends the link with
 // the order number (?order=V-...) when he marks the order delivered; she adds the phone she ordered with, so only she can
-// review it. Nothing shows on the site until the owner approves it. Noindex, not in the sitemap (check-dist NOINDEX_PAGES).
+// review it. A customer who bought before the site comes with a one-time link from the admin (?invite=...): the link is
+// the proof, so the order fields hide. Nothing shows on the site until the owner approves it. Noindex, not in the sitemap
+// (check-dist NOINDEX_PAGES).
 import Base from "../layouts/Base.astro";
 import { productName, productsOfStyle, styleText, styles } from "../store.ts";
 import { langPath } from "../site.ts";
@@ -38,6 +40,9 @@ const t = ar
       invalid: "راجعي الخانات: الرأي من 10 لـ 600 حرف، والاسم من 2 لـ 40.",
       busy: "محاولات كتير ورا بعض. جرّبي تاني بعد دقيقة.",
       failed: "التقييم موصلش. جرّبي تاني بعد شوية.",
+      leadInvite: "رأيك بيساعد عميلات تانيين يختاروا. اختاري الحزام اللي اشتريتيه واكتبي رأيك.",
+      inviteNotFound: "اللينك ده اتستخدم قبل كده أو مش صحيح. اطلبي لينك جديد من فيكونا على واتساب.",
+      notInInvite: "اللينك ده لحزام تاني. اختاري الحزام اللي اللينك معمول له.",
     }
   : {
       title: "Review your waist belt | Vicuna",
@@ -66,6 +71,9 @@ const t = ar
       invalid: "Check the fields: the review takes 10 to 600 characters and the name 2 to 40.",
       busy: "Too many tries in a row. Try again in a minute.",
       failed: "Your review did not go through. Try again in a little while.",
+      leadInvite: "Your opinion helps other customers choose. Choose the belt you bought and write your review.",
+      inviteNotFound: "This link was used before or is not valid. Ask Vicuna for a new one on WhatsApp.",
+      notInInvite: "This link is for another belt. Choose the belt the link was made for.",
     };
 const groups = styles.map((s) => ({ name: ar ? `حزام وسط ${styleText(lang, s.id).name}` : `${styleText(lang, s.id).name} waist belt`, products: productsOfStyle(s.id).map((p) => ({ id: p.id, name: productName(lang, p) })) }));
 ---
@@ -73,7 +81,7 @@ const groups = styles.map((s) => ({ name: ar ? `حزام وسط ${styleText(lang
 <Base title={t.title} description={t.description} lang={lang} noindex>
   <section class="wrap review-page">
     <h1>{t.h1}</h1>
-    <p class="muted">{t.lead}</p>
+    <p class="muted" data-review-lead data-lead-invite={t.leadInvite}>{t.lead}</p>
     <form
       class="review-form"
       data-review-form
@@ -84,9 +92,12 @@ const groups = styles.map((s) => ({ name: ar ? `حزام وسط ${styleText(lang
       data-invalid={t.invalid}
       data-busy={t.busy}
       data-failed={t.failed}
+      data-invite-not-found={t.inviteNotFound}
+      data-not-in-invite={t.notInInvite}
     >
-      <label>{t.order}<input name="orderId" required maxlength="40" autocomplete="off" autocapitalize="characters" dir="ltr" /></label>
-      <label>{t.phone}<input name="phone" type="tel" required inputmode="tel" autocomplete="tel" dir="ltr" /></label>
+      <input type="hidden" name="invite" value="" />
+      <label data-order-field>{t.order}<input name="orderId" required maxlength="40" autocomplete="off" autocapitalize="characters" dir="ltr" /></label>
+      <label data-order-field>{t.phone}<input name="phone" type="tel" required inputmode="tel" autocomplete="tel" dir="ltr" /></label>
       <label>{t.belt}
         <select name="productId" required>
           <option value="">{t.pick}</option>

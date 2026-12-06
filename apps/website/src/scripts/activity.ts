@@ -5,9 +5,11 @@
 // Rules this file keeps:
 // - Nothing is sent after the visitor chose "Reject" in Cookie settings (checked before every notice).
 // - Nothing is sent from a page for the owner only (data-owner-page on <html>, Base ownerOnly: the cart-link tool).
+// - Nothing is sent from a robot's browser (Googlebot, Google's URL inspection, Lighthouse, automated browsers): they are
+//   not visitors, and Search Console listed the robot's notice to /_activity as a page resource that failed (2026-12-06).
 // - Nothing runs while the page loads: the first notice waits for the page to finish loading and an idle moment.
 // - The same action is not sent twice within 5 seconds.
-import { ACTIVITY_PATH, sourceOf } from "../lib/activity.ts";
+import { ACTIVITY_PATH, isRobot, sourceOf } from "../lib/activity.ts";
 import { TRACK_EVENT } from "./tracking.ts";
 import type { TrackEvent } from "./tracking.ts";
 
@@ -52,6 +54,7 @@ function send(body: Record<string, unknown>): void {
 
 export function initActivity(): void {
   if (document.documentElement.hasAttribute("data-owner-page")) return;
+  if (isRobot(navigator.userAgent) || navigator.webdriver === true) return;
   const { sid, first } = visit();
   const last = new Map<string, number>();
   const act = (what: string): void => {

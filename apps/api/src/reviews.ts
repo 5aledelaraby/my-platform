@@ -5,14 +5,18 @@
 // decision stays the owner's. No review is ever written, edited or invented by the store.
 import { normalizeEgyptianMobile } from "@platform/commerce";
 import type { Order } from "@platform/commerce";
-import type { NewReview, StoredReview } from "./repository.ts";
+import type { NewReview, ReviewInvite, StoredReview } from "./repository.ts";
 
 export const REVIEW_BODY = { min: 10, max: 600 } as const;
 export const REVIEW_NAME = { min: 2, max: 40 } as const;
 const ORDER_ID = /^[A-Z0-9-]{4,40}$/;
+/** A one-time review link's token: 24 lower-case hex characters (12 random bytes). */
+export const INVITE_TOKEN = /^[a-f0-9]{24}$/;
 const PRODUCT_ID = /^[a-z0-9-]{1,60}$/;
 
 export interface ReviewInput {
+  /** A one-time review link's token (a customer who bought before the site), or null for a review proved by order and phone. */
+  invite: string | null;
   orderId: string;
   phone: string;
   productId: string;
@@ -27,10 +31,18 @@ const clean = (v: unknown): string =>
 
 export function parseReview(body: Record<string, unknown>): { ok: true; value: ReviewInput } | { ok: false; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
-  const orderId = clean(body["orderId"]).toUpperCase();
-  if (!ORDER_ID.test(orderId)) errors["orderId"] = "invalid";
-  const phone = typeof body["phone"] === "string" ? normalizeEgyptianMobile(body["phone"]) : null;
-  if (!phone) errors["phone"] = "invalid";
+  const rawInvite = clean(body["invite"]).toLowerCase();
+  const invite = rawInvite === "" ? null : rawInvite;
+  let orderId = "";
+  let phone: string | null = "";
+  if (invite !== null) {
+    if (!INVITE_TOKEN.test(invite)) errors["invite"] = "invalid";
+  } else {
+    orderId = clean(body["orderId"]).toUpperCase();
+    if (!ORDER_ID.test(orderId)) errors["orderId"] = "invalid";
+    phone = typeof body["phone"] === "string" ? normalizeEgyptianMobile(body["phone"]) : null;
+    if (!phone) errors["phone"] = "invalid";
+  }
   const productId = clean(body["productId"]);
   if (!PRODUCT_ID.test(productId)) errors["productId"] = "invalid";
   const rating = body["rating"];
@@ -40,7 +52,7 @@ export function parseReview(body: Record<string, unknown>): { ok: true; value: R
   const name = clean(body["name"]).replace(/\n/g, " ");
   if ([...name].length < REVIEW_NAME.min || [...name].length > REVIEW_NAME.max) errors["name"] = "length";
   if (Object.keys(errors).length > 0) return { ok: false, errors };
-  return { ok: true, value: { orderId, phone: phone!, productId, rating: rating as number, body: text, name } };
+  return { ok: true, value: { invite, orderId, phone: phone ?? "", productId, rating: rating as number, body: text, name } };
 }
 
 /**
@@ -50,6 +62,15 @@ export function parseReview(body: Record<string, unknown>): { ok: true; value: R
 export function canReview(order: Order | null, status: string | undefined, input: ReviewInput): "ok" | "order_not_found" | "not_in_order" {
   if (!order || status !== "delivered" || normalizeEgyptianMobile(order.customer.phone) !== input.phone) return "order_not_found";
   return order.items.some((i) => i.productId === input.productId) ? "ok" : "not_in_order";
+}
+
+/**
+ * Whether this one-time link lets its holder review this belt: it exists, is unused, and is for this belt or any belt.
+ * A missing link and a used one get the same answer.
+ */
+export function canReviewByInvite(invite: ReviewInvite | null, productId: string): "ok" | "invite_not_found" | "not_in_invite" {
+  if (!invite || invite.usedAt) return "invite_not_found";
+  return invite.productId === null || invite.productId === productId ? "ok" : "not_in_invite";
 }
 
 export interface PublicReview {
@@ -75,11 +96,11 @@ export function publicReviews(list: readonly StoredReview[], shown = 20): { coun
 const stars = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
 
 /** The owner's Telegram message for a new review, waiting for his decision. */
-export function formatReviewMessage(r: NewReview, productName: string): string {
+export function formatReviewMessage(r: NewReview, productName: string, via?: string): string {
   return [
     `⭐ تقييم جديد مستني موافقتك`,
     `${productName} · ${stars(r.rating)} (${r.rating}/5)`,
-    `من: ${r.name} · الطلب ${r.orderId}`,
+    `من: ${r.name} · ${via ?? `الطلب ${r.orderId}`}`,
     "",
     r.body.length > 600 ? `${r.body.slice(0, 600)}…` : r.body,
     "",
