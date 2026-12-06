@@ -240,6 +240,14 @@ describe("site Worker", () => {
     assert.match(await res.text(), /ruffle-red/);
   });
 
+  it("a missing versioned file is never stored; a found one keeps its year", async () => {
+    const answer = (status: number) => ({ fetch: async () => new Response("x", { status, headers: { "Cache-Control": "public, max-age=31536000, immutable" } }) });
+    const missing = await worker.fetch(new Request("https://vicuna-eg.com/v/abc/img/looks/x.webp"), { ASSETS: answer(404) });
+    assert.equal(missing.headers.get("Cache-Control"), "no-store");
+    const found = await worker.fetch(new Request("https://vicuna-eg.com/v/abc/img/looks/x.webp"), { ASSETS: answer(200) });
+    assert.equal(found.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
+  });
+
   it("other paths go straight to the assets, without a stock lookup", async () => {
     let seen = "";
     const res = await worker.fetch(new Request("https://staging.vicuna-eg.com/about/"), {

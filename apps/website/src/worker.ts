@@ -136,6 +136,18 @@ async function reviewsOf(env: Env, pageUrl: URL, productId: string): Promise<Rev
   }
 }
 
+/**
+ * A versioned file (/v/<hash>/...) is cached for a year (public/_headers), and the assets service puts that header on
+ * a "not found" too: a phone or Cloudflare then kept a missing answer for a year (2026-12-06, two look photos showed
+ * broken). Any answer under /v/ that is not a success is sent as never to be stored.
+ */
+export function noStoreIfMissing(res: Response, url: URL): Response {
+  if (!url.pathname.startsWith("/v/") || res.ok) return res;
+  const headers = new Headers(res.headers);
+  headers.set("Cache-Control", "no-store");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
 /** The encodings this Worker compresses pages with, best first. */
 const ENCODINGS = ["br", "gzip"] as const;
 
@@ -218,7 +230,7 @@ export default {
     const isFeed = url.pathname === FEED_PATH || url.pathname === AR_FEED_PATH || url.pathname === LOCAL_FEED_PATH;
     const isSitemap = url.pathname === "/sitemap.xml";
     const isBelts = BELTS_PREFIX.test(url.pathname);
-    if (request.method !== "GET" || !(isFeed || isSitemap || isBelts)) return untransformed(permanentSlash(await env.ASSETS.fetch(request), url), request);
+    if (request.method !== "GET" || !(isFeed || isSitemap || isBelts)) return untransformed(permanentSlash(noStoreIfMissing(await env.ASSETS.fetch(request), url), url), request);
 
     const page = productFromPath(url.pathname);
     const [file, soldOut, reviews] = await Promise.all([freshAsset(request, env), soldOutIds(env, url), page ? reviewsOf(env, url, page.product.id) : null]);

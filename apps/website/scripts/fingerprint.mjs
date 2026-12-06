@@ -15,10 +15,14 @@ function walk(dir) {
 }
 
 const hashes = new Map();
+// Changing this gives every versioned file a new address once (2026-12-06: phones and Cloudflare had kept a "not found"
+// answer for two look photos for a year; new addresses are fetched fresh). Change it only for a reason like that.
+const ADDRESS_GENERATION = "2";
+
 function hashOf(path) {
   if (hashes.has(path)) return hashes.get(path);
   const file = join(DIST, path);
-  const hash = existsSync(file) && statSync(file).isFile() ? createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 10) : undefined;
+  const hash = existsSync(file) && statSync(file).isFile() ? createHash("sha256").update(ADDRESS_GENERATION).update(readFileSync(file)).digest("hex").slice(0, 10) : undefined;
   hashes.set(path, hash);
   return hash;
 }
