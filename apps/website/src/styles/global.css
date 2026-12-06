@@ -170,6 +170,11 @@ dialog.menu::backdrop { background: rgb(17 17 17 / .5); }
 .look-name { color: var(--text); font-size: 11px; font-weight: 600; letter-spacing: .04em; line-height: 1.35; text-transform: uppercase; }
 .look-price { color: var(--text); font-size: 12px; letter-spacing: .04em; }
 .looks-more { margin-top: 48px; text-align: center; }
+/* home: the belts row and "shop by occasion" (ADR 0023) */
+.home-shop { margin-top: var(--space); }
+.home-shop-title { margin: 0 0 28px; font-size: 21px; letter-spacing: -.02em; text-align: center; text-transform: uppercase; }
+.home-occasions { margin-bottom: var(--space); }
+.home-occasions .collection-tabs a { color: var(--ink); border-bottom-color: var(--line); }
 
 /* ---------- collection pages ---------- */
 .collection-photos { display: grid; }

@@ -17,7 +17,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
       {
         t: "الطلب والتوصيل",
         items: [
-          { q: "كم تكلفة الشحن؟", a: `الشحن العادي ${std} جنيه لأي محافظة، ومجاني للطلبات من ${free} جنيه. الشحن السريع ${exp} جنيه ونتفق معكِ على موعده.` },
+          { q: "كم تكلفة الشحن؟", a: `الشحن العادي ${std} جنيه لأي محافظة، ومجاني للطلبات من ${free} جنيه. الشحن السريع ${exp} جنيه: يصلكِ في اليوم التالي لتأكيد الطلب في أغلب مناطق القاهرة والجيزة، وفي باقي المحافظات نتفق معكِ على موعده.` },
           homeCopy.ar.faq[0]!,
           homeCopy.ar.faq[1]!,
           { q: "هل يمكنني تعديل الطلب أو إلغاؤه؟", a: "نعم، دون أي مصاريف في أي وقت قبل شحنه. راسلينا على واتساب ومعكِ رقم الطلب." },
@@ -42,7 +42,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           { q: "ما الفرق بين الجلد الطبيعي وجلد PU؟", a: "الجلد الطبيعي من جلد الحيوان: أثقل وأغلى، ويلين ويكتسب شكلًا خاصًا مع الاستعمال، ويحتاج تغذية بكريم للجلد من وقت لآخر. جلد PU خامة صناعية من البولي يوريثان: أخف وزنًا وأقل سعرًا، ولونه ثابت ومتوفر بألوان ونقشات أكثر، وسطحه يُمسح بسهولة بقماشة مبللة. أحزمة المتجر كلها من جلد PU، والجلد الطبيعي نفصّله حسب الطلب." },
           { q: "هل أحزمة فيكونا كورسيه؟", a: "لا، أحزمتنا أحزمة وسط عريضة بلا عِظام ولا أسلاك، تُربط من الأمام فتُضبط على مقاس الخصر. لكنها تعطي نفس شكل الخصر المحدد الذي يعطيه حزام الكورسيه، وبراحة طوال اليوم. الأعرض بينها حزام النقشة المميزة وحزام الرباط العريض." },
           { q: "هل تبيعون بالجملة؟", a: `نعم، لمحلات الإكسسوارات الحريمي والبوتيكات والبيع أونلاين. راسلونا على واتساب أو على ${site.email} بالتصميمات والألوان والكميات، ونرد عليكم بأسعار الجملة.` },
-          { q: "هل عندكم محل أحزمة في القاهرة؟", a: "نبيع أونلاين بتوصيل لكل محافظات مصر، ويمكنكِ أيضًا استلام طلبكِ من فيكونا في مدينة نصر بالقاهرة مجانًا: اختاري الاستلام عند الطلب، ونتفق معكِ على المكان والموعد بالتليفون." },
+          { q: "هل عندكم محل أحزمة في القاهرة؟", a: `نعم، محلنا في ${site.addressAr}: يمكنكِ زيارته ورؤية الأحزمة والشراء، أو الطلب من الموقع بتوصيل لكل محافظات مصر واستلام طلبكِ من المحل مجانًا.` },
           { q: "هل عندكم حزام رفيع؟", a: "أحزمتنا كلها أحزمة وسط عريضة. أقربها للحزام الرفيع هو الحزام العريض برباط رفيع: عرضه 10 سم ورباطه رفيع، فيحدد الخصر بهدوء على الفستان المجسّم والأقمشة الخفيفة." },
         ],
       },
@@ -55,7 +55,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
       {
         t: "Orders and delivery",
         items: [
-          { q: "How much is shipping?", a: `Standard shipping is EGP ${std} to any governorate and free on orders of EGP ${free} or more. Express is EGP ${exp}, on a date we agree with you.` },
+          { q: "How much is shipping?", a: `Standard shipping is EGP ${std} to any governorate and free on orders of EGP ${free} or more. Express is EGP ${exp}: it arrives the day after we confirm the order in most areas of Cairo and Giza, and on a date we agree with you elsewhere.` },
           homeCopy.en.faq[0]!,
           homeCopy.en.faq[1]!,
           { q: "Can I change or cancel my order?", a: "Yes, free of charge at any time before it ships. Message us on WhatsApp with your order number." },
@@ -80,7 +80,7 @@ export function faqGroups(lang: Lang): FaqGroup[] {
           { q: "What is the difference between natural leather and PU leather?", a: "Natural leather is animal hide: heavier and more expensive, it softens and takes its own shape with use, and needs a leather conditioner from time to time. PU leather is a polyurethane material: lighter and less expensive, with a steady colour in more colours and patterns, and a surface you wipe clean with a damp cloth. Every belt in the shop is PU leather; natural leather is made to measure on request." },
           { q: "Are Vicuna belts corset belts?", a: "No: they are wide waist belts with no boning or wires, tied at the front so they fit your waist exactly. They give the same defined waist as a corset belt, and stay comfortable all day. The widest are the signature pattern and the wide tie belts." },
           { q: "Do you sell wholesale?", a: `Yes, to women's accessory shops, boutiques and online sellers. Message us on WhatsApp or at ${site.email} with the designs, colours and quantities, and we reply with our wholesale prices.` },
-          { q: "Do you have a belt shop in Cairo?", a: "We sell online with delivery across Egypt, and you can also collect your order from Vicuna in Nasr City, Cairo, for free: choose pickup when you order, and we agree the place and time with you by phone." },
+          { q: "Do you have a belt shop in Cairo?", a: `Yes, our shop is at ${site.addressEn}: come and see the belts and buy there, or order on the website with delivery across Egypt and free pickup from the shop.` },
           { q: "Do you have thin belts?", a: "All our belts are wide waist belts. The closest to a thin belt is the thin tie belt: 10 cm wide with a thin tie, it defines the waist quietly on fitted dresses and light fabrics." },
         ],
       },

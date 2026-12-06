@@ -61,7 +61,7 @@ const line = (d: string, size = 24) => `<svg viewBox="0 0 24 24" width="${size}"
       </ul>
       <ul class="menu-small">
         {help.map((h) => <li><a href={h.href} aria-current={here(h.href) ? "page" : undefined}>{h.label}</a></li>)}
-        {POLICY_IDS.map((id) => <li><a href={policyPath(lang, id)}>{getPolicy(id).title}</a></li>)}
+        {POLICY_IDS.map((id) => <li><a href={policyPath(lang, id)}>{getPolicy(id, lang).title}</a></li>)}
         <li>{ar ? <a class="menu-lang" href={switchHref} hreflang="en" lang="en">English</a> : <a class="menu-lang" href={switchHref} hreflang="ar" lang="ar">العربية</a>}</li>
       </ul>
     </nav>

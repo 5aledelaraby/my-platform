@@ -23,3 +23,9 @@ with another name: Google's spam policies call that doorway pages.
 ## Consequences
 - `test/cairo.test.ts`: both languages, title and description lengths, no Arabic on the English page, the store's fees
   and days, and no shop, same-day delivery or natural leather for the ready-made belts.
+
+## Update (owner, 2026-12-06, the same day)
+The owner added two facts: express delivery (`SHIPPING.express`) arrives the day after the order is confirmed, with no
+cut-off time, in every district of `AREAS`; and the office in Nasr City is a shop open on fixed hours. The page now
+says both (the "no showroom" answer is gone), and so do the FAQ, the cart, the shipping and returns pages and llms.txt.
+Google's shipping markup keeps standard delivery only: it cannot name Cairo districts for Egypt.

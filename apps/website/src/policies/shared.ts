@@ -17,11 +17,15 @@ export interface PolicyDoc {
   html: string;
 }
 
+/** The policies with an Arabic page too (owner, 2026-12-06, ADR 0023); the others are English only (2026-10-20). */
+export const ARABIC_POLICIES: readonly PolicyId[] = ["shipping", "returns"];
+
 /**
- * The cookie policy sits under the privacy policy (/privacy/cookies/); the others are top-level pages. The policies are
- * English only (owner, 2026-10-20), so the Arabic pages link to the same English page (`lang` is kept for callers).
+ * The cookie policy sits under the privacy policy (/privacy/cookies/); the others are top-level pages. Shipping and
+ * returns have an Arabic page under /ar/; for the other policies the Arabic pages link to the English page.
  */
-export const policyPath = (_lang: Lang, id: PolicyId) => (id === "cookies" ? "/privacy/cookies/" : `/${id}/`);
+export const policyPath = (lang: Lang, id: PolicyId) =>
+  lang === "ar" && ARABIC_POLICIES.includes(id) ? `/ar/${id}/` : id === "cookies" ? "/privacy/cookies/" : `/${id}/`;
 
 /** Isolates a left-to-right value (phone, email, number) inside Arabic text. */
 export const ltr = (text: string | number) => `<bdi dir="ltr">${text}</bdi>`;

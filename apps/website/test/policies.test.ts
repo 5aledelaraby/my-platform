@@ -3,20 +3,26 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { SHIPPING, formatEgp } from "@platform/commerce";
-import { POLICY_IDS, formatPolicyDate, getPolicy, policyPath } from "../src/policies/index.ts";
+import { ARABIC_POLICIES, POLICY_IDS, formatPolicyDate, getPolicy, policyPath } from "../src/policies/index.ts";
+import { CAIRO_PATH } from "../src/lib/cairo.ts";
 import { site, tracking, whatsappUrl } from "../src/site.ts";
 
-const LANGS = ["en"] as const; // English only since 2026-10-20
-const all = POLICY_IDS.flatMap((id) => LANGS.map((lang) => ({ id, lang, doc: getPolicy(id) })));
+const LANGS = ["en"] as const; // English since 2026-10-20; shipping and returns also in Arabic since 2026-12-06 (ADR 0023)
+const all = [
+  ...POLICY_IDS.map((id) => ({ id, lang: "en" as const, doc: getPolicy(id) })),
+  ...ARABIC_POLICIES.map((id) => ({ id, lang: "ar" as const, doc: getPolicy(id, "ar") })),
+];
 const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
 
 describe("policy pages", () => {
   it("exist for every policy and language, with a title and a description", () => {
-    assert.equal(all.length, 5);
+    assert.equal(all.length, 7);
     for (const { id, lang, doc } of all) {
       assert.ok(doc.title.length > 3 && doc.description.length > 20 && doc.html.length > 500, `${id}/${lang}`);
     }
-    assert.equal(policyPath("ar", "returns"), "/returns/");
+    assert.equal(policyPath("ar", "returns"), "/ar/returns/", "shipping and returns have Arabic pages");
+    assert.equal(policyPath("ar", "privacy"), "/privacy/", "the other policies are English for both languages");
+    assert.equal(getPolicy("privacy", "ar"), getPolicy("privacy"));
     assert.equal(policyPath("en", "privacy"), "/privacy/", "English lives at the root since 2026-10-19");
   });
 
@@ -61,7 +67,10 @@ describe("policy pages", () => {
   });
 
   it("have balanced markup and only working internal links", () => {
-    const known = new Set(POLICY_IDS.flatMap((id) => LANGS.map((lang) => policyPath(lang, id))));
+    const langs = ["en", "ar"] as const;
+    const known = new Set(POLICY_IDS.flatMap((id) => langs.map((lang) => policyPath(lang, id))));
+    // The shipping page names the next-day districts by linking the Cairo and Giza page (ADR 0022).
+    const cairo = new Set([CAIRO_PATH, `/ar${CAIRO_PATH}`]);
     for (const { id, lang, doc } of all) {
       for (const tag of ["p", "ul", "li", "h2", "table", "thead", "tbody", "tr", "th", "td", "b", "a", "bdi"]) {
         assert.equal(count(doc.html, new RegExp(`<${tag}[\\s>]`, "g")), count(doc.html, new RegExp(`</${tag}>`, "g")), `${id}/${lang} <${tag}>`);
@@ -69,6 +78,10 @@ describe("policy pages", () => {
       for (const [, href] of doc.html.matchAll(/href="([^"]+)"/g)) {
         if (!href?.startsWith("/")) continue;
         const [path = "", hash] = href.split("#");
+        if (cairo.has(path)) {
+          assert.equal(path, lang === "ar" ? `/ar${CAIRO_PATH}` : CAIRO_PATH, `${id}/${lang} links the Cairo page in its language`);
+          continue;
+        }
         assert.ok(known.has(path), `${id}/${lang} links to ${href}`);
         const target = POLICY_IDS.find((p) => policyPath(lang, p) === path);
         assert.ok(target, `${id}/${lang} links to the other language: ${href}`);
@@ -80,9 +93,10 @@ describe("policy pages", () => {
   it("follow the brand rules: Latin digits, and natural leather only for made-to-measure belts", () => {
     for (const { id, lang, doc } of all) {
       assert.doesNotMatch(doc.html, /[\u0660-\u0669]/, `${id}/${lang} uses Arabic-Indic digits`);
-      assert.doesNotMatch(doc.html, /[\u0600-\u06FF]/, `${id}/${lang} has Arabic text (the policies are English only)`);
+      if (lang === "en") assert.doesNotMatch(doc.html, /[\u0600-\u06FF]/, `${id}/${lang} has Arabic text on an English page`);
       for (const block of doc.html.split(/<\/(?:li|p)>/)) {
         if (/natural leather/i.test(block)) assert.match(block, /made[- ]to[- ]measure|to measure/i, `${id}: natural leather outside made-to-measure`);
+        if (/جلد طبيعي|الجلد الطبيعي/.test(block)) assert.match(block, /على المقاس/, `${id}/ar: natural leather outside made-to-measure`);
       }
     }
     assert.equal(formatPolicyDate("ar", "2026-10-09"), "9 أكتوبر 2026");

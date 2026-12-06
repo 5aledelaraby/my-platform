@@ -40,7 +40,7 @@ export const site = {
   /** Egyptian Consumer Protection Agency. */
   consumerAgency: { hotline: "19588", url: "https://cpa.gov.eg" },
   /** Date the policy pages last changed (YYYY-MM-DD). Update with every change to src/policies. */
-  policiesUpdated: "2026-12-01",
+  policiesUpdated: "2026-12-06",
   maxWeightKg: 90,
   /** Every name the brand is searched by (structured data alternateName, so Google ties them to this site). */
   brandNames: ["Vicuna", "Vicuna Designs", "فيكونا", "فيكونا ديزاينز"],
@@ -94,7 +94,7 @@ export function langPath(lang: Lang, path: string): string {
 }
 
 /** Pages that exist in English and Arabic. Everything else (policies, journal, files) is one page for both. */
-const TRANSLATED = ["/about/", "/contact/", "/faq/", "/favorites/", "/thanks/", "/collections/vicuna-belts/", "/wholesale/", "/cairo/"];
+const TRANSLATED = ["/about/", "/contact/", "/faq/", "/favorites/", "/thanks/", "/collections/vicuna-belts/", "/wholesale/", "/cairo/", "/shipping/", "/returns/"];
 
 /**
  * The same page in the other language, for the language switch and hreflang: Arabic pages sit under /ar/, English ones

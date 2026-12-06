@@ -148,11 +148,12 @@ const shippingMethod = (): ShippingMethod => {
   return v === "express" || v === "pickup" ? v : "standard";
 };
 
-/** Pickup needs no governorate or address: hide those fields (and their errors) and show the pickup note. */
+/** Pickup needs no governorate or address: hide those fields (and their errors) and show the pickup note; express shows its own. */
 function syncPickup(): void {
   const pickup = shippingMethod() === "pickup";
   form?.querySelectorAll<HTMLElement>("[data-delivery-only]").forEach((e) => (e.hidden = pickup));
   form?.querySelectorAll<HTMLElement>("[data-pickup-only]").forEach((e) => (e.hidden = !pickup));
+  form?.querySelectorAll<HTMLElement>("[data-express-only]").forEach((e) => (e.hidden = shippingMethod() !== "express"));
   if (pickup) ["customer.governorate", "customer.address"].forEach((f) => fieldError(f, undefined));
 }
 

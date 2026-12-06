@@ -7,7 +7,7 @@ import { NATURAL_LEATHER_ID } from "../lib/natural-leather.ts";
 import { WHOLESALE_PATH } from "../lib/wholesale.ts";
 import { CAIRO_PATH } from "../lib/cairo.ts";
 import { JOURNAL_PATH, langPath, site } from "../site.ts";
-import { POLICY_IDS, policyPath } from "../policies/index.ts";
+import { ARABIC_POLICIES, POLICY_IDS, policyPath } from "../policies/index.ts";
 import type { CatalogProduct } from "@platform/commerce";
 
 const abs = (path: string): string => `${site.url}${path}`;
@@ -37,8 +37,9 @@ export function GET(): Response {
       langPath(lang, "/contact/"),
       langPath(lang, "/faq/"),
     ]),
-    // The policies are English only: one page for both languages.
+    // The policies: English, plus Arabic pages for shipping and returns (ADR 0023).
     ...POLICY_IDS.map((id) => policyPath("en", id)),
+    ...ARABIC_POLICIES.map((id) => policyPath("ar", id)),
     JOURNAL_PATH,
     ...articles.map((a) => {
       images.set(articleUrl(a.slug), [abs(a.image)]);
@@ -48,6 +49,7 @@ export function GET(): Response {
   const lastmod = new Map<string, string>([
     ...articles.map((a) => [articleUrl(a.slug), a.dateModified ?? a.datePublished] as [string, string]),
     ...POLICY_IDS.map((id) => [policyPath("en", id), site.policiesUpdated] as [string, string]),
+    ...ARABIC_POLICIES.map((id) => [policyPath("ar", id), site.policiesUpdated] as [string, string]),
   ]);
   const entries = paths.map((p) => {
     const date = lastmod.get(p);

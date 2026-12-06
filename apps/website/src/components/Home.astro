@@ -4,12 +4,15 @@
 // a belt (owner, 2026-10-23: it shows at once that we make and sell belts; it opens the belts page), one line about
 // the brand, the lace white photo with "Transform your dress"
 // written on it, then the designs as large words with their on-model
-// photos in a row that slides sideways (the layout of the store he showed), and a link to all the belts.
+// photos in a row that slides sideways (the layout of the store he showed), and a link to all the belts. Since
+// 2026-12-06 (owner, ADR 0023) the page also sells: a row of belts with "add to cart", then "shop by occasion".
 // Slides are <article class="card ..." data-product>, so the site Worker removes a sold-out belt's photos (ADR 0013).
 import { getProduct, beltsUrl, priceOfProduct, productName, products, styleText, styles } from "../store.ts";
 import { looksOf } from "../lib/looks.ts";
 import type { Look } from "../lib/looks.ts";
 import { langPath } from "../site.ts";
+import ProductCard from "./ProductCard.astro";
+import { occasions } from "../lib/occasions.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang }
@@ -39,6 +42,8 @@ const t = ar
       designs: "التصميمات",
       all: "عرض الكل",
       price: (v: string) => `${v} جنيه`,
+      shop: "تسوّقي أحزمة الوسط",
+      occasions: "تسوّقي حسب المناسبة",
     }
   : {
       kicker: "Waist belts",
@@ -55,8 +60,15 @@ const t = ar
       designs: "Designs",
       all: "View all",
       price: (v: string) => `LE ${v}`,
+      shop: "Shop waist belts",
+      occasions: "Shop by occasion",
     };
 const lace = photo("lace-white", 1);
+// The belts row (ADR 0023): one belt of each kind and colour family people ask for, chosen by hand; the site Worker
+// removes a sold-out one like any other card.
+// The white lace belt is left out: its on-model photo shows a different (beaded gold) belt.
+const PICKS = ["wide-tie-black", "wide-tie-burgundy", "wide-tie-green", "thin-tie-croc-wine", "ruffle-red", "thin-tie-camel", "wide-tie-white", "thin-tie-red"];
+const picks = PICKS.map((id) => getProduct(id)).filter((p) => p !== undefined);
 
 // Every on-model photo of every belt, grouped by design; designs without one are left out.
 const rows = styles
@@ -121,6 +133,21 @@ const rows = styles
     </div>
   ))}
   <p class="looks-more"><a class="text-btn" href={beltsUrl(lang)}>{t.all}</a></p>
+</section>
+
+<section class="wrap home-shop" aria-labelledby="home-shop-title">
+  <h2 id="home-shop-title" class="home-shop-title">{t.shop}</h2>
+  <div class="card-grid">
+    {picks.map((p, i) => <ProductCard product={p} lang={lang} index={i} heading="h3" />)}
+  </div>
+  <p class="looks-more"><a class="text-btn" href={beltsUrl(lang)}>{t.all}</a></p>
+</section>
+
+<section class="home-shop home-occasions" aria-labelledby="home-occasions-title">
+  <h2 id="home-occasions-title" class="wrap home-shop-title">{t.occasions}</h2>
+  <nav class="collection-tabs" aria-label={t.occasions}>
+    {occasions.map((o) => <a href={beltsUrl(lang, o.id)}>{o.text[lang].name}</a>)}
+  </nav>
 </section>
 
 <script>

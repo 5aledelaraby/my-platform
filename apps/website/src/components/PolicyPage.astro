@@ -9,7 +9,7 @@ import type { Lang } from "../site.ts";
 interface Props { id: PolicyId; lang: Lang; /** Structured data for this policy (the shipping page carries the store's shipping policy). */ jsonLd?: string }
 const { id, lang, jsonLd } = Astro.props;
 const ar = lang === "ar";
-const doc = getPolicy(id);
+const doc = getPolicy(id, lang);
 // Table of contents from the page's own headings (each gets an id so the links work).
 const toc: { id: string; text: string }[] = [];
 const html = doc.html.replace(/<h2(?: id="([^"]+)")?>([^<]+)<\/h2>/g, (_m, given: string | undefined, text: string) => {
@@ -35,7 +35,7 @@ const crumbs = [{ name: ar ? "الرئيسية" : "Home", href: langPath(lang, "
     )}
     <div class="prose" set:html={html} />
     <nav class="policy-nav" aria-label={ar ? "سياسات المتجر" : "Store policies"}>
-      {POLICY_IDS.filter((p) => p !== id).map((p) => <a class="textlink" href={policyPath(lang, p)}>{getPolicy(p).title}</a>)}
+      {POLICY_IDS.filter((p) => p !== id).map((p) => <a class="textlink" href={policyPath(lang, p)}>{getPolicy(p, lang).title}</a>)}
     </nav>
   </article>
 </Base>

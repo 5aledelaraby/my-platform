@@ -50,7 +50,7 @@ const socialIcon: Record<string, string> = {
       <details class="footer-group">
         <summary>{ar ? "السياسات" : "Boring stuff"}</summary>
         <ul>
-          {POLICY_IDS.map((id) => <li><a href={policyPath(lang, id)}>{getPolicy(id).title}</a></li>)}
+          {POLICY_IDS.map((id) => <li><a href={policyPath(lang, id)}>{getPolicy(id, lang).title}</a></li>)}
           <li><button type="button" class="footer-cookies" data-cookie-settings>{ar ? "إعدادات الكوكيز" : "Cookie settings"}</button></li>
         </ul>
       </details>

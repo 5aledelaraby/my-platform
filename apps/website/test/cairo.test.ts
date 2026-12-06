@@ -1,6 +1,6 @@
 // The Cairo and Giza page (lib/cairo.ts, ADR 0022): written by hand, so these checks catch lengths that search engines
 // cut, Arabic on the English page, the page missing from the language pairs, typed fees, and claims the business cannot
-// keep (a shop to visit, delivery within a day, natural leather for the ready-made belts).
+// keep (same-day delivery, natural leather for the ready-made belts); the shop is the office address (owner, 2026-12-06).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { PIASTERS_PER_EGP, SHIPPING } from "@platform/commerce";
@@ -44,14 +44,15 @@ describe("Cairo and Giza page", () => {
     }
   });
 
-  it("promises nothing the business does not do: no shop to visit, no same-day delivery, PU leather for the ready-made belts", () => {
+  it("promises only what the business does: the shop at the office address, next-day express, no same-day delivery, PU leather for the ready-made belts", () => {
     for (const lang of ["ar", "en"] as const) {
       const text = all(lang);
       assert.doesNotMatch(text, /24 ساعة|نفس اليوم|same[- ]day|24 hours|within a day/i);
-      assert.doesNotMatch(text, /زوري محلنا|فرعنا|visit our (shop|store)|our branch/i);
     }
-    assert.match(cairo.ar.faq[0]!.a, /مفيش محل/);
-    assert.match(cairo.en.faq[0]!.a, /no showroom/i);
+    assert.ok(cairo.ar.faq[0]!.a.includes(site.addressAr), "the shop is the office (owner, 2026-12-06)");
+    assert.ok(cairo.en.faq[0]!.a.includes(site.addressEn));
+    assert.match(cairo.ar.ways[0]!.d, /تاني يوم/);
+    assert.match(cairo.en.ways[0]!.d, /the day after/);
     assert.match(cairo.ar.faq.at(-1)!.a, /جلد PU/);
     assert.match(cairo.en.faq.at(-1)!.a, /PU leather/);
   });

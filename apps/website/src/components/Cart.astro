@@ -1,6 +1,7 @@
 ---
 import { GOVERNORATES, GOVERNORATES_EN, SHIPPING, formatEgp } from "@platform/commerce";
 import { policyPath } from "../policies/index.ts";
+import { site } from "../site.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang }
@@ -55,8 +56,9 @@ const govs = ar ? GOVERNORATES : GOVERNORATES_EN;
       <legend>{ar ? "الشحن" : "Shipping"}</legend>
       <label class="radio"><input type="radio" name="shippingMethod" value="standard" checked /> {ar ? "عادي" : "Standard"} ({formatEgp(SHIPPING.standard)} {cur}{ar ? "، " : ", "}{ar ? `مجاني من ${formatEgp(SHIPPING.freeOver)}` : `free from ${formatEgp(SHIPPING.freeOver)}`})</label>
       <label class="radio"><input type="radio" name="shippingMethod" value="express" /> {ar ? "سريع" : "Express"} ({formatEgp(SHIPPING.express)} {cur})</label>
-      <label class="radio"><input type="radio" name="shippingMethod" value="pickup" /> {ar ? "استلام من مقرنا في مدينة نصر (مجاني)" : "Pick up from us in Nasr City (free)"}</label>
-      <small class="muted" data-pickup-only hidden>{ar ? "هنكلمك نتفق على المكان والميعاد." : "We will call you to agree the place and time."}</small>
+      <label class="radio"><input type="radio" name="shippingMethod" value="pickup" /> {ar ? "استلام من محلنا في مدينة نصر (مجاني)" : "Pick up from our shop in Nasr City (free)"}</label>
+      <small class="muted" data-express-only hidden>{ar ? "يوصل تاني يوم من تأكيد الطلب في أغلب مناطق القاهرة والجيزة، وفي باقي المحافظات بميعاد نتفق عليه." : "Arrives the day after we confirm the order in most areas of Cairo and Giza; elsewhere on a date we agree with you."}</small>
+      <small class="muted" data-pickup-only hidden>{ar ? `من ${site.addressAr}. هنكلمك لما طلبك يجهز.` : `From ${site.addressEn}. We will call you when your order is ready.`}</small>
     </fieldset>
     <fieldset>
       <legend>{ar ? "الدفع" : "Payment"}</legend>
