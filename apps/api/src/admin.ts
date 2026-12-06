@@ -214,6 +214,21 @@ export function createAdminHandler(deps: AdminDeps): (request: Request, path: st
         return (await deps.repository.setPromoActive(code, active)) ? json(200, { code, active }) : json(404, { error: "not_found" });
       }
 
+      // GET /reviews?status=pending|approved|rejected: customers' reviews (ADR 0024), newest first.
+      // PUT /reviews/:id {status: "approved"|"rejected"}: the owner's decision; only approved reviews show on the site.
+      if (route === "/reviews" && method === "GET") {
+        const status = url.searchParams.get("status");
+        const wanted = status === "approved" || status === "rejected" || status === "pending" ? status : "pending";
+        return json(200, { reviews: await deps.repository.listReviews({ status: wanted, limit: 200 }) });
+      }
+      const reviewMatch = /^\/reviews\/(R-[a-f0-9]{16})$/.exec(route);
+      if (reviewMatch && method === "PUT") {
+        const status = body["status"];
+        if (status !== "approved" && status !== "rejected") return json(400, { error: "invalid_status" });
+        const done = await deps.repository.setReviewStatus(reviewMatch[1]!, status, deps.now().toISOString());
+        return done ? json(200, { id: reviewMatch[1], status }) : json(404, { error: "not_found" });
+      }
+
       // GET /settings, PUT /settings {usdRate}: piasters per US dollar for PayPal orders (ADR 0014).
       if (route === "/settings" && method === "GET") {
         return json(200, { usdRate: await deps.repository.usdRate() });

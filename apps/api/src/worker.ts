@@ -7,6 +7,7 @@ import { metaPurchaseReporter } from "./meta.ts";
 import { SITE_CHECKS, backupFileName, backupJson, backupKey, failedChecks, telegramDocumentSender, watch } from "./scheduled.ts";
 import type { BucketLike } from "./scheduled.ts";
 import { STAGING_TAG, formatOrderMessage, formatPaymentMessage, formatStatusMessage, tagged, telegramSender } from "./notify.ts";
+import { formatReviewMessage } from "./reviews.ts";
 import { paypalApi } from "./paypal.ts";
 import { d1Repository } from "./repository.ts";
 import type { D1Like } from "./repository.ts";
@@ -43,6 +44,8 @@ interface Env {
   ORDER_LIMIT?: RateLimiter;
   PROMO_LIMIT?: RateLimiter;
   PAYMENT_LIMIT?: RateLimiter;
+  /** Reviews (ADR 0024): 5 a minute per visitor. */
+  REVIEW_LIMIT?: RateLimiter;
   /**
    * PayPal (ADR 0014), set in the dashboard. The live site uses the live app: PAYPAL_CLIENT_ID (Text, public) and
    * PAYPAL_CLIENT_SECRET (Secret). Staging uses only the sandbox app: PAYPAL_SANDBOX_CLIENT_ID and
@@ -148,6 +151,10 @@ export default {
     const paypal =
       paypalId && paypalSecret ? { api: paypalApi({ clientId: paypalId, secret: paypalSecret, environment: onStaging ? "sandbox" : "live" }), clientId: paypalId } : null;
     const waitUntil = ctx ? { waitUntil: (work: Promise<unknown>) => ctx.waitUntil(work) } : {};
+    // The store this API serves (the review links in delivered-order messages): staging's or the live site's origin from
+    // ALLOWED_ORIGINS, the live site when none matches.
+    const origins = (env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+    const siteOrigin = origins.find((o) => o.includes("staging") === onStaging) ?? "https://vicuna-eg.com";
     const emails = (env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean);
     const missingSettings = [
       ...(env.ACCESS_TEAM_DOMAIN?.trim() ? [] : ["ACCESS_TEAM_DOMAIN"]),
@@ -162,7 +169,7 @@ export default {
       now,
       randomBytes,
       reportError,
-      ...(send ? { notifyStatus: (order, from, to) => send(formatStatusMessage(order, from, to, now())) } : {}),
+      ...(send ? { notifyStatus: (order, from, to) => send(formatStatusMessage(order, from, to, now(), `${siteOrigin}/ar/review/?order=${encodeURIComponent(order.id)}`)) } : {}),
       ...waitUntil,
     });
     const handler = createHandler({
@@ -172,7 +179,7 @@ export default {
       admin,
       ...(env.ADMIN_HOST?.trim() ? { adminHost: env.ADMIN_HOST.trim().toLowerCase() } : {}),
       allow: async (kind, key) => {
-        const limiter = kind === "order" ? env.ORDER_LIMIT : kind === "promo" ? env.PROMO_LIMIT : env.PAYMENT_LIMIT;
+        const limiter = kind === "order" ? env.ORDER_LIMIT : kind === "promo" ? env.PROMO_LIMIT : kind === "review" ? env.REVIEW_LIMIT : env.PAYMENT_LIMIT;
         return limiter ? (await limiter.limit({ key: `${kind}:${key}` })).success : true;
       },
       // A missing variable means "no browser origin is allowed" (fail closed), not a crash.
@@ -185,6 +192,7 @@ export default {
       ...(reportPurchase ? { reportPurchase } : {}),
       ...(paypal ? { paypal } : {}),
       ...(send ? { notifyPayment: (order, state) => send(formatPaymentMessage(order, state, now())) } : {}),
+      ...(send ? { notifyReview: (review, productName) => send(formatReviewMessage(review, productName)) } : {}),
       ...waitUntil,
     });
     return handler(request);

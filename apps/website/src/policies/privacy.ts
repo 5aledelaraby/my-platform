@@ -31,6 +31,7 @@ ${contactHtml("en", "Hello, I have a request about my data")}
 <li><b>Order details:</b> name, mobile number, governorate, address, notes, items and quantities, shipping and payment method. You enter them in the cart, and they reach us when you press "Place order".</li>
 <li><b>Messages:</b> your messages with us on WhatsApp or by email, and any photos you send, such as a photo of a faulty item.</li>
 <li><b>Payment:</b> to refund an order paid in cash we need the wallet or bank account number you choose. When you pay online (card or PayPal), PayPal tells us the payment went through, its reference and amount, and the PayPal account name and email. We never ask for or keep card numbers.</li>
+<li><b>Reviews:</b> if you review a belt you received, your rating, your review and the name you choose to show, with your order number. The mobile number you enter is used only to check the order and is never published. We publish a review on the belt's page after reading it.</li>
 <li><b>Special orders:</b> your measurements for a custom size or a made-to-measure belt.</li>
 <li><b>Technical data:</b> IP address, browser and device type, logged automatically by our hosting provider to run and protect the website, for example to limit how many orders one device can send.</li>
 <li><b>Analytics and advertising data:</b> pages and products you view, items you add to the cart and your orders (number and value), with device type and approximate location. Collected by ${andEn(tagTools())}. ${tracking.meta ? "Our server also sends the purchase to Meta, with your mobile number hashed so it cannot be recovered. We do not send your name or address." : "We do not send them your name, number or address."}</li>
@@ -56,7 +57,7 @@ ${contactHtml("en", "Hello, I have a request about my data")}
 <li><b>${andEn(tagCompanies())}:</b> receive the analytics and advertising data described above and use it under their own policies; they may transfer it outside Egypt.</li>
 <li><b>Services we communicate through,</b> each with its own privacy policy:
 <ul>
-<li>Telegram: we receive a message for every new order and every status change, with the order number, your details, the items and the total, and the visit notes described above.</li>
+<li>Telegram: we receive a message for every new order, every status change and every new review, with the order number, your details, the items and the total, and the visit notes described above.</li>
 <li>WhatsApp: to talk to you about your order.</li>
 <li>Gmail by Google: messages sent to Vicuna's email addresses arrive there.</li>
 </ul></li>
@@ -71,6 +72,7 @@ ${contactHtml("en", "Hello, I have a request about my data")}
 <li><b>Order details and related messages:</b> for as long as needed to fulfil the order and handle returns and warranty, and for as long as Egyptian law requires commercial and tax records to be kept; then we delete them.</li>
 <li><b>Your cart on your device:</b> until you empty the cart or clear the website's data in your browser.</li>
 <li><b>Technical data:</b> for a short time with our hosting provider, under its policy.</li>
+<li><b>Reviews:</b> for as long as the belt's page shows them; ask us and we remove yours.</li>
 <li><b>Visit notes:</b> in our Telegram chat only for as long as we need them to understand how the website is used, then deleted.</li>
 </ul>
 

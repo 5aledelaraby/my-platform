@@ -8,6 +8,8 @@ import { catalog } from "@platform/commerce";
 import { designPath, hideSoldOut, isSoldOut, productFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "./lib/availability.ts";
 import { AR_FEED_PATH, FEED_PATH, LOCAL_FEED_PATH, feedWithStock } from "./lib/feed.ts";
 import { ACTIVITY_PATH, ACTIVITY_RELAY_HOST, activityMessage, deviceOf, isRobot, parseActivity } from "./lib/activity.ts";
+import { readReviewData, withReviews } from "./lib/reviews.ts";
+import type { ReviewData } from "./lib/reviews.ts";
 
 /** The slice of a Workers service binding / assets binding this code uses. */
 interface Fetcher {
@@ -17,7 +19,7 @@ interface Fetcher {
 export interface Env {
   /** Static assets (wrangler.toml [assets] binding). */
   ASSETS: Fetcher;
-  /** The order API Worker (wrangler.toml [[services]]), for GET /api/stock. */
+  /** The order API Worker (wrangler.toml [[services]]), for GET /api/stock and GET /api/reviews. */
   API?: Fetcher;
   /** Optional, for visit and action notices (lib/activity.ts): a bot of this Worker's own (Cloudflare secrets, never
       in the repo). Without them the notices go through the order API (API binding) to the same bot and chat as the
@@ -118,6 +120,22 @@ async function soldOutIds(env: Env, pageUrl: URL): Promise<string[] | null> {
   }
 }
 
+/** A belt's approved reviews (ADR 0024), or null when there are none or the API does not answer in time. */
+async function reviewsOf(env: Env, pageUrl: URL, productId: string): Promise<ReviewData | null> {
+  if (!env.API) return null;
+  try {
+    const res = await env.API.fetch(
+      new Request(new URL(`/api/reviews?product=${encodeURIComponent(productId)}`, pageUrl), {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(STOCK_TIMEOUT_MS),
+      }),
+    );
+    return res.ok ? readReviewData(await res.json()) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The encodings this Worker compresses pages with, best first. */
 const ENCODINGS = ["br", "gzip"] as const;
 
@@ -203,7 +221,7 @@ export default {
     if (request.method !== "GET" || !(isFeed || isSitemap || isBelts)) return untransformed(permanentSlash(await env.ASSETS.fetch(request), url), request);
 
     const page = productFromPath(url.pathname);
-    const [file, soldOut] = await Promise.all([freshAsset(request, env), soldOutIds(env, url)]);
+    const [file, soldOut, reviews] = await Promise.all([freshAsset(request, env), soldOutIds(env, url), page ? reviewsOf(env, url, page.product.id) : null]);
     if (!soldOut || file.status !== 200) return untransformed(permanentSlash(file, url), request);
 
     if (page && soldOut.includes(page.product.id)) {
@@ -213,7 +231,7 @@ export default {
     if (isSitemap) return rewritten(file, sitemapWithoutSoldOut(await file.text(), soldOut));
     if (!(file.headers.get("Content-Type") ?? "").includes("text/html")) return file;
     let html = hideSoldOut(await file.text(), soldOut);
-    if (page) html = skipSoldOutSiblings(html, page.product, page.ar, soldOut);
+    if (page) html = withReviews(skipSoldOutSiblings(html, page.product, page.ar, soldOut), reviews, page.ar ? "ar" : "en");
     return untransformed(rewritten(file, html), request);
   },
 };

@@ -47,7 +47,11 @@ export function formatOrderMessage(order: Order): string {
 }
 
 /** A status change made in the admin: who the order is for and how to reach her, without the full order again. */
-export function formatStatusMessage(order: Order, from: OrderStatus, to: OrderStatus, at: Date): string {
+/**
+ * A status change. When the order is delivered and `reviewUrl` is given, the message ends with the review link to
+ * forward to the customer (ADR 0024).
+ */
+export function formatStatusMessage(order: Order, from: OrderStatus, to: OrderStatus, at: Date, reviewUrl?: string): string {
   const c = order.customer;
   const lines = [
     `📦 الطلب ${order.id}: ${STATUS_AR[from]} ← ${STATUS_AR[to]}`,
@@ -58,6 +62,7 @@ export function formatStatusMessage(order: Order, from: OrderStatus, to: OrderSt
     `واتساب: https://wa.me/2${c.phone}`,
     `الإجمالي: ${formatEgp(order.totals.total)} ج`,
     ...(to === "cancelled" ? ["", "أي كمية كانت محجوزة للطلب ده رجعت للمخزون."] : []),
+    ...(to === "delivered" && reviewUrl ? ["", "ابعت للعميلة لينك التقييم (بيتنشر بعد موافقتك):", reviewUrl] : []),
   ];
   return capped(lines.join("\n"));
 }

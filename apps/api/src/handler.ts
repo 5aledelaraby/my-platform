@@ -6,7 +6,8 @@ import type { BrowserSignal, PurchaseReporter } from "./meta.ts";
 import type { Notifier } from "./notify.ts";
 import { PAYPAL_ORDER_ID, PaypalDeclined } from "./paypal.ts";
 import type { PaypalApi, PaypalOrderInfo } from "./paypal.ts";
-import type { OrderRepository, StoredOrder } from "./repository.ts";
+import type { NewReview, OrderRepository, StoredOrder } from "./repository.ts";
+import { canReview, parseReview, publicReviews } from "./reviews.ts";
 
 export { MAX_BODY_BYTES };
 
@@ -51,9 +52,11 @@ export interface HandlerDeps {
   paypal?: { api: PaypalApi; clientId: string };
   /** Tells the owner about a PayPal payment ("paid" or "pending": PayPal is still checking it). Never fails the request. */
   notifyPayment?: (order: StoredOrder, state: "paid" | "pending") => Promise<void>;
+  /** Tells the owner about a new review waiting for his decision (ADR 0024). Never fails the request. */
+  notifyReview?: (review: NewReview, productName: string) => Promise<void>;
 }
 
-export type RateKind = "order" | "promo" | "payment";
+export type RateKind = "order" | "promo" | "payment" | "review";
 
 const ID_ATTEMPTS = 5;
 const ORDER_ID = /^[A-Z0-9-]{4,40}$/;
@@ -282,6 +285,61 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       } catch (error) {
         deps.reportError?.(`paypal_config_failed:${errorLabel(error)}`);
         return json(200, { enabled: false }, { ...cors, "Cache-Control": "no-store" });
+      }
+    }
+
+    // Verified reviews (ADR 0024). GET ?product=<id>: the approved ones, for the site Worker to show on the belt's page.
+    // POST: a customer reviews a belt from a delivered order, proved by its number and phone; kept until the owner decides.
+    if (path === "/reviews") {
+      if (request.method === "GET") {
+        const product = url.searchParams.get("product") ?? "";
+        if (!/^[a-z0-9-]{1,60}$/.test(product)) return json(400, { error: "invalid_product" }, cors);
+        try {
+          const list = await deps.repository.listReviews({ status: "approved", productId: product, limit: 200 });
+          return json(200, publicReviews(list), { ...cors, "Cache-Control": "public, max-age=300" });
+        } catch (error) {
+          deps.reportError?.(`reviews_failed:${errorLabel(error)}`);
+          return json(500, { error: "server_error" }, cors);
+        }
+      }
+      if (request.method === "OPTIONS") {
+        return originAllowed ? new Response(null, { status: 204, headers: { ...BASE_HEADERS, ...cors } }) : json(403, { error: "forbidden_origin" });
+      }
+      if (request.method !== "POST") return json(405, { error: "method_not_allowed" }, { Allow: "GET, POST, OPTIONS" });
+      if (!originAllowed) return json(403, { error: "forbidden_origin" });
+      if (await limited("review")) return json(429, { error: "too_many_requests" }, { ...cors, "Retry-After": "60" });
+      const reviewType = (request.headers.get("Content-Type") ?? "").split(";")[0]!.trim().toLowerCase();
+      if (reviewType !== "application/json") return json(415, { error: "unsupported_media_type" }, cors);
+      const reviewRaw = await readBodyLimited(request, MAX_BODY_BYTES);
+      if (reviewRaw === null) return json(413, { error: "payload_too_large" }, cors);
+      let reviewBody: unknown;
+      try {
+        reviewBody = JSON.parse(reviewRaw);
+      } catch {
+        return json(400, { error: "invalid_json" }, cors);
+      }
+      if (!isRecord(reviewBody)) return json(400, { error: "invalid_request" }, cors);
+      if (typeof reviewBody["website"] === "string" && reviewBody["website"].trim() !== "") return json(400, { error: "invalid_request" }, cors);
+      const parsed = parseReview(reviewBody);
+      if (!parsed.ok) return json(422, { error: "validation_failed", errors: parsed.errors }, cors);
+      try {
+        const input = parsed.value;
+        const order = await deps.repository.getOrder(input.orderId);
+        const verdict = canReview(order, order?.status, input);
+        if (verdict !== "ok") return json(422, { error: verdict }, cors);
+        const id = `R-${[...deps.randomBytes(8)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+        const review = { id, orderId: input.orderId, productId: input.productId, rating: input.rating, body: input.body, name: input.name };
+        const added = await deps.repository.addReview(review, deps.now().toISOString());
+        if (added === "exists") return json(409, { error: "already_reviewed" }, cors);
+        if (deps.notifyReview) {
+          const productName = order?.items.find((i) => i.productId === input.productId)?.name ?? input.productId;
+          const sent = deps.notifyReview(review, productName).catch((error: unknown) => deps.reportError?.(`notify_failed:${errorLabel(error)}`));
+          deps.waitUntil?.(sent);
+        }
+        return json(201, { ok: true }, cors);
+      } catch (error) {
+        deps.reportError?.(`review_failed:${errorLabel(error)}`);
+        return json(500, { error: "server_error" }, cors);
       }
     }
 

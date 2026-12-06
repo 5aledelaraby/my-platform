@@ -9,7 +9,7 @@ const SITE = "https://vicuna-eg.com";
 const PLANNED_PREFIXES = [];
 const JS_BUDGET_BYTES = 90 * 1024;
 // Pages that must stay out of search results and the sitemap even in production.
-const NOINDEX_PAGES = new Set(["/thanks/", "/ar/thanks/", "/favorites/", "/ar/favorites/", "/ar/tools/cart-link/", "/404.html"]);
+const NOINDEX_PAGES = new Set(["/thanks/", "/ar/thanks/", "/favorites/", "/ar/favorites/", "/review/", "/ar/review/", "/ar/tools/cart-link/", "/404.html"]);
 
 const errors = [];
 /** Pages and the hreflang alternates they declare, checked both ways after every page is read. */

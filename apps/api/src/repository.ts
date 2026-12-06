@@ -9,6 +9,15 @@ export interface StoredPromo extends PromoCode {
   createdAt: string;
 }
 
+/**
+ * A code as the admin lists it, with what it brought (owner, 2026-12-06: one code per influencer): the orders that
+ * used it and their totals in piasters, cancelled orders left out.
+ */
+export interface PromoListing extends StoredPromo {
+  orders: number;
+  sales: number;
+}
+
 const toPromo = (p: StoredPromo): PromoCode => ({
   code: p.code,
   amount: p.amount,
@@ -19,6 +28,24 @@ const toPromo = (p: StoredPromo): PromoCode => ({
   active: p.active,
 });
 export type StatusResult = "ok" | "stale" | "not_found";
+
+/** Customer reviews (ADR 0024): pending until the owner approves or rejects one. */
+export type ReviewStatus = "pending" | "approved" | "rejected";
+export interface NewReview {
+  id: string;
+  orderId: string;
+  productId: string;
+  /** 1 to 5. */
+  rating: number;
+  body: string;
+  /** The name the customer chose to show. */
+  name: string;
+}
+export interface StoredReview extends NewReview {
+  status: ReviewStatus;
+  createdAt: string;
+  decidedAt: string | null;
+}
 /** "stale": the stored quantity is no longer the one the owner saw (an order took units meanwhile). */
 export type StockResult = { ok: true } | { ok: false; current: number | null };
 
@@ -89,11 +116,17 @@ export interface OrderRepository {
   setStatus(id: string, from: OrderStatus, to: OrderStatus, version: number, now: string, changeId: string): Promise<StatusResult>;
   /** Promo codes (ADR 0011). Codes are stored upper case. */
   getPromo(code: string): Promise<PromoCode | null>;
-  listPromos(): Promise<StoredPromo[]>;
+  listPromos(): Promise<PromoListing[]>;
   /** "exists": a code with this name was created before (codes are never reused, so old orders stay clear). */
   createPromo(promo: NewPromo, now: string): Promise<"ok" | "exists">;
   /** false when there is no such code. */
   setPromoActive(code: string, active: boolean): Promise<boolean>;
+  /** "exists": this order already has a review of this belt (one each). */
+  addReview(review: NewReview, now: string): Promise<"ok" | "exists">;
+  /** Newest first. */
+  listReviews(options: { status?: ReviewStatus; productId?: string; limit: number }): Promise<StoredReview[]>;
+  /** false when there is no such review. */
+  setReviewStatus(id: string, status: Exclude<ReviewStatus, "pending">, now: string): Promise<boolean>;
   /** Piasters per US dollar for PayPal orders, set by the owner (ADR 0014); null until set. */
   usdRate(): Promise<number | null>;
   setUsdRate(rate: number, now: string): Promise<void>;
@@ -113,6 +146,7 @@ interface MemoryState {
   orders: Map<string, StoredOrder>;
   settings: Map<string, string>;
   promos: Map<string, StoredPromo>;
+  reviews: Map<string, StoredReview>;
   inventory: Map<string, number>;
   /** order id -> product ids whose units were taken from stock. */
   taken: Map<string, Set<string>>;
@@ -123,6 +157,7 @@ export function memoryRepository(initialStock: Record<string, number> = {}): Ord
     orders: new Map(),
     settings: new Map(),
     promos: new Map(),
+    reviews: new Map(),
     inventory: new Map(Object.entries(initialStock)),
     taken: new Map(),
   };
@@ -215,7 +250,17 @@ export function memoryRepository(initialStock: Record<string, number> = {}): Ord
       const p = state.promos.get(code);
       return Promise.resolve(p ? toPromo(p) : null);
     },
-    listPromos: () => Promise.resolve([...state.promos.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((p) => ({ ...p }))),
+    listPromos: () => {
+      const kept = [...state.orders.values()].filter((o) => o.status !== "cancelled");
+      return Promise.resolve(
+        [...state.promos.values()]
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          .map((p) => {
+            const used = kept.filter((o) => o.promoCode === p.code);
+            return { ...p, orders: used.length, sales: used.reduce((n, o) => n + o.totals.total, 0) };
+          }),
+      );
+    },
     createPromo(promo, now) {
       if (state.promos.has(promo.code)) return Promise.resolve("exists");
       state.promos.set(promo.code, { ...promo, used: 0, active: true, createdAt: now });
@@ -225,6 +270,27 @@ export function memoryRepository(initialStock: Record<string, number> = {}): Ord
       const p = state.promos.get(code);
       if (!p) return Promise.resolve(false);
       p.active = active;
+      return Promise.resolve(true);
+    },
+    addReview(review, now) {
+      const taken = [...state.reviews.values()].some((r) => r.orderId === review.orderId && r.productId === review.productId);
+      if (taken) return Promise.resolve("exists");
+      state.reviews.set(review.id, { ...review, status: "pending", createdAt: now, decidedAt: null });
+      return Promise.resolve("ok");
+    },
+    listReviews({ status, productId, limit }) {
+      const list = [...state.reviews.values()]
+        .filter((r) => (!status || r.status === status) && (!productId || r.productId === productId))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, limit)
+        .map((r) => ({ ...r }));
+      return Promise.resolve(list);
+    },
+    setReviewStatus(id, status, now) {
+      const r = state.reviews.get(id);
+      if (!r) return Promise.resolve(false);
+      r.status = status;
+      r.decidedAt = now;
       return Promise.resolve(true);
     },
     usdRate() {
@@ -366,6 +432,30 @@ interface PromoRow {
   created_at: string;
 }
 
+interface ReviewRow {
+  id: string;
+  order_id: string;
+  product_id: string;
+  rating: number;
+  body: string;
+  name: string;
+  status: ReviewStatus;
+  created_at: string;
+  decided_at: string | null;
+}
+
+const reviewFromRow = (r: ReviewRow): StoredReview => ({
+  id: r.id,
+  orderId: r.order_id,
+  productId: r.product_id,
+  rating: r.rating,
+  body: r.body,
+  name: r.name,
+  status: r.status,
+  createdAt: r.created_at,
+  decidedAt: r.decided_at,
+});
+
 const promoFromRow = (r: PromoRow): StoredPromo => ({
   code: r.code,
   amount: r.amount,
@@ -466,6 +556,7 @@ WHERE oi.stock_taken = 1 AND o.status IN ('new', 'confirmed') GROUP BY oi.produc
           db.prepare("SELECT promo_code FROM orders LIMIT 0"),
           db.prepare("SELECT pickup FROM orders LIMIT 0"),
           db.prepare("SELECT paypal, paypal_order_id, paypal_usd_cents, paypal_capture_id, paid_at FROM orders LIMIT 0"),
+          db.prepare("SELECT id, order_id, product_id, rating, body, name, status, created_at, decided_at FROM reviews LIMIT 0"),
           db.prepare("SELECT key, value, updated_at FROM settings LIMIT 0"),
           db.prepare("SELECT code, amount, min_subtotal, max_uses, used, expires_at, active, created_at FROM promo_codes LIMIT 0"),
         ]);
@@ -563,8 +654,12 @@ shipping_method, payment_method, version, pickup, paypal, paid_at FROM orders ${
     },
 
     async listPromos() {
-      const { results = [] } = await db.prepare("SELECT * FROM promo_codes ORDER BY created_at DESC LIMIT 1000").all<PromoRow>();
-      return results.map(promoFromRow);
+      const { results = [] } = await db
+        .prepare(
+          "SELECT p.*, COUNT(o.id) AS orders, COALESCE(SUM(o.total), 0) AS sales FROM promo_codes p LEFT JOIN orders o ON o.promo_code = p.code AND o.status <> 'cancelled' GROUP BY p.code ORDER BY p.created_at DESC LIMIT 1000",
+        )
+        .all<PromoRow & { orders: number; sales: number }>();
+      return results.map((r) => ({ ...promoFromRow(r), orders: r.orders, sales: r.sales }));
     },
 
     async createPromo(promo, now) {
@@ -579,6 +674,31 @@ shipping_method, payment_method, version, pickup, paypal, paid_at FROM orders ${
 
     async setPromoActive(code, active) {
       const result = await db.prepare("UPDATE promo_codes SET active = ? WHERE code = ?").bind(active ? 1 : 0, code).run();
+      return (result.meta?.changes ?? 0) === 1;
+    },
+
+    async addReview(review, now) {
+      const result = await db
+        .prepare(
+          "INSERT INTO reviews (id, order_id, product_id, rating, body, name, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?) ON CONFLICT (order_id, product_id) DO NOTHING",
+        )
+        .bind(review.id, review.orderId, review.productId, review.rating, review.body, review.name, now)
+        .run();
+      return (result.meta?.changes ?? 0) === 1 ? "ok" : "exists";
+    },
+
+    async listReviews({ status, productId, limit }) {
+      const where = [status ? "status = ?" : "", productId ? "product_id = ?" : ""].filter(Boolean);
+      const binds = [...(status ? [status] : []), ...(productId ? [productId] : []), limit];
+      const { results = [] } = await db
+        .prepare(`SELECT * FROM reviews${where.length ? ` WHERE ${where.join(" AND ")}` : ""} ORDER BY created_at DESC LIMIT ?`)
+        .bind(...binds)
+        .all<ReviewRow>();
+      return results.map(reviewFromRow);
+    },
+
+    async setReviewStatus(id, status, now) {
+      const result = await db.prepare("UPDATE reviews SET status = ?, decided_at = ? WHERE id = ?").bind(status, now, id).run();
       return (result.meta?.changes ?? 0) === 1;
     },
 

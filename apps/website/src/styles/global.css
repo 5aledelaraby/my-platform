@@ -277,6 +277,17 @@ dialog.menu::backdrop { background: rgb(17 17 17 / .5); }
 .more-info summary { padding: 18px 0; font-size: 16px; letter-spacing: -.02em; }
 .more-info details p { padding-bottom: 18px; color: var(--text); }
 .style-group { padding-block: var(--space); }
+/* Approved customer reviews on a belt's page, written in by the site Worker (lib/reviews.ts, ADR 0024). */
+.product-reviews { padding-top: var(--space); }
+.product-reviews + .style-group { padding-top: calc(var(--space) / 2); }
+.reviews-summary { margin: 0 0 20px; color: var(--muted); }
+.review-stars { color: var(--ink); letter-spacing: 2px; }
+.reviews-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.reviews-list li { padding: 18px 0; border-top: 1px solid var(--line); }
+.reviews-list p { margin: 0; }
+.reviews-list .review-body { margin-block: 8px; white-space: pre-line; max-width: 65ch; }
+.review-meta { color: var(--muted); font-size: 13px; }
+@media (min-width: 900px) { .reviews-list { grid-template-columns: 1fr 1fr; column-gap: 48px; } }
 .section-title { margin-bottom: 24px; font-size: clamp(27px, 3.4vw, 40px); }
 @media (min-width: 900px) {
   .product { grid-template-columns: 1.2fr 1fr; gap: 48px; }

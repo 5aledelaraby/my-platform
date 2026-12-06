@@ -1,0 +1,133 @@
+---
+// The review form (ADR 0024): a customer who received her order rates a belt from it. The owner sends the link with
+// the order number (?order=V-...) when he marks the order delivered; she adds the phone she ordered with, so only she can
+// review it. Nothing shows on the site until the owner approves it. Noindex, not in the sitemap (check-dist NOINDEX_PAGES).
+import Base from "../layouts/Base.astro";
+import { productName, productsOfStyle, styleText, styles } from "../store.ts";
+import { langPath } from "../site.ts";
+import type { Lang } from "../site.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ar = lang === "ar";
+const t = ar
+  ? {
+      title: "قيّمي حزام الوسط | فيكونا",
+      description: "قيّمي حزام الوسط اللي استلمتيه من فيكونا: رأيك بيساعد عميلات تانيين يختاروا، وبيظهر في صفحة الحزام بعد ما نراجعه.",
+      h1: "قيّمي حزام الوسط",
+      lead: "رأيك بيساعد عميلات تانيين يختاروا. اكتبي رقم طلبك ورقم الموبايل اللي طلبتي بيه، علشان نتأكد إنك استلمتي الحزام.",
+      order: "رقم الطلب",
+      phone: "رقم الموبايل اللي طلبتي بيه",
+      belt: "حزام الوسط",
+      pick: "اختاري حزام الوسط",
+      rating: "تقييمك",
+      starsLabel: (n: number) => `${n} من 5`,
+      body: "رأيك في حزام الوسط",
+      bodyHint: "الخامة، المقاس، الشكل على اللبس… من 10 لـ 600 حرف.",
+      name: "الاسم اللي يظهر",
+      nameHint: "اسمك الأول بس، أو أي اسم تحبيه.",
+      send: "ابعتي التقييم",
+      privacy: "رقم الموبايل بنستخدمه بس علشان نتأكد من الطلب، ومش بيتنشر. اللي بيظهر: تقييمك ورأيك والاسم اللي كتبتيه.",
+      privacyLink: "سياسة الخصوصية",
+      done: "شكرًا! تقييمك وصلنا، وهيظهر في صفحة الحزام بعد ما نراجعه.",
+      more: "تسوّقي أحزمة الوسط",
+      notFound: "مش لاقيين طلب متسلّم بالرقم ده ورقم الموبايل ده. اتأكدي من رقم الطلب (موجود في رسالة التأكيد) ومن الرقم اللي طلبتي بيه.",
+      notInOrder: "الحزام ده مش في الطلب ده. اختاري حزام من اللي استلمتيهم.",
+      exists: "قيّمتي الحزام ده من الطلب ده قبل كده. شكرًا!",
+      phoneBad: "اكتبي رقم موبايل مصري صحيح، زي 01012345678.",
+      invalid: "راجعي الخانات: الرأي من 10 لـ 600 حرف، والاسم من 2 لـ 40.",
+      busy: "محاولات كتير ورا بعض. جرّبي تاني بعد دقيقة.",
+      failed: "التقييم موصلش. جرّبي تاني بعد شوية.",
+    }
+  : {
+      title: "Review your waist belt | Vicuna",
+      description: "Review the Vicuna waist belt you received: your opinion helps other customers choose, and appears on the belt's page after we read it.",
+      h1: "Review your waist belt",
+      lead: "Your opinion helps other customers choose. Enter your order number and the mobile number you ordered with, so we can check that you received the belt.",
+      order: "Order number",
+      phone: "The mobile number you ordered with",
+      belt: "Waist belt",
+      pick: "Choose the waist belt",
+      rating: "Your rating",
+      starsLabel: (n: number) => `${n} out of 5`,
+      body: "Your review",
+      bodyHint: "The material, the fit, how it looks on your outfit… 10 to 600 characters.",
+      name: "Name to show",
+      nameHint: "Your first name only, or any name you like.",
+      send: "Send review",
+      privacy: "We use your mobile number only to check the order; it is never published. What appears: your rating, your review and the name you chose.",
+      privacyLink: "Privacy policy",
+      done: "Thank you! We received your review; it will appear on the belt's page after we read it.",
+      more: "Shop waist belts",
+      notFound: "We cannot find a delivered order with this number and mobile number. Check the order number (it is in your confirmation message) and the number you ordered with.",
+      notInOrder: "This belt is not in this order. Choose one of the belts you received.",
+      exists: "You have already reviewed this belt from this order. Thank you!",
+      phoneBad: "Enter a valid Egyptian mobile number, such as 01012345678.",
+      invalid: "Check the fields: the review takes 10 to 600 characters and the name 2 to 40.",
+      busy: "Too many tries in a row. Try again in a minute.",
+      failed: "Your review did not go through. Try again in a little while.",
+    };
+const groups = styles.map((s) => ({ name: ar ? `حزام وسط ${styleText(lang, s.id).name}` : `${styleText(lang, s.id).name} waist belt`, products: productsOfStyle(s.id).map((p) => ({ id: p.id, name: productName(lang, p) })) }));
+---
+
+<Base title={t.title} description={t.description} lang={lang} noindex>
+  <section class="wrap review-page">
+    <h1>{t.h1}</h1>
+    <p class="muted">{t.lead}</p>
+    <form
+      class="review-form"
+      data-review-form
+      data-not-found={t.notFound}
+      data-not-in-order={t.notInOrder}
+      data-exists={t.exists}
+      data-phone-bad={t.phoneBad}
+      data-invalid={t.invalid}
+      data-busy={t.busy}
+      data-failed={t.failed}
+    >
+      <label>{t.order}<input name="orderId" required maxlength="40" autocomplete="off" autocapitalize="characters" dir="ltr" /></label>
+      <label>{t.phone}<input name="phone" type="tel" required inputmode="tel" autocomplete="tel" dir="ltr" /></label>
+      <label>{t.belt}
+        <select name="productId" required>
+          <option value="">{t.pick}</option>
+          {groups.map((g) => <optgroup label={g.name}>{g.products.map((p) => <option value={p.id}>{p.name}</option>)}</optgroup>)}
+        </select>
+      </label>
+      <fieldset class="review-rating">
+        <legend>{t.rating}</legend>
+        {[5, 4, 3, 2, 1].map((n) => (
+          <label><input type="radio" name="rating" value={n} required /> <span aria-hidden="true">{"★".repeat(n)}{"☆".repeat(5 - n)}</span><span class="sr-only">{t.starsLabel(n)}</span></label>
+        ))}
+      </fieldset>
+      <label>{t.body}<textarea name="body" required minlength="10" maxlength="600" rows="5"></textarea><small class="muted">{t.bodyHint}</small></label>
+      <label>{t.name}<input name="name" required minlength="2" maxlength="40" autocomplete="given-name" /><small class="muted">{t.nameHint}</small></label>
+      <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <p class="review-msg" data-review-msg role="status" aria-live="polite"></p>
+      <button type="submit" class="btn">{t.send}</button>
+      <p class="muted review-privacy">{t.privacy} <a class="textlink" href="/privacy/">{t.privacyLink}</a></p>
+    </form>
+    <div class="review-done" data-review-done tabindex="-1" hidden>
+      <p>{t.done}</p>
+      <p><a class="btn" href={langPath(lang, "/collections/vicuna-belts/")}>{t.more}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .review-page { max-width: 640px; padding-block: 32px var(--space); }
+  .review-page h1 { margin-bottom: 8px; }
+  .review-form { display: grid; gap: 18px; margin-top: 24px; }
+  .review-form label { display: grid; gap: 6px; font-size: 14px; }
+  .review-form input, .review-form select, .review-form textarea { min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; }
+  .review-rating { display: grid; gap: 8px; border: 0; margin: 0; padding: 0; }
+  .review-rating legend { font-size: 14px; margin-bottom: 6px; padding: 0; }
+  .review-rating label { display: flex; align-items: center; gap: 10px; font-size: 18px; letter-spacing: 2px; }
+  .review-rating input { min-height: auto; width: 18px; height: 18px; }
+  .review-msg:empty { display: none; }
+  .review-msg { color: #b00020; }
+  .review-privacy { font-size: 13px; }
+</style>
+
+<script>
+  import "../scripts/review.ts";
+</script>

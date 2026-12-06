@@ -11,4 +11,5 @@ export type { MessageSender, Notifier, StatusNotifier } from "./notify.ts";
 export { GRAPH_VERSION, cookieValue, metaPhone, metaPurchaseReporter, purchaseEvent, sha256Hex } from "./meta.ts";
 export type { BrowserSignal, PurchaseReporter } from "./meta.ts";
 export { d1Repository, memoryRepository } from "./repository.ts";
-export type { D1Like, D1Result, D1Statement, InsertResult, NewPromo, OrderRepository, OrderSummary, PaidResult, PaypalState, StatusResult, StoredOrder, StoredPromo } from "./repository.ts";
+export type { D1Like, D1Result, D1Statement, InsertResult, NewPromo, NewReview, OrderRepository, OrderSummary, PaidResult, PaypalState, PromoListing, ReviewStatus, StatusResult, StoredOrder, StoredPromo, StoredReview } from "./repository.ts";
+export { canReview, formatReviewMessage, parseReview, publicReviews } from "./reviews.ts";

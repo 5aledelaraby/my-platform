@@ -7,6 +7,7 @@ import { designPath, hideSoldOut, isSoldOut, productFromPath, productIdFromPath,
 import { productGroupJsonLd, serializeJsonLd } from "@platform/seo";
 import { productListOf } from "../src/lib/product-list.ts";
 import worker from "../src/worker.ts";
+import { REVIEWS_SLOT } from "../src/lib/reviews.ts";
 
 const B = "/collections/vicuna-belts/";
 const card = (id: string) => `<article class="card reveal" data-color="red" data-product="${id}" style="--i:0"><a href="${B}${id}/">x</a></article>`;
@@ -142,10 +143,14 @@ describe("site Worker", () => {
       return new Response(body, { headers: { "Content-Type": type, ETag: '"abc"' } });
     },
   });
-  const api = (stock: Record<string, number> | "down") => ({
+  const noReviews = { count: 0, average: 0, reviews: [] };
+  const api = (stock: Record<string, number> | "down", reviews: unknown = noReviews, asked: string[] = []) => ({
     fetch: async (req: Request) => {
-      assert.equal(new URL(req.url).pathname, "/api/stock");
+      const url = new URL(req.url);
+      asked.push(url.pathname + url.search);
       if (stock === "down") throw new Error("unreachable");
+      if (url.pathname === "/api/reviews") return Response.json(reviews);
+      assert.equal(url.pathname, "/api/stock");
       return Response.json({ stock });
     },
   });
@@ -212,6 +217,21 @@ describe("site Worker", () => {
     const html = await res.text();
     assert.doesNotMatch(html, /ruffle-red/);
     assert.match(html, /ruffle-brown/);
+  });
+
+  it("a belt's page gets its approved reviews written in; other pages never ask for them", async () => {
+    const asked: string[] = [];
+    const one = { count: 1, average: 5, reviews: [{ name: "Mona", rating: 5, body: "Lovely belt, soft and well made", date: "2026-12-06" }] };
+    const res = await worker.fetch(get(`${B}ruffle-red/`), { ASSETS: assets(`<main>ruffle-red</main>${REVIEWS_SLOT}`), API: api({}, one, asked) });
+    const html = await res.text();
+    assert.ok(asked.includes("/api/reviews?product=ruffle-red"));
+    assert.match(html, /Customer reviews/);
+    assert.ok(!html.includes(REVIEWS_SLOT));
+    const none = await worker.fetch(get(`${B}ruffle-red/`), { ASSETS: assets(`<main>ruffle-red</main>${REVIEWS_SLOT}`), API: api({}) });
+    assert.ok((await none.text()).includes(REVIEWS_SLOT), "no approved review: the page is left as built");
+    const designAsked: string[] = [];
+    await worker.fetch(get(`${B}ruffle/`), { ASSETS: assets(card("ruffle-red")), API: api({}, one, designAsked) });
+    assert.deepEqual(designAsked, ["/api/stock"]);
   });
 
   it("API down: pages are served as built", async () => {

@@ -76,6 +76,15 @@ namespace_id = "2103"
   limit = 20
   period = 60
 
+# Reviews (ADR 0024): 5 a minute per visitor; each needs a delivered order's number and phone anyway.
+[[ratelimits]]
+name = "REVIEW_LIMIT"
+namespace_id = "2104"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
 # Private bucket for the daily backups and the site watch's state (created 2026-10-17; never public).
 [[r2_buckets]]
 binding = "BACKUPS"

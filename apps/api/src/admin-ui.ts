@@ -20,6 +20,7 @@ export const ADMIN_HTML = `<!doctype html>
     <button type="button" role="tab" data-tab="stock" aria-selected="false">المخزون</button>
     <button type="button" role="tab" data-tab="promos" aria-selected="false">أكواد الخصم</button>
     <button type="button" role="tab" data-tab="paypal" aria-selected="false">PayPal</button>
+    <button type="button" role="tab" data-tab="reviews" aria-selected="false">التقييمات</button>
   </nav>
 </header>
 <main>
@@ -58,6 +59,20 @@ export const ADMIN_HTML = `<!doctype html>
     </form>
     <p id="promos-msg" class="msg" role="status"></p>
     <div id="promos-list"></div>
+  </section>
+  <section id="reviews-view" hidden>
+    <div class="bar">
+      <label>عرض
+        <select id="reviews-filter">
+          <option value="pending">مستنية موافقتك</option>
+          <option value="approved">اتنشرت</option>
+          <option value="rejected">اترفضت</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint">كل تقييم هنا من عميلة استلمت طلبها فعلًا (اتأكدنا من رقم الطلب والموبايل). وافق عليه علشان يظهر في صفحة الحزام. ارفض بس الكلام المسيء أو الإعلانات أو اللي فيه بيانات شخصية أو مالوش علاقة بالحزام، <b>مش التقييم السلبي</b>: جوجل والعملاء بيثقوا في التقييمات لما الحقيقية كلها بتبان.</p>
+    <p id="reviews-msg" class="msg" role="status"></p>
+    <div id="reviews-list"></div>
   </section>
   <section id="paypal-view" hidden>
     <form id="rate-form" class="card promo-form" novalidate>
@@ -409,6 +424,8 @@ export const ADMIN_JS = `
     rules.push("استُخدم " + p.used + (p.maxUses ? " من " + p.maxUses : "") + " مرة");
     if (p.expiresAt) rules.push("آخر يوم " + lastDay(p.expiresAt));
     var info = el("div", "muted", rules.join(" · "));
+    // What the code brought (one code per influencer): orders and their totals, cancelled orders left out.
+    var brought = el("div", null, "جاب " + (p.orders || 0) + " طلب" + (p.orders ? " بإجمالي " + money(p.sales) : "") + " (من غير الملغية)");
     var toggle = el("button", p.active ? "danger" : "ghost", p.active ? "إيقاف الكود" : "تشغيل الكود");
     toggle.type = "button";
     toggle.addEventListener("click", function () {
@@ -422,7 +439,7 @@ export const ADMIN_JS = `
     var expired = p.expiresAt && Date.parse(p.expiresAt) <= Date.now();
     var usedUp = p.maxUses && p.used >= p.maxUses;
     var state = !p.active ? "متوقف" : expired ? "انتهت مدته" : usedUp ? "خلص عدد مرات استخدامه" : "شغال";
-    card.append(head, info, el("div", "muted", state), actions);
+    card.append(head, info, brought, el("div", "muted", state), actions);
     return card;
   }
 
@@ -486,6 +503,45 @@ export const ADMIN_JS = `
     }).catch(function (err) { rateMsg.textContent = explain(err); }).then(function () { button.disabled = false; });
   });
 
+  // ---------------- reviews (ADR 0024)
+  var reviewsList = document.getElementById("reviews-list");
+  var reviewsMsg = document.getElementById("reviews-msg");
+  var reviewsFilter = document.getElementById("reviews-filter");
+  var reviewsLoaded = false;
+  function reviewCard(r) {
+    var card = el("article", "card");
+    var head = el("div", "row");
+    head.append(el("b", null, "★".repeat(r.rating) + "☆".repeat(5 - r.rating)), el("span", "muted", r.productId + " · الطلب " + r.orderId));
+    var text = el("p", null, r.body);
+    text.style.whiteSpace = "pre-line";
+    var who = el("div", "muted", "من: " + r.name + " · " + lastDay(new Date(Date.parse(r.createdAt) + 1).toISOString()));
+    var actions = el("div", "actions");
+    [["approved", "نشر", "btn"], ["rejected", "رفض", "danger"]].forEach(function (a) {
+      if (r.status === a[0]) return;
+      var b = el("button", a[2], a[1]);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        call("PUT", "/reviews/" + r.id, { status: a[0] })
+          .then(function () { loadReviews(); })
+          .catch(function (err) { reviewsMsg.textContent = explain(err); b.disabled = false; });
+      });
+      actions.append(b);
+    });
+    card.append(head, text, who, actions);
+    return card;
+  }
+  function loadReviews() {
+    reviewsLoaded = true;
+    reviewsMsg.textContent = "";
+    call("GET", "/reviews?status=" + reviewsFilter.value).then(function (data) {
+      reviewsList.replaceChildren();
+      if (!data.reviews.length) reviewsList.append(el("p", "muted", "مفيش تقييمات هنا."));
+      data.reviews.forEach(function (r) { reviewsList.append(reviewCard(r)); });
+    }).catch(function (err) { reviewsMsg.textContent = explain(err); });
+  }
+  reviewsFilter.addEventListener("change", loadReviews);
+
   // ---------------- tabs
   document.querySelectorAll("[data-tab]").forEach(function (tab) {
     tab.addEventListener("click", function () {
@@ -495,6 +551,8 @@ export const ADMIN_JS = `
       document.getElementById("stock-view").hidden = name !== "stock";
       document.getElementById("promos-view").hidden = name !== "promos";
       document.getElementById("paypal-view").hidden = name !== "paypal";
+      document.getElementById("reviews-view").hidden = name !== "reviews";
+      if (name === "reviews" && !reviewsLoaded) loadReviews();
       if (name === "paypal" && !rateLoaded) loadRate();
       if (name === "stock" && !stockLoaded) loadStock();
       if (name === "promos" && !promosLoaded) loadPromos();

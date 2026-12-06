@@ -1,5 +1,6 @@
 ---
 import { breadcrumbJsonLd, productGroupJsonLd, serializeJsonLd, videoJsonLd } from "@platform/seo";
+import { REVIEWS_SLOT } from "../lib/reviews.ts";
 import type { VariesBy } from "@platform/seo";
 import Base from "../layouts/Base.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
@@ -238,6 +239,8 @@ const wa = whatsappUrl(orderText);
       </div>
     </div>
   </div>
+  {/* Approved customer reviews, written in by the site Worker (lib/reviews.ts, ADR 0024); empty when there are none. */}
+  <Fragment set:html={REVIEWS_SLOT} />
   <section class="wrap style-group">
     <h2 class="section-title">{ar ? "قد يعجبك أيضًا" : "You may also like"}</h2>
     <div class="card-grid">

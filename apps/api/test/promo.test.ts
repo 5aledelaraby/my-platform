@@ -100,6 +100,13 @@ describe("promo codes in D1", () => {
     assert.equal(stored?.totals.discount, egp(20));
     const [p] = await repo.listPromos();
     assert.deepEqual({ used: p?.used, active: p?.active, amount: p?.amount }, { used: 2, active: true, amount: egp(20) });
+    // What the code brought: its orders and their totals, cancelled ones left out (one code per influencer).
+    const first = await repo.getOrder("V-1009-AAAA1");
+    assert.deepEqual({ orders: p?.orders, sales: p?.sales }, { orders: 2, sales: 2 * first!.totals.total });
+    const second = await repo.getOrder("V-1009-AAAA2");
+    assert.equal(await repo.setStatus("V-1009-AAAA2", second!.status, "cancelled", second!.version, NOW.toISOString(), "change-1"), "ok");
+    const [after] = await repo.listPromos();
+    assert.deepEqual({ orders: after?.orders, sales: after?.sales }, { orders: 1, sales: first!.totals.total });
     assert.equal(await repo.setPromoActive("TWICE20", false), true);
     assert.equal((await repo.getPromo("TWICE20"))?.active, false);
     assert.equal(await repo.setPromoActive("NOPE", true), false);
