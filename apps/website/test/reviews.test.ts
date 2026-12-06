@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { serializeJsonLd } from "@platform/seo";
-import { REVIEWS_SLOT, readReviewData, withReviews } from "../src/lib/reviews.ts";
+import { REVIEWS_SHOWN_FIRST, REVIEWS_SLOT, readReviewData, withReviews } from "../src/lib/reviews.ts";
 
 const ld = serializeJsonLd([
   { "@context": "https://schema.org", "@type": "ProductGroup", productGroupID: "wide-tie", hasVariant: [{ "@type": "Product", sku: "wide-tie-black" }, { url: "https://vicuna-eg.com/x/" }] },
@@ -26,6 +26,18 @@ describe("reviews on a belt's page", () => {
     assert.ok(out.includes("منى &lt;b&gt;"));
     assert.ok(!out.includes("<script>alert(1)"));
     assert.match(withReviews(page, data, "en"), /Customer reviews/);
+  });
+
+  it("shows the first five at once and the rest behind a show-more button, which only appears when there are more", () => {
+    assert.equal(REVIEWS_SHOWN_FIRST, 5);
+    assert.ok(!withReviews(page, data, "ar").includes("reviews-more"), "two reviews: no button");
+    const many = { count: 7, average: 5, reviews: Array.from({ length: 7 }, (_, i) => ({ name: `N${i}`, rating: 5, body: `Review number ${i}`, date: "2026-12-06" })) };
+    const out = withReviews(page, many, "ar");
+    const [before, after] = out.split('<details class="reviews-more">');
+    assert.equal((before!.match(/<li>/g) ?? []).length, 5);
+    assert.equal((after!.match(/<li>/g) ?? []).length, 2);
+    assert.match(after!, /عرض تقييمات أكتر/);
+    assert.match(withReviews(page, many, "en"), /Show more reviews/);
   });
 
   it("puts the count, average and reviews on the page's own product in the JSON-LD, safely serialized", () => {

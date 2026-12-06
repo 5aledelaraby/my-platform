@@ -287,6 +287,10 @@ dialog.menu::backdrop { background: rgb(17 17 17 / .5); }
 .reviews-list p { margin: 0; }
 .reviews-list .review-body { margin-block: 8px; white-space: pre-line; max-width: 65ch; }
 .review-meta { color: var(--muted); font-size: 13px; }
+.reviews-more > summary { list-style: none; cursor: pointer; margin-top: 20px; }
+.reviews-more > summary::-webkit-details-marker { display: none; }
+.reviews-more[open] > summary { display: none; }
+.reviews-more > .reviews-list { margin-top: 16px; }
 @media (min-width: 900px) { .reviews-list { grid-template-columns: 1fr 1fr; column-gap: 48px; } }
 .section-title { margin-bottom: 24px; font-size: clamp(27px, 3.4vw, 40px); }
 @media (min-width: 900px) {

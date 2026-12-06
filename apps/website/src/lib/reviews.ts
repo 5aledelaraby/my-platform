@@ -48,26 +48,34 @@ function dateText(lang: Lang, iso: string): string {
 /** "تقييم واحد", "تقييمين", "3 تقييمات", "11 تقييم": the way Arabic counts. */
 const arCount = (n: number) => (n === 1 ? "تقييم واحد" : n === 2 ? "تقييمين" : n <= 10 ? `${n} تقييمات` : `${n} تقييم`);
 
-/** The reviews section, every customer word escaped. The average is written as a number, never rounded into stars. */
+/** Reviews shown before "Show more reviews" (owner, 2026-12-06: 20 reviews took about four phone screens). */
+export const REVIEWS_SHOWN_FIRST = 5;
+
+/**
+ * The reviews section, every customer word escaped. The average is written as a number, never rounded into stars. The
+ * first REVIEWS_SHOWN_FIRST reviews show at once; the rest wait behind a "Show more reviews" button (a plain <details>,
+ * no script), still in the page for search engines and screen readers.
+ */
 export function reviewsSection(data: ReviewData, lang: Lang): string {
   const ar = lang === "ar";
   const avg = data.average.toFixed(1);
   const summary = ar
     ? `${avg} من 5 · ${arCount(data.count)} من عميلات استلمن طلباتهن`
     : `${avg} out of 5 · ${data.count} ${data.count === 1 ? "review" : "reviews"} from customers who received their orders`;
-  const items = data.reviews
-    .map(
-      (r) =>
-        `<li><p class="review-stars" aria-label="${ar ? `${r.rating} من 5` : `${r.rating} out of 5`}">${stars(r.rating)}</p>` +
-        `<p class="review-body">${escapeHtml(r.body)}</p>` +
-        `<p class="review-meta">${escapeHtml(r.name)} · ${escapeHtml(dateText(lang, r.date))}</p></li>`,
-    )
-    .join("");
+  const item = (r: ReviewData["reviews"][number]) =>
+    `<li><p class="review-stars" aria-label="${ar ? `${r.rating} من 5` : `${r.rating} out of 5`}">${stars(r.rating)}</p>` +
+    `<p class="review-body">${escapeHtml(r.body)}</p>` +
+    `<p class="review-meta">${escapeHtml(r.name)} · ${escapeHtml(dateText(lang, r.date))}</p></li>`;
+  const first = data.reviews.slice(0, REVIEWS_SHOWN_FIRST).map(item).join("");
+  const rest = data.reviews.slice(REVIEWS_SHOWN_FIRST).map(item).join("");
+  const more = rest
+    ? `<details class="reviews-more"><summary class="btn btn-white">${ar ? "عرض تقييمات أكتر" : "Show more reviews"}</summary><ul class="reviews-list">${rest}</ul></details>`
+    : "";
   return (
     `<section class="wrap product-reviews" aria-labelledby="reviews-title">` +
     `<h2 id="reviews-title" class="section-title">${ar ? "آراء العميلات" : "Customer reviews"}</h2>` +
     `<p class="reviews-summary"><span class="review-stars" aria-hidden="true">★</span> ${summary}</p>` +
-    `<ul class="reviews-list">${items}</ul></section>`
+    `<ul class="reviews-list">${first}</ul>${more}</section>`
   );
 }
 
