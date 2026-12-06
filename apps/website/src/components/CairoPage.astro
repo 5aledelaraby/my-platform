@@ -2,7 +2,7 @@
 // The Cairo and Giza page (lib/cairo.ts, ADR 0022): how to get a belt in Cairo and Giza (delivery, express, pickup in
 // Nasr City, natural leather made to measure), the districts we deliver to, the designs, and the city's questions.
 // Calm text layout, like the wholesale and About pages; no new styles.
-import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@platform/seo";
+import { EVERY_DAY, breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd, storeJsonLd } from "@platform/seo";
 import Base from "../layouts/Base.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import Icon from "./ui/Icon.astro";
@@ -26,6 +26,16 @@ const designs = styles.map((s) => {
   return { href: beltsUrl(lang, s.id), name, src: thumbOf(cover), srcset: srcsetOf(cover) };
 });
 const jsonLd = serializeJsonLd([
+  // The shop (owner, 2026-12-06): the office in Nasr City, open every day (site.shopHours).
+  storeJsonLd({
+    type: "ClothingStore",
+    name: ar ? site.nameAr : site.nameEn,
+    url,
+    telephone: `+${site.whatsappInternational}`,
+    address: site.addressParts,
+    hours: [{ days: EVERY_DAY, opens: site.shopHours.opens, closes: site.shopHours.closes }],
+    parent: { name: site.nameEn, url: `${site.url}/` },
+  }),
   faqPageJsonLd(t.faq.map((f) => ({ question: f.q, answer: f.a })), url),
   breadcrumbJsonLd([
     { name: crumbs[0]!.name, url: `${site.url}${crumbs[0]!.href}` },

@@ -19,6 +19,11 @@ export const site = {
   taxNumber: "704-112-639",
   addressAr: "21 شارع عباس العقاد، مدينة نصر، القاهرة 11371",
   addressEn: "21 Abbas El Akkad street, Nasr City, Cairo 11371, Egypt",
+  /**
+   * The shop's regular hours (owner, 2026-12-06: every day, 9 am to 10 pm), Cairo time: shown wherever the shop is
+   * named and in the Cairo page's Store data. Keep in step with the Google Business Profile.
+   */
+  shopHours: { opens: "09:00", closes: "22:00", ar: "يوميًا من 9 صباحًا حتى 10 مساءً", en: "every day, 9 am to 10 pm" },
   /** The same address split for structured data (Organization). Keep in step with addressAr/addressEn. */
   addressParts: { streetAddress: "21 Abbas El Akkad street", addressLocality: "Nasr City", addressRegion: "Cairo", postalCode: "11371", addressCountry: "EG" },
   refundDays: 7,

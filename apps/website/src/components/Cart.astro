@@ -58,7 +58,7 @@ const govs = ar ? GOVERNORATES : GOVERNORATES_EN;
       <label class="radio"><input type="radio" name="shippingMethod" value="express" /> {ar ? "سريع" : "Express"} ({formatEgp(SHIPPING.express)} {cur})</label>
       <label class="radio"><input type="radio" name="shippingMethod" value="pickup" /> {ar ? "استلام من محلنا في مدينة نصر (مجاني)" : "Pick up from our shop in Nasr City (free)"}</label>
       <small class="muted" data-express-only hidden>{ar ? "يوصل تاني يوم من تأكيد الطلب في أغلب مناطق القاهرة والجيزة، وفي باقي المحافظات بميعاد نتفق عليه." : "Arrives the day after we confirm the order in most areas of Cairo and Giza; elsewhere on a date we agree with you."}</small>
-      <small class="muted" data-pickup-only hidden>{ar ? `من ${site.addressAr}. هنكلمك لما طلبك يجهز.` : `From ${site.addressEn}. We will call you when your order is ready.`}</small>
+      <small class="muted" data-pickup-only hidden>{ar ? `من ${site.addressAr}، ${site.shopHours.ar}. هنكلمك لما طلبك يجهز.` : `From ${site.addressEn}, ${site.shopHours.en}. We will call you when your order is ready.`}</small>
     </fieldset>
     <fieldset>
       <legend>{ar ? "الدفع" : "Payment"}</legend>

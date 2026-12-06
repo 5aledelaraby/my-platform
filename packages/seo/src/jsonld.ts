@@ -116,6 +116,43 @@ function returnPolicyJsonLd(p: { country: string; days: number; freeReturn: bool
   };
 }
 
+export type DayOfWeek = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
+export const EVERY_DAY: readonly DayOfWeek[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+export interface StoreInput {
+  /** The most specific type that fits (Google's local business guide): "ClothingStore" for clothes and accessories. */
+  type?: "Store" | "ClothingStore";
+  name: string;
+  /** The page about this shop. */
+  url: string;
+  telephone?: string;
+  address: PostalAddressInput;
+  /** Regular hours in local time, 24-hour "HH:MM". */
+  hours: readonly { days: readonly DayOfWeek[]; opens: string; closes: string }[];
+  /** The brand the shop belongs to (the site's own Organization). */
+  parent?: { name: string; url: string };
+}
+
+/** A physical shop (Google's local business markup): where it is and its regular opening hours. No ratings. */
+export function storeJsonLd(input: StoreInput): JsonLd {
+  for (const h of input.hours) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h.opens) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(h.closes)) {
+      throw new Error(`storeJsonLd: opening hours must be "HH:MM", got ${h.opens}-${h.closes}`);
+    }
+    if (h.days.length === 0) throw new Error("storeJsonLd: opening hours need at least one day");
+  }
+  return {
+    "@context": "https://schema.org",
+    "@type": input.type ?? "Store",
+    name: input.name,
+    url: input.url,
+    ...(input.telephone ? { telephone: input.telephone } : {}),
+    address: { "@type": "PostalAddress", ...input.address },
+    openingHoursSpecification: input.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: [...h.days], opens: h.opens, closes: h.closes })),
+    ...(input.parent ? { parentOrganization: { "@type": "Organization", name: input.parent.name, url: input.parent.url } } : {}),
+  };
+}
+
 export interface WebSiteInput {
   name: string;
   url: string;

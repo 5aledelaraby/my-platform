@@ -13,6 +13,8 @@ import {
   robotsDirective,
   serializeJsonLd,
   serviceJsonLd,
+  storeJsonLd,
+  EVERY_DAY,
   videoJsonLd,
   websiteJsonLd,
   withoutListed,
@@ -249,6 +251,34 @@ describe("faqPageJsonLd", () => {
       url: "https://vicuna-eg.com/faq/",
       mainEntity: [{ "@type": "Question", name: "Q?", acceptedAnswer: { "@type": "Answer", text: "A." } }],
     });
+  });
+});
+
+describe("storeJsonLd", () => {
+  const address = { streetAddress: "21 Abbas El Akkad street", addressLocality: "Nasr City", addressCountry: "EG" };
+  it("gives the shop's address and its regular hours, every day as one entry", () => {
+    const data = storeJsonLd({
+      type: "ClothingStore",
+      name: "Vicuna",
+      url: "https://vicuna-eg.com/cairo/",
+      telephone: "+201221988192",
+      address,
+      hours: [{ days: EVERY_DAY, opens: "09:00", closes: "22:00" }],
+      parent: { name: "Vicuna", url: "https://vicuna-eg.com/" },
+    });
+    assert.equal(data["@type"], "ClothingStore");
+    assert.deepEqual(data["address"], { "@type": "PostalAddress", ...address });
+    assert.deepEqual(data["openingHoursSpecification"], [
+      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "09:00", closes: "22:00" },
+    ]);
+    assert.deepEqual(data["parentOrganization"], { "@type": "Organization", name: "Vicuna", url: "https://vicuna-eg.com/" });
+    assert.equal("aggregateRating" in data, false);
+  });
+  it("refuses hours that are not 24-hour HH:MM, or no day", () => {
+    assert.throws(() => storeJsonLd({ name: "V", url: "u", address, hours: [{ days: EVERY_DAY, opens: "9 am", closes: "22:00" }] }));
+    assert.throws(() => storeJsonLd({ name: "V", url: "u", address, hours: [{ days: EVERY_DAY, opens: "09:00", closes: "24:00" }] }));
+    assert.throws(() => storeJsonLd({ name: "V", url: "u", address, hours: [{ days: [], opens: "09:00", closes: "22:00" }] }));
+    assert.equal(storeJsonLd({ name: "V", url: "u", address, hours: [] })["@type"], "Store");
   });
 });
 

@@ -425,7 +425,7 @@ dialog.cart::backdrop { background: rgb(17 17 17 / .5); }
 .cc-body .btn { margin-top: 10px; }
 .contact-company { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
 .contact-company h2 { margin-bottom: 6px; font-size: 15px; }
-.contact-company address { color: var(--muted); font-style: normal; }
+.contact-company address, .contact-company p { color: var(--muted); font-style: normal; margin: 0; }
 .faq-page h1 { text-align: center; }
 .faq-group { color: var(--muted); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
 .faq details { border-bottom: 1px solid var(--line); }

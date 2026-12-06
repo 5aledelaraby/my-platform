@@ -60,7 +60,7 @@ export const cairo: Record<Lang, CairoText> = {
     ways: [
       { t: "توصيل سريع تاني يوم", d: `بـ ${fee(SHIPPING.express)} جنيه: يوصلك تاني يوم من تأكيد الطلب في كل المناطق اللي تحت.` },
       { t: "توصيل عادي لحد البيت", d: `لكل مناطق القاهرة والجيزة خلال ${d} أيام عمل من تأكيد الطلب. الشحن ${fee(SHIPPING.standard)} جنيه، ومجاني للطلبات من ${fee(SHIPPING.freeOver)} جنيه.` },
-      { t: "محلنا في مدينة نصر", d: `${site.addressAr}. تعالي شوفي الأحزمة واشتري، أو اطلبي من الموقع واختاري الاستلام من المحل مجانًا، ونكلمك لما طلبك يجهز.` },
+      { t: "محلنا في مدينة نصر", d: `${site.addressAr}، مفتوح ${site.shopHours.ar}. تعالي شوفي الأحزمة واشتري، أو اطلبي من الموقع واختاري الاستلام من المحل مجانًا، ونكلمك لما طلبك يجهز.` },
       { t: "تفصيل جلد طبيعي على مقاسك", d: "تقابلك واحدة من فريق فيكونا في القاهرة أو الجيزة، تاخد مقاسك وتوريكي الجلود، ونتفق على التصميم والسعر قبل ما نبدأ." },
     ],
     areasTitle: "التوصيل تاني يوم للمناطق دي",
@@ -70,7 +70,7 @@ export const cairo: Record<Lang, CairoText> = {
     designsTitle: "تصميمات أحزمة الوسط",
     faqTitle: "أسئلة أهل القاهرة والجيزة",
     faq: [
-      { q: "عندكم محل في القاهرة؟", a: `أيوه، محلنا في ${site.addressAr}. تقدري تيجي تشوفي الأحزمة وتشتري، أو تطلبي من الموقع ونوصّلك لحد البيت.` },
+      { q: "عندكم محل في القاهرة؟", a: `أيوه، محلنا في ${site.addressAr}، مفتوح ${site.shopHours.ar}. تقدري تيجي تشوفي الأحزمة وتشتري، أو تطلبي من الموقع ونوصّلك لحد البيت.` },
       { q: "التوصيل للتجمع أو الشيخ زايد بياخد قد إيه؟", a: `بالتوصيل السريع (${fee(SHIPPING.express)} جنيه) يوصلك تاني يوم من تأكيد الطلب، وبالشحن العادي خلال ${d} أيام عمل.` },
       { q: "الدفع إزاي؟", a: "كاش عند الاستلام، أو بالكارت أو PayPal على الموقع." },
       { q: "لو الحزام مناسبنيش؟", a: `تقدري ترجعيه خلال ${site.returnDays} يوم من الاستلام.` },
@@ -90,7 +90,7 @@ export const cairo: Record<Lang, CairoText> = {
     ways: [
       { t: "Next-day express delivery", d: `EGP ${fee(SHIPPING.express)}: it arrives the day after we confirm the order, in every area listed below.` },
       { t: "Standard delivery to your door", d: `To every area of Cairo and Giza within ${d} working days of confirming the order. Delivery is EGP ${fee(SHIPPING.standard)}, free on orders of EGP ${fee(SHIPPING.freeOver)} or more.` },
-      { t: "Our shop in Nasr City", d: `${site.addressEn}. Come and see the belts and buy, or order on the website and choose free pickup from the shop; we call you when your order is ready.` },
+      { t: "Our shop in Nasr City", d: `${site.addressEn}, open ${site.shopHours.en}. Come and see the belts and buy, or order on the website and choose free pickup from the shop; we call you when your order is ready.` },
       { t: "Natural leather made to your size", d: "A member of the Vicuna team meets you in Cairo or Giza, takes your measurements and shows you the leathers, and we agree on the design and price before we start." },
     ],
     areasTitle: "Next-day delivery to these areas",
@@ -100,7 +100,7 @@ export const cairo: Record<Lang, CairoText> = {
     designsTitle: "Waist belt designs",
     faqTitle: "Questions from Cairo and Giza",
     faq: [
-      { q: "Do you have a shop in Cairo?", a: `Yes, our shop is at ${site.addressEn}. Come and see the belts and buy there, or order on the website and we deliver to your door.` },
+      { q: "Do you have a shop in Cairo?", a: `Yes, our shop is at ${site.addressEn}, open ${site.shopHours.en}. Come and see the belts and buy there, or order on the website and we deliver to your door.` },
       { q: "How long does delivery to New Cairo or Sheikh Zayed take?", a: `With express delivery (EGP ${fee(SHIPPING.express)}) it arrives the day after we confirm the order; with standard delivery, within ${d} working days.` },
       { q: "How can I pay?", a: "Cash on delivery, or by card or PayPal on the website." },
       { q: "What if the belt does not suit me?", a: `You can return it within ${site.returnDays} days of receiving it.` },

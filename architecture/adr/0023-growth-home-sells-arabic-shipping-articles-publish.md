@@ -12,8 +12,9 @@ Status: accepted (owner, 2026-12-06, from a list of suggestions "so I am not res
 - **Delivery promises**: a next-day promise for Cairo only once the owner confirms it. Confirmed the same day: express
   (`SHIPPING.express`) arrives the day after the order is confirmed, with no cut-off time, in the Cairo and Giza
   districts in `AREAS` (`lib/cairo.ts`, with Haram, Mokattam and Agouza); elsewhere express stays on an agreed date.
-- **The shop**: the office in Nasr City (`site.addressAr`/`addressEn`) is the shop, open on fixed hours: customers buy
-  there, collect orders free and hand in returns.
+- **The shop**: the office in Nasr City (`site.addressAr`/`addressEn`) is the shop, open every day from 9 am to 10 pm
+  (`site.shopHours`): customers buy there, collect orders free and hand in returns. The Cairo pages describe it as a
+  `ClothingStore` with its address and hours (`storeJsonLd` in `@platform/seo`).
 - **Natural leather**: ready-made natural leather belts may be sold as their own products once the owner supplies real
   ones; only those products say natural leather.
 - **Verified reviews**: built separately (ADR 0024).
