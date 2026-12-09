@@ -35,7 +35,7 @@ export function llmsText(guidesList: readonly Guide[]): string {
     "",
     `> ${site.descriptionEn}`,
     "",
-    `Vicuna sells women's waist belts online in Egypt, in Arabic and English. The belts in the shop are PU leather (the lace design is lace on a PU leather lining); genuine leather belts are made to measure on request: [${naturalLeather.en.name}](${u(beltsUrl("en", NATURAL_LEATHER_ID))}), in Cairo and Giza.`,
+    `Vicuna sells women's waist belts online in Egypt, in Arabic and English. The belts in the shop are vegan leather (the lace design is lace on a vegan leather lining); genuine leather belts are made to measure on request: [${naturalLeather.en.name}](${u(beltsUrl("en", NATURAL_LEATHER_ID))}), in Cairo and Giza.`,
     "",
     `- Delivery to every governorate in Egypt within ${site.deliveryDays} working days. Standard shipping ${formatEgp(SHIPPING.standard)} EGP, express ${formatEgp(SHIPPING.express)} EGP, free standard shipping from ${formatEgp(SHIPPING.freeOver)} EGP. Express arrives the day after the order is confirmed in most areas of Cairo and Giza. Shop and free pickup: ${site.addressEn}, open ${site.shopHours.en}.`,
     "- Payment: cash on delivery, or online by card or PayPal.",

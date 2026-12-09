@@ -41,8 +41,8 @@ const info = productRows(lang, product);
 const seoName = searchName(lang, product);
 const title = productTitle(lang, product);
 const description = ar
-  ? `${seoName} من فيكونا، جلد PU مستورد، بسعر ${priceOfProduct(product)} جنيه. ضمان سنة، واسترجاع مجاني خلال ${site.returnDays} يومًا، وتوصيل لكل مصر خلال ${site.deliveryDays} أيام عمل.`
-  : `${name} waist belt by Vicuna in imported PU leather, ${priceOfProduct(product)} EGP. One-year warranty, free ${site.returnDays}-day returns, delivery across Egypt in ${site.deliveryDays} working days.`;
+  ? `${seoName} من فيكونا، جلد مستورد، بسعر ${priceOfProduct(product)} جنيه. ضمان سنة، واسترجاع مجاني خلال ${site.returnDays} يومًا، وتوصيل لكل مصر خلال ${site.deliveryDays} أيام عمل.`
+  : `${name} waist belt by Vicuna in imported vegan leather, ${priceOfProduct(product)} EGP. One-year warranty, free ${site.returnDays}-day returns, delivery across Egypt in ${site.deliveryDays} working days.`;
 // The belt photo's alt names the kind of product too (image search), and changes with the colour.
 const photoAlt = (n: string) => (ar ? `حزام وسط ${n}` : `${n} waist belt`);
 const url = `${site.url}${beltsUrl(lang, product.id)}`;
@@ -74,8 +74,8 @@ const jsonLd = serializeJsonLd([
     groupId: product.style,
     brand: "Vicuna",
     variesBy,
-    // As the design text says: lace is embroidered on a PU leather lining; every other design is PU leather.
-    material: product.style === "lace" ? (ar ? "دانتيل على بطانة من جلد PU" : "Lace on a PU leather lining") : ar ? "جلد PU" : "PU leather",
+    // As the design text says: lace is embroidered on a vegan leather lining; every other design is vegan leather.
+    material: product.style === "lace" ? (ar ? "دانتيل على بطانة من جلد" : "Lace on a vegan leather lining") : ar ? "جلد" : "Vegan leather",
     // The same audience and category as the Merchant Center feed (lib/feed.ts).
     audience: { gender: "female", adult: true },
     category: "Clothing & Accessories > Accessories > Belts",

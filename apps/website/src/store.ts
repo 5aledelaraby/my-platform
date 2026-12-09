@@ -7,28 +7,28 @@ import type { Lang } from "./site.ts";
 const styleEn: Record<string, { name: string; headline: string; intro: string }> = {
   lace: {
     name: "Lace",
-    headline: "Lace PU leather belt",
-    intro: "Embroidered lace on a PU leather lining, with a thin tie.",
+    headline: "Lace vegan leather belt",
+    intro: "Embroidered lace on a vegan leather lining, with a thin tie.",
   },
   "wide-tie": {
     name: "Wide Tie",
     headline: "Wide self-tie waist belt with wide ties",
-    intro: "A wide, soft stretch PU leather belt with wide ties that wrap the waist. Tie it your way: a bow, a knot or a twist.",
+    intro: "A wide, soft stretch vegan leather belt with wide ties that wrap the waist. Tie it your way: a bow, a knot or a twist.",
   },
   "thin-tie": {
     name: "Thin Tie",
     headline: "Wide waist belt with an adjustable thin tie",
-    intro: "A wide PU leather belt with a thin tie that adjusts to your waist. Plain or croc print.",
+    intro: "A wide vegan leather belt with a thin tie that adjusts to your waist. Plain or croc print.",
   },
   ruffle: {
     name: "Ruffle",
-    headline: "Ruffle PU leather belt",
+    headline: "Ruffle vegan leather belt",
     intro: "A belt with ruffles above and below and a tie in the middle. The elastic inside fits it exactly to your waist.",
   },
   pattern: {
     name: "Signature Pattern",
     headline: "Wide waist belt with a signature pattern",
-    intro: "A wide PU leather belt with a raised pattern and a thin tie that adjusts to your waist.",
+    intro: "A wide vegan leather belt with a raised pattern and a thin tie that adjusts to your waist.",
   },
 };
 

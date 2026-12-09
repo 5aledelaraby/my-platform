@@ -1,5 +1,5 @@
 // /llms-full.txt (lib/llms-full.ts): built from the site's own data, so it must list every belt with its real price
-// and link, the whole FAQ, and keep the brand rules (PU leather for the ready-made belts).
+// and link, the whole FAQ, and keep the brand rules (Vegan leather for the ready-made belts).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { faqGroups } from "../src/lib/faq.ts";
@@ -20,8 +20,8 @@ describe("llms-full.txt", () => {
   it("carries the whole FAQ in both languages", () => {
     for (const lang of ["en", "ar"] as const) for (const g of faqGroups(lang)) for (const f of g.items) assert.ok(text.includes(f.a), f.q);
   });
-  it("says the ready-made belts are PU leather", () => {
-    assert.match(text, /imported PU leather/);
-    assert.match(text, /جلد PU مستورد/);
+  it("says the ready-made belts are vegan leather", () => {
+    assert.match(text, /imported vegan leather/);
+    assert.match(text, /جلد مستورد/);
   });
 });

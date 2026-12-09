@@ -44,7 +44,7 @@ describe("Cairo and Giza page", () => {
     }
   });
 
-  it("promises only what the business does: the shop at the office address, next-day express, no same-day delivery, PU leather for the ready-made belts", () => {
+  it("promises only what the business does: the shop at the office address, next-day express, no same-day delivery, vegan leather for the ready-made belts", () => {
     for (const lang of ["ar", "en"] as const) {
       const text = all(lang);
       assert.doesNotMatch(text, /24 ساعة|نفس اليوم|same[- ]day|24 hours|within a day/i);
@@ -53,7 +53,7 @@ describe("Cairo and Giza page", () => {
     assert.ok(cairo.en.faq[0]!.a.includes(site.addressEn));
     assert.match(cairo.ar.ways[0]!.d, /تاني يوم/);
     assert.match(cairo.en.ways[0]!.d, /the day after/);
-    assert.match(cairo.ar.faq.at(-1)!.a, /جلد PU/);
-    assert.match(cairo.en.faq.at(-1)!.a, /PU leather/);
+    assert.match(cairo.ar.faq.at(-1)!.a, /جلد/);
+    assert.match(cairo.en.faq.at(-1)!.a, /vegan leather/);
   });
 });

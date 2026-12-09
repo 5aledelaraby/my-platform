@@ -32,7 +32,7 @@ A **shaper**, or "waist trainer", is something else entirely: it is worn under t
 - **Comfort:** a soft wide belt lets you sit and move normally all day, with no boning pressing on you.
 - **Variety:** the same wide belt ties in a big bow, a hidden knot for a neat, corset-like front, or a wrap with long ends.
 
-Vicuna belts are not boned corsets; they are wide waist belts in imported PU leather that give you the same defined waist, comfortably.
+Vicuna belts are not boned corsets; they are wide waist belts in imported vegan leather that give you the same defined waist, comfortably.
 
 ## How to get the corset look with a wide waist belt
 
@@ -48,7 +48,7 @@ Vicuna belts are not boned corsets; they are wide waist belts in imported PU lea
 - **Black:** the colour that shows the corset shape most clearly, especially over light colours. Try the [black signature pattern belt](/collections/vicuna-belts/pattern-black/) over a cream dress, or the [black wide tie belt](/collections/vicuna-belts/wide-tie-black/).
 - **White:** clean and smart over black and dark colours, or white on white for quiet occasions. See the [white wide tie belt](/collections/vicuna-belts/wide-tie-white/).
 - **Brown:** warm and classic with beige, cream and olive. The [brown signature pattern belt](/collections/vicuna-belts/pattern-brown/) gives the same feel in a softer way.
-- **Lace:** for a romantic corset look, the [white lace belt](/collections/vicuna-belts/lace-white/) is embroidered lace on a PU leather lining, closed with a satin bow.
+- **Lace:** for a romantic corset look, the [white lace belt](/collections/vicuna-belts/lace-white/) is embroidered lace on a vegan leather lining, closed with a satin bow.
 
 ## A corset belt over an evening dress
 

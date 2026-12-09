@@ -33,7 +33,7 @@ export const wholesale: Record<Lang, WholesaleText> = {
     name: "الجملة",
     h1: "أحزمة وسط حريمي بالجملة",
     title: "أحزمة حريمي جملة | اكسسوارات حريمي بسعر الجملة | فيكونا",
-    description: "أحزمة وسط حريمي بالجملة لمحلات الإكسسوارات والبوتيكات والبيع أونلاين: خمسة تصميمات بألوان كثيرة من جلد PU مستورد، ومقاسات خاصة حسب الطلب. اطلبوا أسعار الجملة.",
+    description: "أحزمة وسط حريمي بالجملة لمحلات الإكسسوارات والبوتيكات والبيع أونلاين: خمسة تصميمات بألوان كثيرة من جلد مستورد، ومقاسات خاصة حسب الطلب. اطلبوا أسعار الجملة.",
     lead: "نبيع أحزمة الخصر بالجملة لمحلات الإكسسوارات الحريمي والبوتيكات ومحلات الفساتين والسواريه، وللبيع أونلاين. راسلونا بالتصميمات والألوان والكميات، ونرد عليكم بأسعار الجملة.",
     whyTitle: "لماذا فيكونا",
     why: [
@@ -58,7 +58,7 @@ export const wholesale: Record<Lang, WholesaleText> = {
     name: "Wholesale",
     h1: "Wholesale women's waist belts",
     title: "Wholesale women's belts and accessories in Egypt | Vicuna",
-    description: "Wholesale women's waist belts for accessory shops, boutiques and online sellers: five designs in many colours, imported PU leather, custom sizes on request.",
+    description: "Wholesale women's waist belts for accessory shops, boutiques and online sellers: five designs in many colours, imported vegan leather, custom sizes on request.",
     lead: "We sell our waist belts wholesale to women's accessory shops, boutiques, dress and evening wear shops, and online sellers. Send us the designs, colours and quantities, and we reply with our wholesale prices.",
     whyTitle: "Why Vicuna",
     why: [

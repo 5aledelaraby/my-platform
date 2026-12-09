@@ -50,10 +50,10 @@ export const site = {
   /** Every name the brand is searched by (structured data alternateName, so Google ties them to this site). */
   brandNames: ["Vicuna", "Vicuna Designs", "فيكونا", "فيكونا ديزاينز"],
   /** One plain sentence on what Vicuna is, for the brand's structured data on the home pages (search engines, AI answers). */
-  // Owner (2026-11-16): no "Egyptian brand" wording; genuine and PU leather belts; Vicuna imports its leathers, and its belts are made in Egypt or
-  // abroad (some are bought ready-made from importers). The belts in the store stay PU leather in their own data.
-  descriptionEn: "Vicuna is a women's fashion accessories brand specializing in waist belts in genuine leather and PU leather. We import our leathers ourselves, choosing high-quality materials made to international standards, and our belts are made in Egypt and abroad.",
-  descriptionAr: "فيكونا براند للإكسسوارات الحريمي، متخصص في أحزمة الخصر من الجلد الطبيعي وجلد PU. نستورد جلودنا بأنفسنا ونختارها من خامات عالية الجودة بمعايير عالمية، وتُصنع أحزمتنا في مصر وخارجها.",
+  // Owner (2026-11-16): no "Egyptian brand" wording; genuine and vegan leather belts; Vicuna imports its leathers, and its belts are made in Egypt or
+  // abroad (some are bought ready-made from importers). The belts in the store stay vegan leather in their own data.
+  descriptionEn: "Vicuna is a women's fashion accessories brand specializing in waist belts in genuine leather and vegan leather. We import our leathers ourselves, choosing high-quality materials made to international standards, and our belts are made in Egypt and abroad.",
+  descriptionAr: "فيكونا براند للإكسسوارات الحريمي، متخصص في أحزمة الخصر من الجلد الطبيعي والجلد الصناعي. نستورد جلودنا بأنفسنا ونختارها من خامات عالية الجودة بمعايير عالمية، وتُصنع أحزمتنا في مصر وخارجها.",
   social: [
     { label: "TikTok", href: "https://www.tiktok.com/@elaraby_khaled" },
     // The profiles' final addresses: the old forms redirect (Snapchat /add/... -> /@..., Instagram adds the slash),

@@ -44,8 +44,8 @@ describe("natural leather page", () => {
       assert.doesNotMatch(text, /\d/, "no price, size or delivery time is typed here");
       assert.doesNotMatch(text, /جنيه|EGP|ضمان|warranty/i);
     }
-    // The ready-made belts stay PU leather on this page too.
-    assert.match(naturalLeather.ar.compare, /جلد PU/);
-    assert.match(naturalLeather.en.compare, /PU leather/);
+    // The ready-made belts stay vegan leather on this page too.
+    assert.match(naturalLeather.ar.compare, /جلد/);
+    assert.match(naturalLeather.en.compare, /vegan leather/);
   });
 });

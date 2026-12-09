@@ -34,15 +34,15 @@ const DESIGN_LINES: Readonly<Record<string, Record<Lang, { feature: string; wear
 const WORDS: Record<Lang, { croc: string; material: string; lining: string; craft: string; and: (a: string, b: string) => string }> = {
   en: {
     croc: "Croc print with a raised texture",
-    material: "Imported PU leather",
-    lining: "Imported PU leather lining",
+    material: "Imported vegan leather",
+    lining: "Imported vegan leather lining",
     craft: "Laser-cut and sewn by hand",
     and: (a, b) => `${a} and ${b}`,
   },
   ar: {
     croc: "نقشة كروكو بملمس بارز",
-    material: "جلد PU مستورد",
-    lining: "بطانة من جلد PU مستورد",
+    material: "جلد مستورد",
+    lining: "بطانة من جلد مستورد",
     craft: "قصّ بالليزر وخياطة يدوية",
     and: (a, b) => `${a} و${b}`,
   },

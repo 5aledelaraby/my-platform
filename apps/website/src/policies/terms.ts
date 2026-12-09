@@ -17,7 +17,7 @@ export const termsEn: PolicyDoc = {
 <p>Vicuna is run by <b>${site.legalNameEn}</b>, a ${site.legalFormEn}, commercial register no. ${site.commercialRegister}${site.taxNumber ? `, tax registration no. ${site.taxNumber}` : ""}, ${site.addressEn}.</p>
 
 <h2>2. Our products</h2>
-<p>Our waist belts are made of imported PU leather, or lace depending on the design. Natural leather belts are made to measure on request only, in Cairo and Giza, with the price and size agreed before we start.</p>
+<p>Our waist belts are made of imported vegan leather, or lace depending on the design. Natural leather belts are made to measure on request only, in Cairo and Giza, with the price and size agreed before we start.</p>
 <p>Photos, colours and details are shown as accurately as possible. Slight differences may occur because of lighting or screen settings.</p>
 
 <h2>3. Orders</h2>

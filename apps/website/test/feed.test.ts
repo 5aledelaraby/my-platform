@@ -74,7 +74,7 @@ describe("catalog feed", () => {
         for (const h of hs) {
           assert.ok(h.length >= 1 && h.length <= 150, `${lang} ${p.id}: "${h}" is 1 to 150 characters`);
           assert.ok(!h.includes(","), `${lang} ${p.id}: "${h}" has no comma (a comma separates two highlights)`);
-          assert.ok(!h.includes("جلد طبيعي") && !/genuine|natural leather/i.test(h), `${lang} ${p.id}: regular belts are PU leather`);
+          assert.ok(!h.includes("جلد طبيعي") && !/genuine|natural leather/i.test(h), `${lang} ${p.id}: regular belts are vegan leather`);
           assert.equal(/[\u0600-\u06FF]/.test(h), lang === "ar", `${lang} ${p.id}: "${h}" is in the feed's language`);
         }
         for (const d of detailsOf(lang, p)) {
@@ -162,15 +162,15 @@ describe("catalog feed", () => {
     });
 
     it("writes the title, description, colour, type and material in Arabic, as the brand rules say", () => {
-      assert.equal(arRows.find((r) => r[0] === "thin-tie-red")?.[arCol("title")], "حزام خصر رباط رفيع أحمر من جلد PU");
-      assert.equal(arRows.find((r) => r[0] === "lace-white")?.[arCol("title")], "حزام خصر دانتيل أبيض من جلد PU");
+      assert.equal(arRows.find((r) => r[0] === "thin-tie-red")?.[arCol("title")], "حزام خصر رباط رفيع أحمر من جلد");
+      assert.equal(arRows.find((r) => r[0] === "lace-white")?.[arCol("title")], "حزام خصر دانتيل أبيض من جلد");
       for (const r of arRows) {
         for (const name of ["title", "description", "color", "product_type", "material"] as const) {
           assert.match(r[arCol(name)]!, /[\u0600-\u06FF]/, `${r[0]} ${name} is Arabic`);
         }
         assert.ok(r[arCol("title")]!.startsWith("حزام خصر "), r[0]);
         assert.ok(r[arCol("product_type")]!.startsWith("إكسسوارات حريمي > أحزمة الخصر > "), r[0]);
-        assert.ok(!r.join(" ").includes("جلد طبيعي"), `${r[0]}: regular belts are PU leather`);
+        assert.ok(!r.join(" ").includes("جلد طبيعي"), `${r[0]}: regular belts are vegan leather`);
       }
     });
 

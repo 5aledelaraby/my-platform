@@ -21,7 +21,7 @@ A **wide waist belt** is one of the easiest accessories to change an outfit with
 
 ## What is a wide tie waist belt?
 
-It is a wide belt that sits at the front of your waist, with two ties that wrap around it and come back to tie at the front: in a bow, a knot or a wrap. It has no buckle and no holes, so it adjusts to your waist exactly. Vicuna's wide belts are made of imported PU leather, soft and light, so they sit at the waist without you feeling them.
+It is a wide belt that sits at the front of your waist, with two ties that wrap around it and come back to tie at the front: in a bow, a knot or a wrap. It has no buckle and no holes, so it adjusts to your waist exactly. Vicuna's wide belts are made of imported vegan leather, soft and light, so they sit at the waist without you feeling them.
 
 ## Wide tie or thin tie?
 
@@ -47,7 +47,7 @@ If you want a detail in the belt itself:
 
 - **Croc:** a raised texture that looks rich, and is lovely with velvet and dark fabrics.
 - **[Signature pattern](/collections/vicuna-belts/pattern/):** a wide belt with a raised pattern and a thin tie, in brown and black. Keep it on plain clothes so the pattern stands out.
-- **[Lace](/collections/vicuna-belts/lace/):** embroidered lace on a PU leather lining, delicate and right for light, pale dresses.
+- **[Lace](/collections/vicuna-belts/lace/):** embroidered lace on a vegan leather lining, delicate and right for light, pale dresses.
 - **[Ruffle](/collections/vicuna-belts/ruffle/):** ruffles above and below and a tie in the middle, with elastic inside that fits it to your waist exactly.
 
 ## The colour of a wide belt

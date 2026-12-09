@@ -27,7 +27,7 @@ const amounts = new Set([
   pounds(SHIPPING.freeOver),
 ]);
 const banned: [RegExp, string][] = [
-  [/جلد طبيعي|genuine leather|real leather|natural leather/i, "regular belts are PU leather (AGENTS.md); natural leather is only the bespoke service"],
+  [/جلد طبيعي|genuine leather|real leather|natural leather/i, "regular belts are vegan leather (AGENTS.md); natural leather is only the bespoke service"],
   [/إنستاباي|انستاباي|instapay/i, "InstaPay is no longer offered (2026-10-18): cash on delivery or PayPal"],
 ];
 

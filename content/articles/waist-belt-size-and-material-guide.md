@@ -3,7 +3,7 @@ lang: "en"
 translation: "waist-belt-size-material-guide"
 title: "Waist belts: a guide to sizes and materials"
 slug: "waist-belt-size-and-material-guide"
-description: "Waist belt sizes, how to measure for a custom size, the materials we use (plain PU leather, lace and croc), how to care for each, and a quick comparison."
+description: "Waist belt sizes, how to measure for a custom size, the materials we use (plain vegan leather, lace and croc), how to care for each, and a quick comparison."
 datePublished: "2026-10-20"
 dateModified: "2026-11-16"
 image: "/img/looks/thin-tie-camel-1200.webp"
@@ -53,19 +53,19 @@ If the usual size does not suit you, or you want a longer belt for a bigger bow,
 
 ## Materials
 
-All our belts are made of imported PU leather, light and soft on the body, in different finishes, each with its own character.
+All our belts are made of imported vegan leather, light and soft on the body, in different finishes, each with its own character.
 
-### Plain PU leather
+### Plain vegan leather
 
-The [Wide Tie](/collections/vicuna-belts/wide-tie/) has soft Lycra that lets it shape itself to the waist and fit comfortably up to 90 kg, with a smooth, gently glossy surface. The [Thin Tie](/collections/vicuna-belts/thin-tie/) is plain, soft PU leather in the same spirit, like the [Thin Tie Camel](/collections/vicuna-belts/thin-tie-camel/). Clear, rich colours that are easy to clean: right for every day, work and outings.
+The [Wide Tie](/collections/vicuna-belts/wide-tie/) has soft Lycra that lets it shape itself to the waist and fit comfortably up to 90 kg, with a smooth, gently glossy surface. The [Thin Tie](/collections/vicuna-belts/thin-tie/) is plain, soft vegan leather in the same spirit, like the [Thin Tie Camel](/collections/vicuna-belts/thin-tie-camel/). Clear, rich colours that are easy to clean: right for every day, work and outings.
 
 ### Lace on a leather lining
 
-Lace worked over a PU leather lining, so it has the softness of lace and the hold of leather, and it keeps its shape. It ties with a slim leather strap in a small bow. Ideal for occasions and evenings. See the [Lace White](/collections/vicuna-belts/lace-white/).
+Lace worked over a vegan leather lining, so it has the softness of lace and the hold of leather, and it keeps its shape. It ties with a slim leather strap in a small bow. Ideal for occasions and evenings. See the [Lace White](/collections/vicuna-belts/lace-white/).
 
 ![A white lace waist belt with a satin bow](/img/editorial/lace-ivory-2-1200.webp)
 
-### Croc-textured PU leather
+### Croc-textured vegan leather
 
 Leather with a raised pattern like crocodile skin gives the belt a bold, rich look with no need for other accessories. It is perfect with plain clothes, where it becomes the star. Try the [Thin Tie Croc Wine](/collections/vicuna-belts/thin-tie-croc-wine/) or the [Thin Tie Croc Pink](/collections/vicuna-belts/thin-tie-croc-pink/).
 

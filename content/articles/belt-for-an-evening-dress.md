@@ -24,7 +24,7 @@ Evening dresses are often heavy, shiny or full, and sometimes the body gets lost
 - **It adds personality.** A big bow, lace, croc texture or ruffles: each tells a different style.
 - **It renews an old dress.** The same dress with a different belt is a new look, without buying another dress.
 
-Our belts are made of imported PU leather, soft and light, so they never feel heavy on the dress or pull the fabric. They wrap and tie, and we can make a custom size on request: just write it in the order notes.
+Our belts are made of imported vegan leather, soft and light, so they never feel heavy on the dress or pull the fabric. They wrap and tie, and we can make a custom size on request: just write it in the order notes.
 
 ![A black signature pattern waist belt on a white dress](/img/looks/pattern-black-1200.webp)
 

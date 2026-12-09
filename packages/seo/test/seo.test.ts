@@ -209,13 +209,13 @@ describe("productJsonLd: product details", () => {
     const data = productJsonLd({
       ...base,
       color: "White",
-      material: "PU leather",
+      material: "Vegan leather",
       isNew: true,
       groupId: "wide-tie",
       measurements: [{ name: "Width", value: 14, unitCode: "CMT" }],
     });
     assert.equal(data["color"], "White");
-    assert.equal(data["material"], "PU leather");
+    assert.equal(data["material"], "Vegan leather");
     assert.equal(data["inProductGroupWithID"], "wide-tie");
     assert.deepEqual(data["additionalProperty"], [{ "@type": "PropertyValue", name: "Width", value: 14, unitCode: "CMT" }]);
     assert.equal((data["offers"] as Record<string, unknown>)["itemCondition"], "https://schema.org/NewCondition");
@@ -403,7 +403,7 @@ describe("productGroupJsonLd", () => {
     currency: "EGP",
     inStock: true,
     color: "Black",
-    material: "PU leather",
+    material: "Vegan leather",
     groupId: "wide-tie",
     audience: { gender: "female" as const, adult: true },
     category: "Clothing & Accessories > Accessories > Belts",
@@ -414,7 +414,7 @@ describe("productGroupJsonLd", () => {
     groupId: "wide-tie",
     brand: "Vicuna",
     variesBy: ["color"],
-    material: "PU leather",
+    material: "Vegan leather",
     audience: { gender: "female", adult: true },
     category: "Clothing & Accessories > Accessories > Belts",
     variant,
@@ -426,7 +426,7 @@ describe("productGroupJsonLd", () => {
     assert.equal(group["productGroupID"], "wide-tie");
     assert.deepEqual(group["variesBy"], ["https://schema.org/color"]);
     assert.deepEqual(group["brand"], { "@type": "Brand", name: "Vicuna" });
-    assert.equal(group["material"], "PU leather");
+    assert.equal(group["material"], "Vegan leather");
     assert.equal((group["audience"] as Record<string, unknown>)["suggestedGender"], "female");
     assert.equal(group["category"], "Clothing & Accessories > Accessories > Belts");
     assert.equal("url" in group, false, "multi-page sites: no url on the ProductGroup");

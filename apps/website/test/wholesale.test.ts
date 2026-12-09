@@ -33,7 +33,7 @@ describe("wholesale page", () => {
     assert.match(wholesale.en.h1, /waist belt/i);
   });
 
-  it("names no wholesale price, minimum, discount or delivery time, and keeps the belts PU leather", () => {
+  it("names no wholesale price, minimum, discount or delivery time, and keeps the belts vegan leather", () => {
     for (const lang of ["ar", "en"] as const) {
       const text = all(lang);
       assert.doesNotMatch(text, /\d/, "no number is typed here: the owner answers each buyer");

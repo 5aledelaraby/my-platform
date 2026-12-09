@@ -25,7 +25,7 @@ A long, straight coat is the piece that gains the most from a waist belt:
 
 - **Close the coat and tie the belt over it** at the narrowest point of your waist. A light or medium-weight coat looks better belted than a thick, puffy one.
 - **Choose a long tie:** a coat adds to your waist measurement, so a belt that wraps around and ties is the easiest fit. The [wide tie belt](/collections/vicuna-belts/wide-tie/) is 14 cm wide and 140 cm long, so it wraps around a coat and ties in a bow or a knot.
-- **If your coat came with a fabric belt:** swap it for a PU leather waist belt in another colour, and the coat feels like a new piece.
+- **If your coat came with a fabric belt:** swap it for a vegan leather waist belt in another colour, and the coat feels like a new piece.
 
 One important tip: measure your waist over the coat with a tape measure and compare it with the belt's length before you order. If you need it longer, we make a custom size on request.
 

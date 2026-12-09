@@ -213,7 +213,7 @@ export interface ProductInput {
   returnPolicy?: { country: string; days: number; freeReturn: boolean };
   /** The colour as shown on the page, e.g. "White". */
   color?: string;
-  /** The material as stated on the page, e.g. "PU leather". Only what the product really is. */
+  /** The material as stated on the page, e.g. "Vegan leather". Only what the product really is. */
   material?: string;
   /** Sold new (Offer itemCondition NewCondition). */
   isNew?: boolean;

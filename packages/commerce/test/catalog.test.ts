@@ -23,7 +23,7 @@ describe("catalog", () => {
     assert.equal(lookupProduct("thin-tie-croc-pink")?.unitPrice, 20000);
   });
 
-  it("product names never say suede (every belt is PU leather)", () => {
+  it("product names never say suede (every belt is vegan leather)", () => {
     for (const p of catalog.products) assert.ok(!/suede|شمواه|شامواه/i.test(p.name), p.id);
   });
 });

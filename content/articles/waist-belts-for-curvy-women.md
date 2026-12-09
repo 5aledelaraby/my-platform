@@ -28,7 +28,7 @@ For a curvy figure, **a wide belt is usually your friend**. A very slim belt can
 
 ## Material: why stretch matters
 
-What most of us dislike about belts is when they are stiff, press and leave marks. The Wide Tie is made of soft PU leather with Lycra, so it shapes itself to the waist instead of squeezing it and stays comfortable all day, even sitting down. It is 140 cm long, wraps and ties, and fits comfortably up to 90 kg. Need it longer? Write your size in the order notes.
+What most of us dislike about belts is when they are stiff, press and leave marks. The Wide Tie is made of soft vegan leather with Lycra, so it shapes itself to the waist instead of squeezing it and stays comfortable all day, even sitting down. It is 140 cm long, wraps and ties, and fits comfortably up to 90 kg. Need it longer? Write your size in the order notes.
 
 ## Colours that work
 
