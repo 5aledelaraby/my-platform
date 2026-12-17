@@ -45,9 +45,14 @@ function repeated(key: string, ms: number): boolean {
   return false;
 }
 
+/** True for any address but the live site: staging, previews, local runs. */
+export function isStagingHost(hostname: string): boolean {
+  return !hostname.endsWith("vicuna-eg.com") || hostname.startsWith("staging.");
+}
+
 /**
  * POST /_activity: one visit or action notice from a page of this site (scripts/activity.ts). Always answers 204 so
- * the page learns nothing; the Telegram message is sent in the background. Skipped for robots, for other sites'
+ * the page learns nothing; the Telegram message is sent in the background. Skipped on staging, for robots, for other sites'
  * pages, for anything over the per-visitor limit, and when the secrets are not set.
  */
 async function activity(request: Request, env: Env, ctx: Ctx): Promise<Response> {
@@ -57,6 +62,8 @@ async function activity(request: Request, env: Env, ctx: Ctx): Promise<Response>
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return done;
+  // Owner (2026-12-18): no visit or action notices from the staging site, only from vicuna-eg.com.
+  if (isStagingHost(url.hostname)) return done;
   const ua = request.headers.get("User-Agent") ?? "";
   if (isRobot(ua)) return done;
   const raw = await request.text();
@@ -80,7 +87,7 @@ async function activity(request: Request, env: Env, ctx: Ctx): Promise<Response>
   const cf = (request as Request & { cf?: { city?: string; country?: string; asOrganization?: string } }).cf;
   const time = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeStyle: "short", timeZone: "Africa/Cairo" }).format(new Date());
   const text = activityMessage(event, {
-    staging: !url.hostname.endsWith("vicuna-eg.com") || url.hostname.startsWith("staging."),
+    staging: false,
     city: cf?.city,
     country: cf?.country,
     network: cf?.asOrganization,

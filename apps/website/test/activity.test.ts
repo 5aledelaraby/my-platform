@@ -78,3 +78,13 @@ describe("activityMessage", () => {
     assert.equal(visitSign(""), "👤");
   });
 });
+
+describe("staging sends no notices (owner, 2026-12-18)", () => {
+  it("treats every address but vicuna-eg.com as staging", async () => {
+    const { isStagingHost } = await import("../src/worker.ts");
+    assert.equal(isStagingHost("vicuna-eg.com"), false);
+    assert.equal(isStagingHost("www.vicuna-eg.com"), false);
+    assert.equal(isStagingHost("staging.vicuna-eg.com"), true);
+    assert.equal(isStagingHost("localhost"), true);
+  });
+});
