@@ -170,7 +170,9 @@ if (existsSync(join(DIST, "robots.txt"))) {
   const txt = readFileSync(join(DIST, "robots.txt"), "utf8");
   const blocksAll = /^Disallow: \/\s*$/m.test(txt);
   if (production && (blocksAll || !txt.includes(`Sitemap: ${SITE}/sitemap.xml`))) fail("robots.txt", "production must allow crawling and list the sitemap");
-  if (!production && !blocksAll) fail("robots.txt", `${env} must block all crawling (Disallow: /)`);
+  // Staging and previews let crawlers in so Google reads the noindex on every page and drops it (owner, 2026-12-18);
+  // no sitemap there, so nothing invites a crawl.
+  if (!production && (blocksAll || txt.includes("Sitemap:"))) fail("robots.txt", `${env} must allow crawling (so the noindex is read) and list no sitemap`);
 }
 
 // Legacy URLs (old site) -> new URLs. Every target must be a page of this build (no redirect into a 404).
