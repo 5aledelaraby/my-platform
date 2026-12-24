@@ -24,7 +24,7 @@ const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "i
 const RAW_TAGS = new Set(["script", "style"]);
 /**
  * Arabic words on an English page outside an element marked lang="ar" (AGENTS.md: English pages carry no Arabic text,
- * except the language button and the journal's Arabic section, which are marked lang="ar"). Reads the visible text and
+ * except the language button and the journal's link to the Arabic guides, which are marked lang="ar"). Reads the visible text and
  * the alt, aria-label, title and placeholder attributes; comments, scripts and styles are skipped.
  */
 function arabicOnEnglishPage(html) {

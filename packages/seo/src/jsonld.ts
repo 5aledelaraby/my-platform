@@ -242,6 +242,15 @@ export interface ShippingOption {
 
 const days = ([min, max]: readonly [number, number]) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
 
+function shippingJsonLd(s: ShippingOption, currency: string): JsonLd {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: s.rate.toFixed(2), currency },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: s.country },
+    deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: days(s.handlingDays), transitTime: days(s.transitDays) },
+  };
+}
+
 export function productJsonLd(input: ProductInput): JsonLd {
   return {
     "@context": "https://schema.org",
@@ -273,12 +282,7 @@ export function productJsonLd(input: ProductInput): JsonLd {
       availability: input.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       ...(input.shipping?.length
         ? {
-            shippingDetails: input.shipping.map((s) => ({
-              "@type": "OfferShippingDetails",
-              shippingRate: { "@type": "MonetaryAmount", value: s.rate.toFixed(2), currency: input.currency },
-              shippingDestination: { "@type": "DefinedRegion", addressCountry: s.country },
-              deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: days(s.handlingDays), transitTime: days(s.transitDays) },
-            })),
+            shippingDetails: input.shipping.map((s) => shippingJsonLd(s, input.currency)),
           }
         : {}),
       ...(input.returnPolicy
@@ -349,6 +353,7 @@ function audienceJsonLd(a: NonNullable<ProductInput["audience"]>): JsonLd {
 
 export interface ListedProduct {
   name: string;
+  description: string;
   /** Absolute URL of the product page. */
   url: string;
   /** Absolute URL of the product photo. */
@@ -359,12 +364,19 @@ export interface ListedProduct {
   currency: string;
 }
 
+/** What is the same for every product of a list: how it is delivered and returned. */
+export interface ListedTerms {
+  shipping?: readonly ShippingOption[];
+  returnPolicy?: ProductInput["returnPolicy"];
+}
+
 /**
  * The products shown on a listing page (a design or all belts), in page order: an ItemList whose items are Products
- * with an offer (Google's product carousel format for category pages; Ahrefs reports listing pages without it).
+ * with an offer (Google's product carousel format for category pages; Ahrefs reports listing pages without it). Search
+ * Console reads each one as a merchant listing, so it carries the description, delivery and returns too.
  * Pages list in-stock belts only, so every offer is InStock; the site Worker removes sold-out belts (withoutListed).
  */
-export function productListJsonLd(items: readonly ListedProduct[]): JsonLd {
+export function productListJsonLd(items: readonly ListedProduct[], terms: ListedTerms = {}): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -374,10 +386,19 @@ export function productListJsonLd(items: readonly ListedProduct[]): JsonLd {
       item: {
         "@type": "Product",
         name: p.name,
+        description: p.description,
         url: p.url,
         image: [p.image],
         brand: { "@type": "Brand", name: p.brand },
-        offers: { "@type": "Offer", url: p.url, price: p.price.toFixed(2), priceCurrency: p.currency, availability: "https://schema.org/InStock" },
+        offers: {
+          "@type": "Offer",
+          url: p.url,
+          price: p.price.toFixed(2),
+          priceCurrency: p.currency,
+          availability: "https://schema.org/InStock",
+          ...(terms.shipping?.length ? { shippingDetails: terms.shipping.map((s) => shippingJsonLd(s, p.currency)) } : {}),
+          ...(terms.returnPolicy ? { hasMerchantReturnPolicy: returnPolicyJsonLd(terms.returnPolicy) } : {}),
+        },
       },
     })),
   };
@@ -469,6 +490,8 @@ export interface ArticleInput {
   authorName: string;
   /** Use "Organization" when the brand, not a named person, is the author. */
   authorType?: "Person" | "Organization";
+  /** Absolute URL of a page about the author (Google asks for it to tell authors apart). */
+  authorUrl?: string;
   publisherName: string;
   publisherLogo: string;
 }
@@ -483,7 +506,7 @@ export function articleJsonLd(input: ArticleInput): JsonLd {
     image: [...input.images],
     datePublished: input.datePublished,
     dateModified: input.dateModified ?? input.datePublished,
-    author: { "@type": input.authorType ?? "Person", name: input.authorName },
+    author: { "@type": input.authorType ?? "Person", name: input.authorName, ...(input.authorUrl ? { url: input.authorUrl } : {}) },
     publisher: {
       "@type": "Organization",
       name: input.publisherName,

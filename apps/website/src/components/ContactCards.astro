@@ -1,7 +1,8 @@
 ---
 // "Contact our team" cards (WhatsApp open, call, email), shared by the contact page and the bottom of the home page.
 import Icon from "./ui/Icon.astro";
-import { site, whatsappUrl } from "../site.ts";
+import { langPath, site, whatsappUrl } from "../site.ts";
+import { WHOLESALE_PATH } from "../lib/wholesale.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang; compact?: boolean }
@@ -37,7 +38,7 @@ const hours = site.supportHours[lang];
       <div class="cc-body">
         <p>{ar ? "للاستفسارات العامة:" : "General questions:"} <a href={`mailto:${site.email}`}><bdi dir="ltr">{site.email}</bdi></a></p>
         <p>{ar ? "للطلبات والإرجاع والاستبدال:" : "Orders, returns and exchanges:"} <a href={`mailto:${site.supportEmail}`}><bdi dir="ltr">{site.supportEmail}</bdi></a></p>
-        <p>{ar ? "لتجار الجملة:" : "Wholesale buyers:"} <a href={`mailto:${site.email}`}><bdi dir="ltr">{site.email}</bdi></a></p>
+        <p><a href={langPath(lang, WHOLESALE_PATH)}>{ar ? "لتجار الجملة" : "Wholesale buyers"}</a>: <a href={`mailto:${site.email}`}><bdi dir="ltr">{site.email}</bdi></a></p>
       </div>
     </details>
     </>

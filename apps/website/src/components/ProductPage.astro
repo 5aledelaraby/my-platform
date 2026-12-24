@@ -4,14 +4,15 @@ import { REVIEWS_SLOT } from "../lib/reviews.ts";
 import type { VariesBy } from "@platform/seo";
 import Base from "../layouts/Base.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
-import { beltsUrl, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productTitle, productsOfStyle, searchName, shadeName, styleText, styles, tintOf } from "../store.ts";
-import { PIASTERS_PER_EGP, SHIPPING, priceOf } from "@platform/commerce";
+import { beltsUrl, colourDescription, coverOf, imageOf, srcsetOf, priceOfProduct, productName, productTitle, productsOfStyle, searchName, shadeName, styleText, styles, tintOf } from "../store.ts";
+import { PIASTERS_PER_EGP, priceOf } from "@platform/commerce";
 import type { CatalogProduct } from "@platform/commerce";
 import ProductCard from "./ProductCard.astro";
 import Guides from "./Guides.astro";
 import Icon from "./ui/Icon.astro";
 import { langPath, site, whatsappUrl } from "../site.ts";
 import { filmOf, looksOf } from "../lib/looks.ts";
+import { offerTerms } from "../lib/offer-terms.ts";
 import { productRows } from "../lib/design-copy.ts";
 import { designOf } from "../lib/designs.ts";
 import { gtinOf, mpnOf } from "../lib/identifiers.ts";
@@ -81,8 +82,7 @@ const jsonLd = serializeJsonLd([
     category: "Clothing & Accessories > Accessories > Belts",
     variant: {
       name,
-      // The design's text, then the colour that sets this variant apart.
-      description: ar ? `${st.intro} اللون: ${shade}.` : `${st.intro} Colour: ${shade}.`,
+      description: colourDescription(lang, product),
       url,
       // The belt photo, then the on-model photos shown on the page (largest copy).
       images: [`${site.url}${imageOf(product)}`, ...looks.map((l) => `${site.url}${l.src.replace(/-640\.webp$/, "-1200.webp")}`)],
@@ -99,10 +99,7 @@ const jsonLd = serializeJsonLd([
       currency: "EGP",
       // Built as in stock; the site Worker switches it to OutOfStock when the live stock is zero (ADR 0013).
       inStock: true,
-      // Standard delivery only: Google needs a delivery time for every rate, and the express date is agreed with each
-      // customer (owner, 2026-11-10), so express has no fixed time to state.
-      shipping: [{ rate: SHIPPING.standard / PIASTERS_PER_EGP, country: "EG", handlingDays: site.handlingDays, transitDays: site.transitDays }],
-      returnPolicy: { country: "EG", days: site.returnDays, freeReturn: true },
+      ...offerTerms,
     },
     otherVariantUrls: siblings.filter((p) => p.id !== product.id).map((p) => `${site.url}${beltsUrl(lang, p.id)}`),
   }),
