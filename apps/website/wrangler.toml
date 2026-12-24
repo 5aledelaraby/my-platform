@@ -42,8 +42,12 @@ namespace_id = "2201"
 # The public site. Its Workers Builds project deploys `main` only, so nothing reaches vicuna-eg.com before the owner
 # says "publish to the public". Routes, workers_dev and bindings are written again here: an environment does not
 # inherit them. The assets and the Worker code are the same as staging's; only the build (DEPLOY_ENV) differs.
+# www.vicuna-eg.com runs this Worker too, only to send it to vicuna-eg.com (src/worker.ts). It is a route, not a custom
+# domain: as a custom domain the live deploy failed (#87, 2026-12-24), most likely over the DNS record www already has
+# from the old site. A route leaves that record alone, and the Worker answers before whatever is behind it. Keep the
+# record, with Cloudflare's proxy on, or www stops opening.
 [env.production]
-routes = [{ pattern = "vicuna-eg.com", custom_domain = true }]
+routes = [{ pattern = "vicuna-eg.com", custom_domain = true }, { pattern = "www.vicuna-eg.com/*", zone_name = "vicuna-eg.com" }]
 workers_dev = false
 preview_urls = false
 

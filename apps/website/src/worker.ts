@@ -224,9 +224,17 @@ export function permanentSlash(res: Response, url: URL): Response {
   return new Response(null, { status: 301, headers: { Location: location, "Cache-Control": "public, max-age=86400" } });
 }
 
+/** The same address on vicuna-eg.com for a www address, or null for any other host. The site has one address only. */
+export function wwwRedirect(url: URL): string | null {
+  if (url.hostname !== "www.vicuna-eg.com") return null;
+  return `https://vicuna-eg.com${url.pathname}${url.search}`;
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
     const url = new URL(request.url);
+    const wwwMove = wwwRedirect(url);
+    if (wwwMove) return new Response(null, { status: 301, headers: { Location: wwwMove, "Cache-Control": "public, max-age=86400" } });
     if (url.pathname === ACTIVITY_PATH) {
       if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
       return activity(request, env, ctx);
