@@ -1,6 +1,6 @@
 // Sold-out belts are hidden (owner, 2026-10-10; ADR 0013). Pages are pre-rendered with every belt. The site Worker
-// (src/worker.ts) reads the live stock from the order API on every belts page, the catalog feed and the sitemap, and
-// removes what is sold out before sending them: a sold-out product page redirects to its design, its cards and colour
+// (src/worker.ts) reads the live stock from the order API on every page with belt cards (belts pages, home, guides), the
+// catalog feed and the sitemap, and removes what is sold out before sending them: a sold-out product page redirects to its design, its cards and colour
 // swatches disappear from every list, the arrows on a product photo skip it, and it leaves the feed and the sitemap.
 // When the owner adds stock again, it comes back by itself. No rebuild is needed either way.
 import { catalog } from "@platform/commerce";
@@ -10,6 +10,10 @@ import { serializeJsonLd, withoutListed } from "@platform/seo";
 const BY_ID = new Map(catalog.products.map((p) => [p.id, p]));
 const PRODUCT_PATH = /^\/(ar\/)?collections\/vicuna-belts\/([a-z0-9-]+)\/?$/;
 const BELTS = "/collections/vicuna-belts/";
+/** The pages that show belt cards, in both languages: the belts pages, the home pages and the journal's guides. */
+const CARD_PAGE = /^\/(?:ar\/)?(?:collections\/vicuna-belts\/.*|journal\/style-guides\/[a-z0-9-]+\/)?$/;
+
+export const hasBeltCards = (pathname: string): boolean => CARD_PAGE.test(pathname);
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -40,7 +44,8 @@ const PRODUCT_LIST = /(<script type="application\/ld\+json" data-product-list[^>
 /**
  * Removes product cards, colour swatches and the structured-data entries of sold-out products from a built page: the
  * listing pages' product list, and on a product page the other colours of its design (the ProductGroup's `hasVariant`
- * names them by address only, as `{"url":"…"}`, after the page's own colour; ADR 0021).
+ * names them by address only, as `{"url":"…"}`, after the page's own colour; ADR 0021). The listing's "Showing N
+ * products" then says how many are left, and a guide whose belts are all sold out loses its "Belts in this guide" part.
  */
 export function hideSoldOut(html: string, soldOut: readonly string[]): string {
   if (soldOut.length === 0) return html;
@@ -52,6 +57,10 @@ export function hideSoldOut(html: string, soldOut: readonly string[]): string {
       .replace(new RegExp(`<a class="swatch[^"]*" href="(?:/ar)?${escapeRe(BELTS)}${q}/"[^>]*></a>`, "g"), "")
       .replace(new RegExp(`,\\{"url":"[^"]*${escapeRe(BELTS)}${q}/"\\}`, "g"), "");
   }
+  const left = out.match(/<article class="card/g)?.length ?? 0;
+  out = out
+    .replace(/(<p class="collection-count"[^>]*>\D*)\d+/, (_, before: string) => `${before}${left}`)
+    .replace(/<section class="wrap style-group"[^>]*>\s*<div class="group-head"[^>]*><h2[^>]*>[^<]*<\/h2><\/div>\s*<div class="grid"[^>]*>\s*<\/div>\s*<\/section>/, "");
   return out.replace(PRODUCT_LIST, (all, open: string, body: string, close: string) => {
     try {
       const list = withoutListed(JSON.parse(body) as Record<string, unknown>, (url) => soldOut.some((id) => url.endsWith(`${BELTS}${id}/`)));

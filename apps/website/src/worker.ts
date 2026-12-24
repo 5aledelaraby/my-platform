@@ -1,11 +1,11 @@
 // The site Worker (ADR 0013). Static files are served by Cloudflare's asset handling; this code runs first for the
-// pages (wrangler.toml `run_worker_first`), the catalog feed and the sitemap. For the belts pages it asks the order API for the
+// pages (wrangler.toml `run_worker_first`), the catalog feed and the sitemap. For the pages with belt cards (belts, home, guides) it asks the order API for the
 // live stock and hides sold-out belts (lib/availability.ts, lib/feed.ts): a sold-out product page redirects to its
 // design, and the belt leaves every list, the feed and the sitemap until it is restocked. Everything else passes through.
 // If the API cannot be reached, pages are served as built: the cart and the API still refuse a sold-out product,
 // so nothing can be ordered that is not in stock.
 import { catalog } from "@platform/commerce";
-import { designPath, hideSoldOut, isSoldOut, productFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "./lib/availability.ts";
+import { designPath, hasBeltCards, hideSoldOut, isSoldOut, productFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "./lib/availability.ts";
 import { AR_FEED_PATH, FEED_PATH, LOCAL_FEED_PATH, feedWithStock } from "./lib/feed.ts";
 import { ACTIVITY_PATH, ACTIVITY_RELAY_HOST, activityMessage, deviceOf, isRobot, parseActivity } from "./lib/activity.ts";
 import { readReviewData, withReviews } from "./lib/reviews.ts";
@@ -108,7 +108,6 @@ async function activity(request: Request, env: Env, ctx: Ctx): Promise<Response>
 }
 
 const STOCK_TIMEOUT_MS = 1500;
-const BELTS_PREFIX = /^\/(?:ar\/)?collections\/vicuna-belts\//;
 
 /** Ids of the catalogue products that are sold out right now, or null when the stock is unknown. */
 async function soldOutIds(env: Env, pageUrl: URL): Promise<string[] | null> {
@@ -244,8 +243,8 @@ export default {
     if (enMove) return new Response(null, { status: 301, headers: { Location: enMove, "Cache-Control": "public, max-age=86400" } });
     const isFeed = url.pathname === FEED_PATH || url.pathname === AR_FEED_PATH || url.pathname === LOCAL_FEED_PATH;
     const isSitemap = url.pathname === "/sitemap.xml";
-    const isBelts = BELTS_PREFIX.test(url.pathname);
-    if (request.method !== "GET" || !(isFeed || isSitemap || isBelts)) return untransformed(permanentSlash(noStoreIfMissing(await env.ASSETS.fetch(request), url), url), request);
+    const hasCards = hasBeltCards(url.pathname);
+    if (request.method !== "GET" || !(isFeed || isSitemap || hasCards)) return untransformed(permanentSlash(noStoreIfMissing(await env.ASSETS.fetch(request), url), url), request);
 
     const page = productFromPath(url.pathname);
     const [file, soldOut, reviews] = await Promise.all([freshAsset(request, env), soldOutIds(env, url), page ? reviewsOf(env, url, page.product.id) : null]);

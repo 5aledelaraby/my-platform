@@ -1,6 +1,6 @@
 # ADR 0013: Sold-out belts are hidden, using the live stock
 
-Date: 2026-10-10, updated 2026-10-16 and 2026-10-18. Status: accepted (owner).
+Date: 2026-10-10, updated 2026-10-16, 2026-10-18 and 2026-12-24. Status: accepted (owner).
 
 ## Context
 
@@ -11,9 +11,9 @@ On 2026-10-16 the 22 belts that were at zero were also removed from the catalogu
 
 ## Decision
 
-- The site has a small Worker (`apps/website/src/worker.ts`, `main` in `apps/website/wrangler.toml`). It runs first only
-  for the belts pages, the catalog feed and the sitemap (`run_worker_first`); every other path is served straight from
-  the assets.
+- The site has a small Worker (`apps/website/src/worker.ts`, `main` in `apps/website/wrangler.toml`). It runs first
+  for every page (`run_worker_first`), and reads the stock only for the pages with belt cards (the belts pages and,
+  since 2026-12-24, the home pages and the guides), the catalog feed and the sitemap. The favourites page is left as built.
 - It reads the public stock from the order API over a service binding (`API` -> `vicuna-api`, `GET /api/stock`).
   Since 2026-10-18 the cart no longer asks for the stock when a page loads (owner): this Worker is the only reader. A belt tracked at zero is sold out: its product page redirects (302) to its design page, its
   cards and colour swatches are removed from every list, the photo arrows skip it, and it leaves the feed and the

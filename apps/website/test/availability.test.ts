@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { catalog } from "@platform/commerce";
-import { designPath, hideSoldOut, isSoldOut, productFromPath, productIdFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "../src/lib/availability.ts";
+import { designPath, hasBeltCards, hideSoldOut, isSoldOut, productFromPath, productIdFromPath, sitemapWithoutSoldOut, skipSoldOutSiblings } from "../src/lib/availability.ts";
 import { productGroupJsonLd, serializeJsonLd } from "@platform/seo";
 import { productListOf } from "../src/lib/product-list.ts";
 import worker from "../src/worker.ts";
@@ -55,6 +55,25 @@ describe("hiding sold-out belts", () => {
     assert.match(out, /data-product="ruffle-brown"/);
     assert.match(out, /href="\/collections\/vicuna-belts\/ruffle-brown\/"/);
     assert.equal(hideSoldOut(html, []), html);
+  });
+
+  it("knows the pages with belt cards: belts, home and guides, in both languages", () => {
+    for (const p of ["/", "/ar/", B, `/ar${B}wide-tie/`, `${B}ruffle-red/`, "/journal/style-guides/corset-belt/", "/ar/journal/style-guides/corset-belt/"]) assert.ok(hasBeltCards(p), p);
+    for (const p of ["/about/", "/ar/about/", "/journal/style-guides/", "/journal/", "/favorites/", "/collections/", "/robots.txt"]) assert.ok(!hasBeltCards(p), p);
+  });
+
+  it("the listing says how many belts are left, in both languages", () => {
+    const list = (count: string) => `<p class="collection-count">${count}</p><div class="card-grid">${card("ruffle-red")}${card("ruffle-brown")}${card("lace-white")}</div>`;
+    assert.match(hideSoldOut(list("Showing 3 products"), ["ruffle-red"]), /<p class="collection-count">Showing 2 products<\/p>/);
+    assert.match(hideSoldOut(list("3 منتج"), ["ruffle-red", "lace-white"]), /<p class="collection-count">1 منتج<\/p>/);
+    assert.match(hideSoldOut(list("Showing 3 products"), ["thin-tie-red"]), /Showing 3 products/);
+  });
+
+  it("a guide whose belts are all sold out loses that part, and keeps its other parts", () => {
+    const more = '<section class="wrap style-group"><div class="group-head"><h2>Read next</h2></div><ul class="more-list"><li>x</li></ul></section>';
+    const guide = `<section class="wrap style-group"><div class="group-head"><h2>Belts in this guide</h2></div><div class="grid">${card("ruffle-red")}${card("ruffle-brown")}</div></section>${more}`;
+    assert.equal(hideSoldOut(guide, ["ruffle-red", "ruffle-brown"]), more);
+    assert.match(hideSoldOut(guide, ["ruffle-red"]), /Belts in this guide.*ruffle-brown/);
   });
 
   it("takes sold-out belts out of the page's product list (structured data) and numbers the rest again", () => {
@@ -130,6 +149,10 @@ describe("hiding sold-out belts", () => {
     assert.match(page, /<a class="swatch big" href=\{beltsUrl\(lang, sib\.id\)\}/);
     // The home page's on-model photos are cards too, so a sold-out belt's photos leave the home page as well.
     assert.match(read("Home.astro"), /<article class="card look-card" data-product=\{s\.p\.id\}>/);
+    // The listing's count and the guide's belts part.
+    assert.match(read("Collection.astro"), /<p class="collection-count">\{ar \? `\$\{list\.length\} منتج` : `Showing \$\{list\.length\} products`\}<\/p>/);
+    const guide = readFileSync(new URL("../src/pages/journal/style-guides/[slug].astro", import.meta.url), "utf8");
+    assert.match(guide, /<section class="wrap style-group">\s*<div class="group-head"><h2>\{t\.products\}<\/h2><\/div>\s*<div class="grid">/);
     const look = '<article class="card look-card" data-product="lace-white">\n<a href="/collections/vicuna-belts/lace-white/"><img src="x" alt=""></a>\n</article>';
     assert.equal(hideSoldOut(`<div>${look}${look}</div>`, ["lace-white"]), "<div></div>");
     for (const re of [/<a class="pdp-arrow prev" href=/, /<a class="pdp-arrow next" href=/, /<span class="pdp-count"/, /data-swipe-next=/, /<link rel="prefetch"/]) assert.match(page, re);
@@ -217,6 +240,17 @@ describe("site Worker", () => {
     const html = await res.text();
     assert.doesNotMatch(html, /ruffle-red/);
     assert.match(html, /ruffle-brown/);
+  });
+
+  it("the home pages and the guides lose the sold-out cards too", async () => {
+    for (const path of ["/", "/ar/", "/journal/style-guides/corset-belt/"]) {
+      const asked: string[] = [];
+      const res = await worker.fetch(get(path), { ASSETS: assets(card("ruffle-red") + card("ruffle-brown")), API: api({ "ruffle-red": 0 }, noReviews, asked) });
+      const html = await res.text();
+      assert.doesNotMatch(html, /ruffle-red/, path);
+      assert.match(html, /ruffle-brown/, path);
+      assert.deepEqual(asked, ["/api/stock"], path);
+    }
   });
 
   it("a belt's page gets its approved reviews written in; other pages never ask for them", async () => {
