@@ -58,10 +58,10 @@ describe("wrangler.toml", () => {
     assert.match(toml, /^STAGING_HOST = "staging\.vicuna-eg\.com"$/m);
   });
 
-  it("the website's production Worker serves only vicuna-eg.com, and www to send it there", () => {
+  it("the website's production Worker serves only vicuna-eg.com", () => {
     const toml = readFileSync(new URL("../../website/wrangler.toml", import.meta.url), "utf8");
     const env = toml.slice(toml.indexOf("[env.production]"));
-    assert.match(env, /^routes\s*=\s*\[\{ pattern = "vicuna-eg\.com", custom_domain = true \}, \{ pattern = "www\.vicuna-eg\.com", custom_domain = true \}\]$/m);
+    assert.match(env, /^routes\s*=\s*\[\{ pattern = "vicuna-eg\.com", custom_domain = true \}\]$/m);
     assert.match(env, /^workers_dev\s*=\s*false$/m);
     assert.match(env, /\[\[env\.production\.services\]\]\s*binding = "API"\s*service = "vicuna-api"/);
   });

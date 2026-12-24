@@ -42,10 +42,8 @@ namespace_id = "2201"
 # The public site. Its Workers Builds project deploys `main` only, so nothing reaches vicuna-eg.com before the owner
 # says "publish to the public". Routes, workers_dev and bindings are written again here: an environment does not
 # inherit them. The assets and the Worker code are the same as staging's; only the build (DEPLOY_ENV) differs.
-# www.vicuna-eg.com is served here too, only to send it to vicuna-eg.com (src/worker.ts): its DNS record used to point to
-# the old site's GitHub Pages (repo `belts`), so the old site could come back on it. A deploy replaces that record.
 [env.production]
-routes = [{ pattern = "vicuna-eg.com", custom_domain = true }, { pattern = "www.vicuna-eg.com", custom_domain = true }]
+routes = [{ pattern = "vicuna-eg.com", custom_domain = true }]
 workers_dev = false
 preview_urls = false
 
