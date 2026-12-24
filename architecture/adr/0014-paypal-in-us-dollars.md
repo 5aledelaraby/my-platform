@@ -21,7 +21,7 @@ fixed dollar rate he sets in the admin, and PayPal's fees paid by the store, not
   `POST /paypal/orders` makes a PayPal order (`custom_id` = our order id) and records it and its amount on the order,
   `POST /paypal/capture` checks the PayPal order at PayPal first (our id, USD, the recorded amount) and only then takes
   the money, and marks the order paid only for the PayPal order recorded for it. A capture PayPal holds for review
-  ("pending") is not marked paid; the owner gets a Telegram message either way.
+  ("pending") is not marked paid; the owner gets a Telegram message either way. What happens to it next: ADR 0026.
 - Credentials are set by the owner in the vicuna-api dashboard, never in git: the live site uses `PAYPAL_CLIENT_ID`
   (Text) and `PAYPAL_CLIENT_SECRET` (Secret); staging uses only the sandbox pair `PAYPAL_SANDBOX_CLIENT_ID` and
   `PAYPAL_SANDBOX_CLIENT_SECRET`, so a test never takes real money. Without its pair, a site shows no PayPal.

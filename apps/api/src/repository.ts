@@ -1,5 +1,7 @@
 import { ORDER_STATUSES } from "@platform/commerce";
 import type { Order, OrderItem, OrderStatus, PaymentMethod, PromoCode, ShippingMethod } from "@platform/commerce";
+import { canMovePayment, isPaypalStatus, moneyTaken, replacedBy } from "./payments.ts";
+import type { PaypalStatus } from "./payments.ts";
 
 /** "promo_used_up": the order's promo code reached its use limit (another order took the last use). */
 export type InsertResult = "ok" | "conflict" | "out_of_stock" | "promo_used_up";
@@ -69,13 +71,16 @@ export interface PaypalState {
   orderId: string | null;
   /** Its amount in US cents. */
   usdCents: number | null;
-  /** Set together with paidAt, once PayPal confirms the money was taken. */
+  /** What PayPal last said about the payment (payments.ts); null while nothing is known yet. */
+  status: PaypalStatus | null;
+  /** PayPal's id for the payment, known as soon as there is one (also while PayPal holds it). */
   captureId: string | null;
+  /** When PayPal confirmed that the money was taken. Kept when it is given back later (see status). */
   paidAt: string | null;
 }
 
-/** "already": the order was paid before. "not_found": no unpaid PayPal order with that id and PayPal order. */
-export type PaidResult = "ok" | "already" | "not_found";
+/** "unchanged": the order already has this state or a later one. "not_found": no order with that PayPal order. */
+export type PaymentResult = "recorded" | "unchanged" | "not_found";
 
 /** An order as stored, with the fields the admin page needs to change it safely. */
 export interface StoredOrder extends Order {
@@ -97,8 +102,10 @@ export interface OrderSummary {
   total: number;
   shippingMethod: ShippingMethod;
   paymentMethod: PaymentMethod;
-  /** True once the order is paid online (PayPal). */
+  /** True once the order is paid online (PayPal) and the money was not given back in full. */
   paid: boolean;
+  /** PayPal orders only: what PayPal last said about the payment. */
+  paypalStatus: PaypalStatus | null;
   version: number;
 }
 
@@ -152,12 +159,28 @@ export interface OrderRepository {
   setUsdRate(rate: number, now: string): Promise<void>;
   /**
    * Records the PayPal order made for an unpaid, not cancelled PayPal order (replacing an earlier one the customer
-   * did not pay). false when there is no such order.
+   * did not pay). false when there is no such order, or while PayPal holds a payment for it.
    */
   setPaypalOrder(id: string, paypalOrderId: string, usdCents: number): Promise<boolean>;
-  /** Marks the order paid, only if `paypalOrderId` is the PayPal order recorded for it. */
-  markPaid(id: string, paypalOrderId: string, captureId: string, now: string): Promise<PaidResult>;
+  /**
+   * Stores what PayPal says about the order's payment, only if `paypalOrderId` is the PayPal order recorded for it and
+   * the state is newer than the stored one (payments.ts RANK). One conditional UPDATE, so of two callers with the same
+   * news exactly one gets "recorded". Never changes the order's status or the stock.
+   */
+  recordPayment(id: string, payment: { paypalOrderId: string | null; status: PaypalStatus; captureId: string | null }, now: string): Promise<PaymentResult>;
+  /**
+   * PayPal orders whose payment is not settled, the longest unchecked first: PayPal holds the payment, PayPal was
+   * opened and nothing is known yet, or the order was placed before `unpaidBefore` and PayPal was never opened.
+   */
+  openPayments(options: { unpaidBefore: string; limit: number }): Promise<string[]>;
+  /** Notes that the hourly check looked at the order. */
+  touchPayment(id: string, now: string): Promise<void>;
+  /** Our order id for a PayPal order or payment id, or null. */
+  findByPaypal(ids: { paypalOrderId: string | null; captureId: string | null }): Promise<string | null>;
 }
+
+/** Paid, and the money was not given back in full. */
+const isPaid = (paidAt: string | null | undefined, status: PaypalStatus | null): boolean => !!paidAt && status !== "REFUNDED" && status !== "REVERSED";
 
 // ---------------------------------------------------------------------------------------------
 // In memory (tests)
@@ -171,6 +194,8 @@ interface MemoryState {
   inventory: Map<string, number>;
   /** order id -> product ids whose units were taken from stock. */
   taken: Map<string, Set<string>>;
+  /** order id -> when the hourly payment check last looked at it. */
+  paymentChecks: Map<string, string>;
 }
 
 export function memoryRepository(initialStock: Record<string, number> = {}): OrderRepository & MemoryState {
@@ -182,6 +207,7 @@ export function memoryRepository(initialStock: Record<string, number> = {}): Ord
     invites: new Map(),
     inventory: new Map(Object.entries(initialStock)),
     taken: new Map(),
+    paymentChecks: new Map(),
   };
   const summary = (o: StoredOrder): OrderSummary => ({
     id: o.id,
@@ -194,7 +220,8 @@ export function memoryRepository(initialStock: Record<string, number> = {}): Ord
     total: o.totals.total,
     shippingMethod: o.shippingMethod,
     paymentMethod: o.paymentMethod,
-    paid: !!o.paypal?.paidAt,
+    paid: isPaid(o.paypal?.paidAt, o.paypal?.status ?? null),
+    paypalStatus: o.paypal?.status ?? null,
     version: o.version,
   });
   return {
@@ -221,7 +248,7 @@ export function memoryRepository(initialStock: Record<string, number> = {}): Ord
         ...structuredClone(order),
         version: 0,
         updatedAt: order.createdAt,
-        ...(order.paymentMethod === "paypal" ? { paypal: { orderId: null, usdCents: null, captureId: null, paidAt: null } } : {}),
+        ...(order.paymentMethod === "paypal" ? { paypal: { orderId: null, usdCents: null, status: null, captureId: null, paidAt: null } } : {}),
       });
       return Promise.resolve("ok");
     },
@@ -344,16 +371,39 @@ export function memoryRepository(initialStock: Record<string, number> = {}): Ord
     },
     setPaypalOrder(id, paypalOrderId, usdCents) {
       const o = state.orders.get(id);
-      if (!o?.paypal || o.paypal.paidAt || o.status === "cancelled") return Promise.resolve(false);
-      o.paypal = { ...o.paypal, orderId: paypalOrderId, usdCents };
+      if (!o?.paypal || o.paypal.paidAt || o.paypal.status === "PENDING" || o.status === "cancelled") return Promise.resolve(false);
+      o.paypal = { orderId: paypalOrderId, usdCents, status: null, captureId: null, paidAt: null };
       return Promise.resolve(true);
     },
-    markPaid(id, paypalOrderId, captureId, now) {
+    recordPayment(id, { paypalOrderId, status, captureId }, now) {
       const o = state.orders.get(id);
       if (!o?.paypal || o.paypal.orderId !== paypalOrderId) return Promise.resolve("not_found");
-      if (o.paypal.paidAt) return Promise.resolve("already");
-      o.paypal = { ...o.paypal, captureId, paidAt: now };
-      return Promise.resolve("ok");
+      if (!canMovePayment(o.paypal.status, status)) return Promise.resolve("unchanged");
+      o.paypal = { ...o.paypal, status, captureId: captureId ?? o.paypal.captureId, paidAt: o.paypal.paidAt ?? (moneyTaken(status) ? now : null) };
+      return Promise.resolve("recorded");
+    },
+    openPayments({ unpaidBefore, limit }) {
+      const checked = (id: string) => state.paymentChecks.get(id) ?? "";
+      const ids = [...state.orders.values()]
+        .filter((o) => {
+          const p = o.paypal;
+          if (!p || p.paidAt) return false;
+          return p.status === "PENDING" || (p.status === null && (p.orderId !== null || (o.createdAt < unpaidBefore && o.totals.total > 0)));
+        })
+        .sort((a, b) => checked(a.id).localeCompare(checked(b.id)) || a.createdAt.localeCompare(b.createdAt))
+        .slice(0, limit)
+        .map((o) => o.id);
+      return Promise.resolve(ids);
+    },
+    touchPayment(id, now) {
+      state.paymentChecks.set(id, now);
+      return Promise.resolve();
+    },
+    findByPaypal({ paypalOrderId, captureId }) {
+      const found = [...state.orders.values()].find(
+        (o) => (paypalOrderId !== null && o.paypal?.orderId === paypalOrderId) || (captureId !== null && o.paypal?.captureId === captureId),
+      );
+      return Promise.resolve(found?.id ?? null);
     },
   };
 }
@@ -460,6 +510,7 @@ interface OrderRow {
   paypal_usd_cents?: number | null;
   paypal_capture_id?: string | null;
   paid_at?: string | null;
+  paypal_status?: string | null;
 }
 
 interface PromoRow {
@@ -533,6 +584,10 @@ interface ItemRow {
   quantity: number;
   line_total: number;
 }
+
+/** The payment's state. Orders paid before migration 0009 have only paid_at. */
+const paypalStatus = (r: Pick<OrderRow, "paypal_status" | "paid_at">): PaypalStatus | null =>
+  isPaypalStatus(r.paypal_status) ? r.paypal_status : r.paid_at ? "COMPLETED" : null;
 
 const asStatus = (v: string): OrderStatus => ((ORDER_STATUSES as readonly string[]).includes(v) ? (v as OrderStatus) : "new");
 
@@ -614,7 +669,7 @@ WHERE oi.stock_taken = 1 AND o.status IN ('new', 'confirmed') GROUP BY oi.produc
           db.prepare("SELECT product_id, quantity, updated_at FROM inventory LIMIT 0"),
           db.prepare("SELECT promo_code FROM orders LIMIT 0"),
           db.prepare("SELECT pickup FROM orders LIMIT 0"),
-          db.prepare("SELECT paypal, paypal_order_id, paypal_usd_cents, paypal_capture_id, paid_at FROM orders LIMIT 0"),
+          db.prepare("SELECT paypal, paypal_order_id, paypal_usd_cents, paypal_capture_id, paid_at, paypal_status, paypal_checked_at FROM orders LIMIT 0"),
           db.prepare("SELECT id, order_id, product_id, rating, body, name, status, created_at, decided_at FROM reviews LIMIT 0"),
           db.prepare("SELECT token, label, product_id, created_at, used_at, review_id FROM review_invites LIMIT 0"),
           db.prepare("SELECT key, value, updated_at FROM settings LIMIT 0"),
@@ -628,7 +683,7 @@ WHERE oi.stock_taken = 1 AND o.status IN ('new', 'confirmed') GROUP BY oi.produc
 
     async listOrders({ status, limit }) {
       const sql = `SELECT id, created_at, status, customer_name, customer_phone, governorate, item_count, total,
-shipping_method, payment_method, version, pickup, paypal, paid_at FROM orders ${status ? "WHERE status = ?" : ""} ORDER BY created_at DESC LIMIT ?`;
+shipping_method, payment_method, version, pickup, paypal, paid_at, paypal_status FROM orders ${status ? "WHERE status = ?" : ""} ORDER BY created_at DESC LIMIT ?`;
       const stmt = status ? db.prepare(sql).bind(status, limit) : db.prepare(sql).bind(limit);
       const { results = [] } = await stmt.all<OrderRow>();
       return results.map((r) => ({
@@ -642,7 +697,8 @@ shipping_method, payment_method, version, pickup, paypal, paid_at FROM orders ${
         total: r.total,
         shippingMethod: appShipping(r.shipping_method, r.pickup),
         paymentMethod: appPayment(r.payment_method, r.paypal),
-        paid: !!r.paid_at,
+        paid: isPaid(r.paid_at, paypalStatus(r)),
+        paypalStatus: r.paypal === 1 ? paypalStatus(r) : null,
         version: r.version,
       }));
     },
@@ -691,6 +747,7 @@ shipping_method, payment_method, version, pickup, paypal, paid_at FROM orders ${
               paypal: {
                 orderId: row.paypal_order_id ?? null,
                 usdCents: row.paypal_usd_cents ?? null,
+                status: paypalStatus(row),
                 captureId: row.paypal_capture_id ?? null,
                 paidAt: row.paid_at ?? null,
               },
@@ -809,20 +866,51 @@ shipping_method, payment_method, version, pickup, paypal, paid_at FROM orders ${
 
     async setPaypalOrder(id, paypalOrderId, usdCents) {
       const result = await db
-        .prepare("UPDATE orders SET paypal_order_id = ?, paypal_usd_cents = ? WHERE id = ? AND paypal = 1 AND paid_at IS NULL AND status <> 'cancelled'")
+        .prepare(
+          `UPDATE orders SET paypal_order_id = ?, paypal_usd_cents = ?, paypal_status = NULL, paypal_capture_id = NULL, paypal_checked_at = NULL
+WHERE id = ? AND paypal = 1 AND paid_at IS NULL AND status <> 'cancelled' AND (paypal_status IS NULL OR paypal_status <> 'PENDING')`,
+        )
         .bind(paypalOrderId, usdCents, id)
         .run();
       return (result.meta?.changes ?? 0) === 1;
     },
 
-    async markPaid(id, paypalOrderId, captureId, now) {
+    async recordPayment(id, { paypalOrderId, status, captureId }, now) {
+      const replaced = replacedBy(status);
+      // An order paid before migration 0009 has paid_at and no status: it counts as COMPLETED.
       const result = await db
-        .prepare("UPDATE orders SET paypal_capture_id = ?, paid_at = ? WHERE id = ? AND paypal = 1 AND paypal_order_id = ? AND paid_at IS NULL")
-        .bind(captureId, now, id, paypalOrderId)
+        .prepare(
+          `UPDATE orders SET paypal_status = ?, paypal_capture_id = COALESCE(?, paypal_capture_id), paid_at = COALESCE(paid_at, ?)
+WHERE id = ? AND paypal = 1 AND paypal_order_id IS ?
+AND COALESCE(paypal_status, CASE WHEN paid_at IS NULL THEN '' ELSE 'COMPLETED' END) IN ('', ${replaced.map(() => "?").join(", ") || "''"})`,
+        )
+        .bind(status, captureId, moneyTaken(status) ? now : null, id, paypalOrderId, ...replaced)
         .run();
-      if ((result.meta?.changes ?? 0) === 1) return "ok";
-      const row = await db.prepare("SELECT paid_at FROM orders WHERE id = ? AND paypal = 1 AND paypal_order_id = ?").bind(id, paypalOrderId).first<{ paid_at: string | null }>();
-      return row?.paid_at ? "already" : "not_found";
+      if ((result.meta?.changes ?? 0) === 1) return "recorded";
+      const row = await db.prepare("SELECT 1 AS found FROM orders WHERE id = ? AND paypal = 1 AND paypal_order_id IS ?").bind(id, paypalOrderId).first();
+      return row ? "unchanged" : "not_found";
+    },
+
+    async openPayments({ unpaidBefore, limit }) {
+      const { results = [] } = await db
+        .prepare(
+          `SELECT id FROM orders WHERE paypal = 1 AND paid_at IS NULL
+AND (paypal_status = 'PENDING' OR (paypal_status IS NULL AND (paypal_order_id IS NOT NULL OR (created_at < ? AND total > 0))))
+ORDER BY COALESCE(paypal_checked_at, ''), created_at LIMIT ?`,
+        )
+        .bind(unpaidBefore, limit)
+        .all<{ id: string }>();
+      return results.map((r) => r.id);
+    },
+
+    async touchPayment(id, now) {
+      await db.prepare("UPDATE orders SET paypal_checked_at = ? WHERE id = ?").bind(now, id).run();
+    },
+
+    async findByPaypal({ paypalOrderId, captureId }) {
+      // NULL never equals anything, so a missing id matches no order.
+      const row = await db.prepare("SELECT id FROM orders WHERE paypal = 1 AND (paypal_order_id = ? OR paypal_capture_id = ?) LIMIT 1").bind(paypalOrderId, captureId).first<{ id: string }>();
+      return row?.id ?? null;
     },
   };
 }

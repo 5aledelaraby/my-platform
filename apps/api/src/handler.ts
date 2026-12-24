@@ -4,10 +4,13 @@ import { BASE_HEADERS, MAX_BODY_BYTES, errorLabel, isRecord, json, readBodyLimit
 import { cookieValue } from "./meta.ts";
 import type { BrowserSignal, PurchaseReporter } from "./meta.ts";
 import type { Notifier } from "./notify.ts";
+import { matchesOrder, paymentErrorLabel, paypalStatusOf, readPayment, recordPayment, syncPayment, tellOwner } from "./payments.ts";
+import type { PaymentNotifier } from "./payments.ts";
 import { PAYPAL_ORDER_ID, PaypalDeclined } from "./paypal.ts";
 import type { PaypalApi, PaypalOrderInfo } from "./paypal.ts";
-import type { NewReview, OrderRepository, StoredOrder } from "./repository.ts";
+import type { NewReview, OrderRepository } from "./repository.ts";
 import { canReview, canReviewByInvite, parseReview, publicReviews } from "./reviews.ts";
+import { MAX_WEBHOOK_BYTES, behindMessage, readWebhookEvent, webhookHeaders } from "./webhook.ts";
 
 export { MAX_BODY_BYTES };
 
@@ -48,16 +51,17 @@ export interface HandlerDeps {
   /**
    * PayPal (ADR 0014): the API with this site's credentials (sandbox on staging, live on the live site) and the
    * public client id for the buttons. Without it, or without a dollar rate set in the admin, PayPal is off.
+   * `webhookId`: PayPal's id for this site's webhook (ADR 0026); without it the webhook address answers 503.
    */
-  paypal?: { api: PaypalApi; clientId: string };
-  /** Tells the owner about a PayPal payment ("paid" or "pending": PayPal is still checking it). Never fails the request. */
-  notifyPayment?: (order: StoredOrder, state: "paid" | "pending") => Promise<void>;
+  paypal?: { api: PaypalApi; clientId: string; webhookId?: string };
+  /** Tells the owner what became of a PayPal payment (payments.ts). Never fails the request. */
+  notifyPayment?: PaymentNotifier;
   /** Tells the owner about a new review waiting for his decision (ADR 0024). Never fails the request. */
   /** `via` says where the review came from when it is not an order on the site (a one-time review link). */
   notifyReview?: (review: NewReview, productName: string, via?: string) => Promise<void>;
 }
 
-export type RateKind = "order" | "promo" | "payment" | "review";
+export type RateKind = "order" | "promo" | "payment" | "review" | "webhook";
 
 const ID_ATTEMPTS = 5;
 const ORDER_ID = /^[A-Z0-9-]{4,40}$/;
@@ -112,6 +116,7 @@ function browserSignal(request: Request, origin: string | null): BrowserSignal {
  *   GET     /paypal/config   whether PayPal is on, its public client id and the dollar rate (ADR 0014)
  *   POST    /paypal/orders   {orderId}: a PayPal order for a stored PayPal order's total, in dollars
  *   POST    /paypal/capture  {orderId, paypalOrderId}: takes the approved payment and marks the order paid
+ *   POST    /paypal/webhook  PayPal's own messages about a payment (ADR 0026), signature checked at PayPal
  *   (admin)           owner-only, served only on `adminHost` behind Cloudflare Access, see admin.ts
  */
 export function createHandler(deps: HandlerDeps): (request: Request) => Promise<Response> {
@@ -130,49 +135,36 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       if (!order?.paypal) return json(404, { error: "not_found" }, cors);
 
       const recorded = order.paypal;
-      const matches = (info: PaypalOrderInfo) => info.customId === order.id && info.currency === "USD" && info.cents === recorded.usdCents;
 
       /**
        * Records the result of a PayPal order whose money was taken (status COMPLETED). The state is always read
        * back from PayPal in full (a capture's own reply may leave fields out), and checked again.
        */
-      const settle = async (paypalOrderId: string, info: PaypalOrderInfo): Promise<Response> => {
+      const settle = async (info: PaypalOrderInfo): Promise<Response> => {
         const capture = info.capture;
-        if (!capture || capture.status === "DECLINED" || capture.status === "FAILED") return json(402, { error: "payment_declined" }, cors);
-        if (capture.status === "PENDING") {
-          if (deps.notifyPayment) {
-            const sent = deps.notifyPayment(order, "pending").catch((error: unknown) => deps.reportError?.(`notify_failed:${errorLabel(error)}`));
-            deps.waitUntil?.(sent);
-          }
-          return json(202, { paid: false, pending: true }, cors);
-        }
-        if (capture.status !== "COMPLETED" || !matches(info)) {
+        const status = capture ? paypalStatusOf(capture.status) : "DECLINED";
+        if (!capture || status === "DECLINED") return json(402, { error: "payment_declined" }, cors);
+        if ((status !== "PENDING" && status !== "COMPLETED") || !matchesOrder(order, info)) {
           deps.reportError?.(`paypal_capture_unexpected:${capture.status.replace(/[^A-Z_]/g, "").slice(0, 30)}`);
           return json(502, { error: "payment_unclear" }, cors);
         }
-        const now = deps.now().toISOString();
-        const result = await deps.repository.markPaid(order.id, paypalOrderId, capture.id, now);
+        const result = await recordPayment(deps, order, status, capture.id);
         if (result === "not_found") return json(409, { error: "payment_mismatch" }, cors);
-        if (result === "ok" && deps.notifyPayment) {
-          const paid: StoredOrder = { ...order, paypal: { ...recorded, captureId: capture.id, paidAt: now } };
-          const sent = deps.notifyPayment(paid, "paid").catch((error: unknown) => deps.reportError?.(`notify_failed:${errorLabel(error)}`));
-          deps.waitUntil?.(sent);
-        }
-        return json(200, { paid: true }, cors);
+        // Held by PayPal: the webhook and the hourly check follow it from here (ADR 0026).
+        return status === "PENDING" ? json(202, { paid: false, pending: true }, cors) : json(200, { paid: true }, cors);
       };
 
       if (path === "/paypal/orders") {
         if (recorded.paidAt) return json(409, { error: "already_paid" }, cors);
         if (order.status === "cancelled") return json(409, { error: "order_cancelled" }, cors);
-        // Never charge twice: if the PayPal order made earlier was already paid (the page lost the answer), record
-        // that instead of making a new one.
-        if (recorded.orderId) {
-          const earlier = await paypal.api.getOrder(recorded.orderId);
-          if (earlier.status === "COMPLETED") {
-            const settled = await settle(recorded.orderId, earlier);
-            if (settled.status === 200) return json(409, { error: "already_paid" }, cors);
-            return settled;
-          }
+        // Never charge twice: if the PayPal order made earlier was already paid (the page lost the answer) or is held by
+        // PayPal, record that instead of making a new one. A declined payment took nothing, so she can pay again.
+        const earlier = await readPayment(paypal.api, recorded);
+        const taken = earlier?.capture ? paypalStatusOf(earlier.capture.status) !== "DECLINED" : earlier?.status === "COMPLETED";
+        if (earlier && taken) {
+          const settled = await settle(earlier);
+          if (settled.status === 200) return json(409, { error: "already_paid" }, cors);
+          return settled;
         }
         const rate = await deps.repository.usdRate();
         if (rate === null || !isUsdRate(rate)) return json(503, { error: "paypal_unavailable" }, cors);
@@ -191,7 +183,7 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       if (recorded.paidAt) return json(200, { paid: true }, cors);
 
       const before = await paypal.api.getOrder(paypalOrderId);
-      if (!matches(before)) {
+      if (!matchesOrder(order, before)) {
         deps.reportError?.("paypal_mismatch");
         return json(409, { error: "payment_mismatch" }, cors);
       }
@@ -201,15 +193,57 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
         if (order.status === "cancelled") return json(409, { error: "order_cancelled" }, cors);
         await paypal.api.captureOrder(paypalOrderId);
       } else if (before.status !== "COMPLETED") return json(409, { error: "not_approved" }, cors);
-      return await settle(paypalOrderId, await paypal.api.getOrder(paypalOrderId));
+      return await settle(await paypal.api.getOrder(paypalOrderId));
     } catch (error) {
       if (error instanceof PaypalDeclined) return json(402, { error: "payment_declined" }, cors);
-      // paypal.ts errors are fixed labels (status and PayPal's issue name), safe to log; any other message is not.
-      const label = error instanceof Error && /^paypal_[a-z0-9_A-Z]{1,60}$/.test(error.message) ? error.message : errorLabel(error);
+      const label = paymentErrorLabel(error);
       deps.reportError?.(`paypal_failed:${label}`);
       // PayPal's own labels (HTTP status and issue name, e.g. "paypal_http_422_PAYEE_ACCOUNT_RESTRICTED") carry no
       // secret and no customer data, and tell the owner why PayPal refused; anything else stays hidden.
       return json(502, { error: "paypal_error", ...(label.startsWith("paypal_") ? { detail: label } : {}) }, cors);
+    }
+  }
+
+  /**
+   * PayPal's webhook (ADR 0026, webhook.ts). PayPal sends a message again, up to 25 times over 3 days, until it gets a
+   * 2xx answer: so 200 means "done, or not for us", and anything that may work later is an error answer.
+   */
+  async function paypalWebhook(request: Request, limited: (kind: RateKind) => Promise<boolean>): Promise<Response> {
+    if (request.method !== "POST") return json(405, { error: "method_not_allowed" }, { Allow: "POST" });
+    const paypal = deps.paypal;
+    if (!paypal?.webhookId) return json(503, { error: "webhook_not_configured" });
+    if (await limited("webhook")) return json(429, { error: "too_many_requests" }, { "Retry-After": "60" });
+    const raw = await readBodyLimited(request, MAX_WEBHOOK_BYTES);
+    if (raw === null) return json(413, { error: "payload_too_large" });
+    const event = readWebhookEvent(raw);
+    const signature = webhookHeaders(request.headers);
+    if (!event || !signature) return json(400, { error: "invalid_request" });
+    const ignored = json(200, { ok: true, ignored: true });
+    if (!event.announces) return ignored;
+    try {
+      if (!(await paypal.api.verifyWebhook(signature, paypal.webhookId, raw))) {
+        deps.reportError?.("paypal_webhook_bad_signature");
+        return json(403, { error: "bad_signature" });
+      }
+      const id = event.orderId && ORDER_ID.test(event.orderId) ? event.orderId : await deps.repository.findByPaypal(event);
+      const order = id ? await deps.repository.getOrder(id) : null;
+      if (!order?.paypal) return ignored;
+      const { orderId: recordedOrder, captureId: recordedCapture } = order.paypal;
+      const other = event.paypalOrderId ? event.paypalOrderId !== recordedOrder : recordedCapture !== null && event.captureId !== recordedCapture;
+      if (other) {
+        // Money for this order through a PayPal order she replaced meanwhile: never marked paid by itself, but never silent.
+        if (event.announces === "COMPLETED") {
+          deps.reportError?.("paypal_webhook_unmatched");
+          await tellOwner(deps, { ...order, paypal: { ...order.paypal, captureId: event.captureId } }, "unmatched");
+        }
+        return ignored;
+      }
+      const found = await syncPayment(deps, paypal.api, order, event.announces === "REVERSED");
+      if (behindMessage(found, event.announces)) return json(503, { error: "not_ready" }, { "Retry-After": "60" });
+      return json(200, { ok: true });
+    } catch (error) {
+      deps.reportError?.(`paypal_webhook_failed:${paymentErrorLabel(error)}`);
+      return json(503, { error: "try_again" }, { "Retry-After": "60" });
     }
   }
 
@@ -288,6 +322,9 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
         return json(200, { enabled: false }, { ...cors, "Cache-Control": "no-store" });
       }
     }
+
+    // Called by PayPal's servers, not by a page: no Origin, so it is answered before the browser checks below.
+    if (path === "/paypal/webhook") return paypalWebhook(request, limited);
 
     // Verified reviews (ADR 0024). GET ?product=<id>: the approved ones, for the site Worker to show on the belt's page.
     // POST: a customer reviews a belt from a delivered order, proved by its number and phone; kept until the owner decides.

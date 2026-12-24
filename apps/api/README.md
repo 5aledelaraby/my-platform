@@ -86,7 +86,7 @@ Cloudflare Worker بيستقبل الطلب من الموقع، ويتحقق م�
 - قاعدة D1 `vicuna-db` اتعملت من اللوحة، والـ `database_id` في `wrangler.toml` (معرّف، مش سر).
 - `GET /api/health` بيرد `503 schema_outdated` لو الـ migrations مش متطبقة على D1، فافتحه بعد أي نشر.
 - رابط `workers.dev` للـ API مقفول (`workers_dev = false`): الوصول من خلال الدومين بس، علشان قواعد الحماية تتطبق.
-- الـ migrations بتتنفذ يدويًا من **D1 Console** في اللوحة، أمر في كل سطر (`0001_orders.sql` ثم `0002_inventory.sql` ثم `0003_promo_codes.sql` ثم `0004_design_product_ids.sql` ثم `0005_pickup.sql` ثم `0006_paypal.sql`؛ من 0002 لـ 0006 كل أمر مكتوب في سطر علشان يتنسخ مباشرة). من 0001 لـ 0005 متنفذين على القاعدتين؛ 0006 لازم تتنفذ على القاعدتين قبل نشر كود PayPal على `main`. `0004` بتغيّر أسماء المنتجات المتخزنة للأسماء الجديدة (ADR 0012) وبتتنفذ مع أول نشر للأسماء دي. أي migration جديدة لازم تتنفذ على القاعدة **قبل** دمج الكود اللي بيعتمد عليها، لأن الدمج بينشر فورًا.
+- الـ migrations بتتنفذ يدويًا من **D1 Console** في اللوحة، أمر في كل سطر (`0001_orders.sql` ثم `0002_inventory.sql` ثم `0003_promo_codes.sql` ثم `0004_design_product_ids.sql` ثم `0005_pickup.sql` ثم `0006_paypal.sql`؛ من 0002 لـ 0006 كل أمر مكتوب في سطر علشان يتنسخ مباشرة). من 0001 لـ 0005 متنفذين على القاعدتين؛ 0006 لازم تتنفذ على القاعدتين قبل نشر كود PayPal على `main`، و`0009_paypal_status.sql` قبل نشر كود متابعة الدفع المعلّق. `0004` بتغيّر أسماء المنتجات المتخزنة للأسماء الجديدة (ADR 0012) وبتتنفذ مع أول نشر للأسماء دي. أي migration جديدة لازم تتنفذ على القاعدة **قبل** دمج الكود اللي بيعتمد عليها، لأن الدمج بينشر فورًا.
 - تنبيه: التنفيذ اليدوي ما بيتسجلش في جدول `d1_migrations`. لو حد شغّل بعد كده `pnpm db:migrate:remote` (يعني `wrangler d1 migrations apply --remote`)، هيحاول ينفذ `0001` تاني ويفشل لأن الجداول موجودة. التزموا بطريقة واحدة.
 - المسارات (في `wrangler.toml`): `vicuna-eg.com/api/*` و`staging.vicuna-eg.com/api/*` و`admin.vicuna-eg.com`.
 
@@ -115,6 +115,7 @@ Cloudflare Worker بيستقبل الطلب من الموقع، ويتحقق م�
 الطلب بيتسجل عادي، وبعدين العميلة بتدفع بالدولار في صفحة الشكر بزرار PayPal. المبلغ = إجمالي الطلب ÷ سعر الدولار اللي بتحطه في الإدارة (تبويب PayPal)، متقرّب لأعلى سنت. الـ API بيحسب المبلغ من الطلب المتخزن، وبيتأكد من PayPal (رقم طلبنا، الدولار، المبلغ) **قبل** ما يسحب الفلوس، وبعدها بيعلّم الطلب "اتدفع" ويبعت Telegram.
 
 - `GET /api/paypal/config`: شغال ولا لأ، والـ client id العام، والسعر.
+- `POST /api/paypal/webhook`: رسايل PayPal نفسه عن الدفعات (تحت).
 - `POST /api/paypal/orders` `{orderId}` و`POST /api/paypal/capture` `{orderId, paypalOrderId}`.
 
 | الاسم | النوع | ملاحظات |
@@ -123,12 +124,25 @@ Cloudflare Worker بيستقبل الطلب من الموقع، ويتحقق م�
 | `PAYPAL_CLIENT_SECRET` | **Secret** | سر تطبيق الـ Live |
 | `PAYPAL_SANDBOX_CLIENT_ID` | متغير Text من اللوحة | تطبيق الـ **Sandbox**، للـ staging بس |
 | `PAYPAL_SANDBOX_CLIENT_SECRET` | **Secret** | سر تطبيق الـ Sandbox |
+| `PAYPAL_WEBHOOK_ID` | متغير Text من اللوحة | رقم الـ webhook بتاع تطبيق الـ Live (مش سر) |
+| `PAYPAL_SANDBOX_WEBHOOK_ID` | متغير Text من اللوحة | رقم الـ webhook بتاع تطبيق الـ Sandbox |
 
 من غير الاتنين بتوع الموقع، أو من غير سعر، اختيار PayPal مش بيظهر. الـ staging عمره ما بيستخدم الـ Live. الاسترجاع بيتعمل من حساب PayPal نفسه.
 
+### لو PayPal علّق الدفع (ADR 0026)
+
+PayPal ممكن يعلّق دفعة ساعات أو أيام (`PENDING`) وبعدين يقبلها أو يرفضها. الطلب بيتابَع بطريقتين، وأي واحدة منهم تكفي لوحدها:
+
+- **الـ webhook:** PayPal بينادي `https://vicuna-eg.com/api/paypal/webhook` أول ما الدفعة تتغير. الـ API بيتأكد من توقيع الرسالة عند PayPal، وبعدين بيقرا حالة الدفعة من PayPal نفسه.
+- **فحص كل ساعة:** كل طلب PayPal لسه ما اتحسمش بيتقري من PayPal تاني (15 طلب في المرة).
+
+الحالة بتتخزن في `orders.paypal_status` (migration 0009) وبتظهر في الإدارة، وكل تغيير بيبعت رسالة Telegram واحدة. ولو العميلة ما دفعتش خلال 3 أيام بتوصل رسالة واحدة. الكود ده عمره ما بيسحب أو بيرجّع فلوس، ولا بيغيّر حالة الطلب أو المخزون.
+
+لتشغيل الـ webhook (مرة للـ Sandbox ومرة للـ Live): في developer.paypal.com ← Apps & Credentials ← التطبيق ← Add Webhook، بالعنوان اللي فوق (أو `https://staging.vicuna-eg.com/api/paypal/webhook` للـ Sandbox)، والأحداث: Payment capture completed وdeclined وpending وrefunded وreversed. بعدها انسخ الـ Webhook ID وحطه في المتغير اللي فوق.
+
 ## مهام مجدولة
 
-`src/scheduled.ts` (الـ crons في `wrangler.toml`، موافقة المالك 2026-10-17): نسخة احتياطية يومية من قاعدة الإنتاج في مخزن R2 خاص (`vicuna-backups`، binding `BACKUPS`)، وفحص كل ساعة للموقع و`/api/health` بيبعت رسالة لو فيه عطل (ومرة كل 24 ساعة بالكتير طول ما هو مستمر، ومرة لما يرجع).
+`src/scheduled.ts` (الـ crons في `wrangler.toml`، موافقة المالك 2026-10-17): نسخة احتياطية يومية من قاعدة الإنتاج في مخزن R2 خاص (`vicuna-backups`، binding `BACKUPS`)، وفحص كل ساعة للموقع و`/api/health` ودفعات PayPal اللي لسه ما اتحسمتش بيبعت رسالة لو فيه عطل (ومرة كل 24 ساعة بالكتير طول ما هو مستمر، ومرة لما يرجع).
 
 ### النسخة الاحتياطية (ADR 0027)
 

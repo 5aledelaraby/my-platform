@@ -30,6 +30,19 @@ export interface PaypalApi {
   getOrder(paypalOrderId: string): Promise<PaypalOrderInfo>;
   /** Takes the money for an approved PayPal order. Safe to repeat: PayPal answers a repeat with the first result. */
   captureOrder(paypalOrderId: string): Promise<PaypalOrderInfo>;
+  /** One payment (capture) by its own id, which PayPal keeps answering for long after the PayPal order. */
+  getCapture(captureId: string): Promise<PaypalOrderInfo>;
+  /** True only when PayPal confirms that it sent this webhook message to this webhook. `raw`: the body exactly as received. */
+  verifyWebhook(headers: WebhookHeaders, webhookId: string, raw: string): Promise<boolean>;
+}
+
+/** The headers PayPal signs a webhook message with. */
+export interface WebhookHeaders {
+  authAlgo: string;
+  certUrl: string;
+  transmissionId: string;
+  transmissionSig: string;
+  transmissionTime: string;
 }
 
 /** PayPal refused the buyer's card or account; the buyer can choose another way to pay and try again. */
@@ -70,10 +83,32 @@ export function readOrder(body: unknown): PaypalOrderInfo {
   };
 }
 
+/** A payment (capture) read on its own, in the same shape as the PayPal order it belongs to. */
+export function readCapture(body: unknown): PaypalOrderInfo {
+  if (!isRecord(body) || typeof body["id"] !== "string" || typeof body["status"] !== "string") throw new Error("paypal_bad_response");
+  const amount = isRecord(body["amount"]) ? body["amount"] : {};
+  return {
+    id: body["id"],
+    status: "COMPLETED",
+    customId: str(body["custom_id"]),
+    currency: str(amount["currency_code"]),
+    cents: parseUsd(amount["value"]),
+    capture: { id: body["id"], status: body["status"] },
+  };
+}
+
 export function paypalApi(credentials: PaypalCredentials, fetchImpl: typeof fetch = fetch): PaypalApi {
   const base = BASE[credentials.environment];
 
-  async function token(): Promise<string> {
+  /** One sign-in serves every call of this object (one request, or one hourly run); a failed one is tried again. */
+  let signedIn: Promise<string> | null = null;
+  const token = (): Promise<string> =>
+    (signedIn ??= signIn().catch((error: unknown) => {
+      signedIn = null;
+      throw error;
+    }));
+
+  async function signIn(): Promise<string> {
     const res = await fetchImpl(`${base}/v1/oauth2/token`, {
       method: "POST",
       headers: {
@@ -90,12 +125,13 @@ export function paypalApi(credentials: PaypalCredentials, fetchImpl: typeof fetc
     return value;
   }
 
+  /** `body` is sent as it is when it is already JSON text. */
   async function call(method: string, path: string, body?: unknown, requestId?: string): Promise<unknown> {
     // The full order in every reply: by default PayPal may answer with a shorter form that leaves out custom_id.
     const headers: Record<string, string> = { Authorization: `Bearer ${await token()}`, Accept: "application/json", Prefer: "return=representation" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (requestId) headers["PayPal-Request-Id"] = requestId;
-    const res = await fetchImpl(`${base}${path}`, { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
+    const res = await fetchImpl(`${base}${path}`, { method, headers, ...(body !== undefined ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) });
     const data: unknown = await res.json().catch(() => null);
     if (!res.ok) {
       const issue = isRecord(data) && Array.isArray(data["details"]) && isRecord(data["details"][0]) ? str(data["details"][0]["issue"]) : null;
@@ -129,6 +165,22 @@ export function paypalApi(credentials: PaypalCredentials, fetchImpl: typeof fetc
     },
     async captureOrder(paypalOrderId) {
       return readOrder(await call("POST", `/v2/checkout/orders/${encodeURIComponent(paypalOrderId)}/capture`, {}, `capture-${paypalOrderId}`));
+    },
+    async getCapture(captureId) {
+      return readCapture(await call("GET", `/v2/payments/captures/${encodeURIComponent(captureId)}`));
+    },
+    async verifyWebhook(headers, webhookId, raw) {
+      const fields = {
+        auth_algo: headers.authAlgo,
+        cert_url: headers.certUrl,
+        transmission_id: headers.transmissionId,
+        transmission_sig: headers.transmissionSig,
+        transmission_time: headers.transmissionTime,
+        webhook_id: webhookId,
+      };
+      // PayPal signs the exact bytes it sent, so the message goes back untouched, never parsed and written again.
+      const answer = await call("POST", "/v1/notifications/verify-webhook-signature", `${JSON.stringify(fields).slice(0, -1)},"webhook_event":${raw}}`);
+      return isRecord(answer) && answer["verification_status"] === "SUCCESS";
     },
   };
 }
