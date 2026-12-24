@@ -31,6 +31,7 @@ STAGING_HOST = "staging.vicuna-eg.com"
 META_PIXEL_ID = "2311877842998870"
 # PayPal (ADR 0014): set in the dashboard, not here. Live site: PAYPAL_CLIENT_ID (Text) + PAYPAL_CLIENT_SECRET
 # (Secret). Staging: PAYPAL_SANDBOX_CLIENT_ID (Text) + PAYPAL_SANDBOX_CLIENT_SECRET (Secret), sandbox only.
+# PayPal webhooks (ADR 0026), also in the dashboard: PAYPAL_WEBHOOK_ID and PAYPAL_SANDBOX_WEBHOOK_ID (Text).
 # The dollar rate is set in the admin.
 
 [[d1_databases]]
@@ -94,7 +95,8 @@ bucket_name = "vicuna-backups"
 #   "0 1 * * *"  every day at 01:00 UTC (03:00-04:00 Cairo): a JSON backup of the live database, kept in the bucket
 #                and sent to the owner's Telegram chat
 #   "0 * * * *"  every hour: checks the home page, the belts page and /api/health; on a problem one Telegram
-#                message, then at most one every 24 hours while it lasts, and one when it is back
+#                message, then at most one every 24 hours while it lasts, and one when it is back. Also reads every
+#                PayPal payment that is not settled yet from PayPal and records it (ADR 0026)
 # Keep these strings equal to DAILY_BACKUP_CRON and HOURLY_WATCH_CRON in src/worker.ts.
 [triggers]
 crons = ["0 1 * * *", "0 * * * *"]
