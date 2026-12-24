@@ -160,7 +160,7 @@ describe("productJsonLd", () => {
 });
 
 describe("productListJsonLd / withoutListed", () => {
-  const p = (id: string, price: number) => ({ name: id, url: `https://vicuna-eg.com/c/${id}/`, image: `https://vicuna-eg.com/i/${id}.webp`, brand: "Vicuna", price, currency: "EGP" });
+  const p = (id: string, price: number) => ({ name: id, description: `Belt ${id}`, url: `https://vicuna-eg.com/c/${id}/`, image: `https://vicuna-eg.com/i/${id}.webp`, brand: "Vicuna", price, currency: "EGP" });
   const list = productListJsonLd([p("a", 200), p("b", 120), p("c", 700)]);
 
   it("lists every product in page order, each a Product with an in-stock offer, and no ratings", () => {
@@ -173,6 +173,7 @@ describe("productListJsonLd / withoutListed", () => {
       item: {
         "@type": "Product",
         name: "b",
+        description: "Belt b",
         url: "https://vicuna-eg.com/c/b/",
         image: ["https://vicuna-eg.com/i/b.webp"],
         brand: { "@type": "Brand", name: "Vicuna" },
@@ -180,6 +181,16 @@ describe("productListJsonLd / withoutListed", () => {
       },
     });
     assert.doesNotMatch(JSON.stringify(list), /aggregateRating|review/);
+  });
+
+  it("says how every product is delivered and returned when the page gives it", () => {
+    const terms = { shipping: [{ rate: 80, country: "EG", handlingDays: [0, 1] as const, transitDays: [1, 2] as const }], returnPolicy: { country: "EG", days: 14, freeReturn: true } };
+    const els = productListJsonLd([p("a", 200), p("b", 120)], terms)["itemListElement"] as Array<{ item: { offers: Record<string, unknown> } }>;
+    for (const { item } of els) {
+      const [ship] = item.offers["shippingDetails"] as Array<Record<string, unknown>>;
+      assert.deepEqual(ship?.["shippingRate"], { "@type": "MonetaryAmount", value: "80.00", currency: "EGP" });
+      assert.equal((item.offers["hasMerchantReturnPolicy"] as Record<string, unknown>)["merchantReturnDays"], 14);
+    }
   });
 
   it("drops the products asked for and numbers the rest again; other data passes unchanged", () => {

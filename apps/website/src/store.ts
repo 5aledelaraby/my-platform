@@ -85,6 +85,9 @@ export function shadeName(lang: Lang, p: CatalogProduct): string {
   const hit = prefixes.find((x) => full.startsWith(x));
   return hit ? full.slice(hit.length) : full;
 }
+/** A belt described in a sentence or two, for structured data: its design's text, then the colour that sets it apart. */
+export const colourDescription = (lang: Lang, p: CatalogProduct): string =>
+  `${styleText(lang, p.style).intro} ${lang === "ar" ? "اللون" : "Colour"}: ${shadeName(lang, p)}.`;
 /**
  * The name as Egyptians search for it, for the page title and description only (the page itself keeps the product
  * name): "حزام عريض أبيض برباط", "حزام دانتيل أبيض". English keeps the product name.
