@@ -5,7 +5,11 @@ allowBuilds:
   esbuild: true
   workerd: true
 # Security fixes for development tools only (nothing here ships to the site): wrangler's local
-# simulator (miniflare) and the linters (eslint, typescript-eslint) still pin versions with known advisories (2026-11-10).
+# simulator (miniflare) and the linters (eslint, typescript-eslint) still pin versions with known advisories
+# (2026-11-10, 2026-12-25). Each one stays within the same major version. What is left (domutils, css-what) is inside svgo,
+# which Astro installs for SVG optimization; this site does not use it, and its fixed release is not out yet.
 overrides:
   "miniflare>undici": "^7.30.1"
-  "minimatch@>=7 <11.0.1": "^11.0.1"
+  "miniflare>ws": "^8.23.0"
+  "minimatch@>=7 <11.0.8": "^11.0.8"
+  "cross-spawn@>=7 <7.1.1": "^7.1.1"
