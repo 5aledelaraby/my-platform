@@ -1,10 +1,11 @@
 // Cloudflare Worker entry point. Wires the real dependencies (D1, clock, crypto) into the pure handler.
 import { SHIPPING, lookupProduct } from "@platform/commerce";
 import { accessVerifier } from "./access.ts";
+import { backupErrorLabel, backupFailedMessage, backupSavedMessage, saveBackup } from "./backup.ts";
 import { createAdminHandler } from "./admin.ts";
 import { createHandler } from "./handler.ts";
 import { metaPurchaseReporter } from "./meta.ts";
-import { SITE_CHECKS, backupFileName, backupJson, backupKey, failedChecks, telegramDocumentSender, watch } from "./scheduled.ts";
+import { SITE_CHECKS, failedChecks, watch } from "./scheduled.ts";
 import type { BucketLike } from "./scheduled.ts";
 import { STAGING_TAG, formatOrderMessage, formatPaymentMessage, formatStatusMessage, tagged, telegramSender } from "./notify.ts";
 import { formatReviewMessage } from "./reviews.ts";
@@ -40,6 +41,8 @@ interface Env {
   META_TEST_EVENT_CODE?: string;
   /** Private R2 bucket `vicuna-backups` (wrangler.toml [[r2_buckets]]): daily backups and the site watch's state. */
   BACKUPS?: BucketLike;
+  /** Secret (dashboard), optional: the owner's long random password that encrypts the daily backups (backup.ts). */
+  BACKUP_KEY?: string;
   /** Workers Rate Limiting bindings (wrangler.toml [[ratelimits]]): orders and promo-code checks per visitor. */
   ORDER_LIMIT?: RateLimiter;
   PROMO_LIMIT?: RateLimiter;
@@ -105,13 +108,18 @@ export default {
     const now = new Date(event.scheduledTime);
     const label = (error: unknown) => (error instanceof Error ? error.message : "unknown");
     if (event.cron === DAILY_BACKUP_CRON) {
-      const backup = await backupJson(env.DB, now);
-      // The bucket copy and the Telegram copy are independent: one failing never stops the other.
-      if (env.BACKUPS) await env.BACKUPS.put(backupKey(now), backup, { httpMetadata: { contentType: "application/json" } }).catch((e: unknown) => report(`backup_r2:${label(e)}`));
-      else report("backup_r2:not_configured");
-      if (token && chatId) {
-        await telegramDocumentSender(token, chatId)(backupFileName(now), backup, `💾 نسخة احتياطية من قاعدة بيانات فيكونا (${now.toISOString().slice(0, 10)})`).catch((e: unknown) => report(`backup_telegram:${label(e)}`));
-      } else report("backup_telegram:not_configured");
+      // Customers' data goes to the private bucket only; the owner's chat gets a line without any of it (ADR 0027).
+      const send = token && chatId ? telegramSender(token, chatId) : null;
+      let text: string;
+      try {
+        if (!env.BACKUPS) throw new Error("backup_bucket_not_configured");
+        text = backupSavedMessage(await saveBackup(env.DB, env.BACKUPS, env.BACKUP_KEY?.trim() || undefined, now), now);
+      } catch (error) {
+        const why = backupErrorLabel(error);
+        report(`backup:${why}`);
+        text = backupFailedMessage(why, now);
+      }
+      if (send) await send(text).catch((e: unknown) => report(`backup_telegram:${label(e)}`));
     } else if (event.cron === HOURLY_WATCH_CRON) {
       if (!token || !chatId || !env.BACKUPS) return report("watch:not_configured");
       try {

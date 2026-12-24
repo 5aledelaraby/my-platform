@@ -91,8 +91,8 @@ binding = "BACKUPS"
 bucket_name = "vicuna-backups"
 
 # Scheduled jobs (src/scheduled.ts, owner-approved 2026-10-17):
-#   "0 1 * * *"  every day at 01:00 UTC (03:00-04:00 Cairo): a JSON backup of the live database, kept in the bucket
-#                and sent to the owner's Telegram chat
+#   "0 1 * * *"  every day at 01:00 UTC (03:00-04:00 Cairo): a backup of the live database, kept in the bucket only
+#                (ADR 0027); encrypted when the dashboard Secret BACKUP_KEY is set
 #   "0 * * * *"  every hour: checks the home page, the belts page and /api/health; on a problem one Telegram
 #                message, then at most one every 24 hours while it lasts, and one when it is back
 # Keep these strings equal to DAILY_BACKUP_CRON and HOURLY_WATCH_CRON in src/worker.ts.

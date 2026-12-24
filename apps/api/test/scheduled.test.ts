@@ -1,9 +1,9 @@
-// Scheduled jobs: the daily backup holds every table and goes to the owner's Telegram chat as a file; the hourly
-// watch reports only failures; the cron strings match wrangler.toml.
+// Scheduled jobs: the hourly watch reports only failures; the cron strings match wrangler.toml. The daily backup has its
+// own tests (backup.test.ts).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { ALERT_EVERY_MS, BACKUP_TABLES, RECOVERED_MESSAGE, WATCH_STATE_KEY, alertMessage, backupFileName, backupJson, backupKey, failedChecks, telegramDocumentSender, watch } from "../src/scheduled.ts";
+import { ALERT_EVERY_MS, RECOVERED_MESSAGE, WATCH_STATE_KEY, alertMessage, failedChecks, watch } from "../src/scheduled.ts";
 import type { BucketLike } from "../src/scheduled.ts";
 import worker, { DAILY_BACKUP_CRON, HOURLY_WATCH_CRON } from "../src/worker.ts";
 import type { D1Like } from "../src/repository.ts";
@@ -17,30 +17,6 @@ const fakeDb = (rows: Record<string, unknown[]>): D1Like =>
     },
     batch: async () => [],
   }) as unknown as D1Like;
-
-describe("daily backup", () => {
-  it("holds every table, with a dated file name", async () => {
-    const now = new Date("2026-10-18T01:00:00Z");
-    const json = JSON.parse(await backupJson(fakeDb({ orders: [{ id: "V-1" }], inventory: [{ product_id: "lace-white", quantity: 3 }] }), now));
-    assert.equal(json.kind, "vicuna-db-backup");
-    assert.equal(json.createdAt, "2026-10-18T01:00:00.000Z");
-    assert.deepEqual(Object.keys(json.tables), [...BACKUP_TABLES]);
-    assert.deepEqual(json.tables.orders, [{ id: "V-1" }]);
-    assert.deepEqual(json.tables.promo_codes, []);
-    assert.equal(backupFileName(now), "vicuna-backup-2026-10-18.json");
-  });
-
-  it("is sent as a document to the chat; errors never carry the token", async () => {
-    let seen: { url: string; form: FormData } | null = null;
-    const ok = ((url: string, init: RequestInit) => ((seen = { url, form: init.body as FormData }), Promise.resolve(new Response("{}")))) as unknown as typeof fetch;
-    await telegramDocumentSender("tok-9", "123", ok)("b.json", "{}", "caption");
-    assert.match(seen!.url, /\/bottok-9\/sendDocument$/);
-    assert.equal(seen!.form.get("chat_id"), "123");
-    assert.ok(seen!.form.get("document") instanceof Blob);
-    const bad = (() => Promise.resolve(new Response("no", { status: 400 }))) as unknown as typeof fetch;
-    await assert.rejects(telegramDocumentSender("tok-9", "1", bad)("b.json", "{}", "c"), (e: Error) => e.message === "telegram_http_400");
-  });
-});
 
 describe("hourly watch", () => {
   const checks = [{ name: "a", url: "https://x/a" }, { name: "b", url: "https://x/b" }, { name: "c", url: "https://x/c" }];
@@ -81,16 +57,6 @@ describe("site watch messages", () => {
     assert.equal(sent.length, 3);
     assert.equal(sent[2], RECOVERED_MESSAGE);
     assert.ok(!files.has(WATCH_STATE_KEY));
-  });
-
-  it("keeps each day's backup under its own name", () => {
-    assert.equal(backupKey(new Date("2026-10-18T01:00:00Z")), "backups/vicuna-backup-2026-10-18.json");
-  });
-
-  it("the daily job stores the backup in the bucket even without Telegram", async () => {
-    const { bucket, files } = memoryBucket();
-    await worker.scheduled({ cron: DAILY_BACKUP_CRON, scheduledTime: Date.parse("2026-10-18T01:00:00Z") }, { DB: fakeDb({ orders: [{ id: "V-1" }] }), BACKUPS: bucket });
-    assert.match(files.get("backups/vicuna-backup-2026-10-18.json")!, /"V-1"/);
   });
 });
 

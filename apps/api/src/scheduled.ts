@@ -1,12 +1,9 @@
 // Scheduled jobs (Cron Triggers in wrangler.toml), owner-approved on 2026-10-17:
-//   - every day: a backup of the live database (orders, their items, stock, promo codes) as one JSON file, kept in
-//     the private R2 bucket `vicuna-backups` and sent to the owner's own Telegram chat, so a copy always exists
-//     outside Cloudflare too. The owner's chat already receives every order's details (privacy policy, "Telegram").
+//   - every day: a backup of the live database in the private R2 bucket (backup.ts).
 //   - every hour: the public site and the API are checked. When something fails the owner gets one Telegram
 //     message, then at most one a day while it lasts (owner, 2026-10-17: "every 24 hours"), and one when it is back.
 //     The time of the last alert is kept in the bucket (WATCH_STATE_KEY). Nothing is sent while all is well.
 // Errors carry only a short label; the Telegram token is used inside telegram calls only and never logged.
-import type { D1Like } from "./repository.ts";
 
 /** The slice of an R2 bucket binding these jobs use. */
 export interface BucketLike {
@@ -15,40 +12,10 @@ export interface BucketLike {
   delete(key: string): Promise<void>;
 }
 
-/** Where a day's backup is kept in the bucket. */
-export const backupKey = (now: Date): string => `backups/${backupFileName(now)}`;
 /** The time of the last "site has a problem" message, while the problem lasts. */
 export const WATCH_STATE_KEY = "watch/last-alert.json";
 /** At most one alert a day while a problem lasts. */
 export const ALERT_EVERY_MS = 24 * 60 * 60 * 1000;
-
-/** The tables a backup holds, in restore order. */
-export const BACKUP_TABLES = ["orders", "order_items", "inventory", "promo_codes", "settings"] as const;
-
-/** Every row of every backup table, as one JSON document. */
-export async function backupJson(db: D1Like, now: Date): Promise<string> {
-  const tables: Record<string, unknown[]> = {};
-  for (const table of BACKUP_TABLES) {
-    const rows = await db.prepare(`SELECT * FROM ${table}`).all();
-    tables[table] = rows.results ?? [];
-  }
-  return JSON.stringify({ kind: "vicuna-db-backup", version: 1, createdAt: now.toISOString(), tables });
-}
-
-/** "vicuna-backup-2026-10-17.json" */
-export const backupFileName = (now: Date): string => `vicuna-backup-${now.toISOString().slice(0, 10)}.json`;
-
-/** Sends one file to the owner's Telegram chat (Bot API sendDocument). */
-export function telegramDocumentSender(token: string, chatId: string, fetchImpl: typeof fetch = fetch) {
-  return async (fileName: string, content: string, caption: string): Promise<void> => {
-    const form = new FormData();
-    form.append("chat_id", chatId);
-    form.append("caption", caption);
-    form.append("document", new Blob([content], { type: "application/json" }), fileName);
-    const res = await fetchImpl(`https://api.telegram.org/bot${token}/sendDocument`, { method: "POST", body: form });
-    if (!res.ok) throw new Error(`telegram_http_${res.status}`);
-  };
-}
 
 /** One check of the hourly site watch: a public address and what a healthy answer looks like. */
 export interface SiteCheck {
