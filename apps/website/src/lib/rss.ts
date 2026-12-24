@@ -1,7 +1,7 @@
 // RSS feeds of the journal (owner, 2026-11-16): one per language, /journal/rss.xml (English guides) and
 // /journal/rss-ar.xml (Arabic guides), newest first, from the articles' own frontmatter. Readers, Bing and AI tools
 // use them to find new guides quickly. Every value is escaped for XML.
-import { JOURNAL_PATH, site } from "../site.ts";
+import { JOURNAL_PATH, journalPath, site } from "../site.ts";
 
 export interface FeedArticle {
   title: string;
@@ -34,7 +34,7 @@ export function rssFeed(lang: "en" | "ar", articles: readonly FeedArticle[]): st
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${xml(ar ? "فيكونا: دليل أحزمة الوسط" : "Vicuna: waist belt style guides")}</title>
-    <link>${xml(`${site.url}${JOURNAL_PATH}`)}</link>
+    <link>${xml(`${site.url}${journalPath(lang)}`)}</link>
     <atom:link href="${xml(self)}" rel="self" type="application/rss+xml" />
     <description>${xml(ar ? "مقالات فيكونا عن اختيار أحزمة الوسط وتنسيقها ومقاساتها." : "Vicuna's guides to choosing, sizing and styling women's waist belts.")}</description>
     <language>${ar ? "ar-EG" : "en"}</language>

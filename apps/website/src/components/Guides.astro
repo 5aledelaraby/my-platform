@@ -2,7 +2,7 @@
 // "Style guides" on the belts, design and product pages: up to three journal guides that show these belts or link to
 // them, in the page's language, and a link to the journal. Links pages to the guides and the guides back to the belts.
 import { articlesAbout, articlesIn, articleUrl, coverSrcset } from "../lib/articles.ts";
-import { JOURNAL_PATH } from "../site.ts";
+import { journalPath } from "../site.ts";
 import type { Lang } from "../site.ts";
 
 interface Props { lang: Lang; ids?: readonly string[] }
@@ -25,6 +25,6 @@ const list = (about.length ? about : articlesIn(lang)).slice(0, 3);
         </li>
       ))}
     </ul>
-    <p class="guides-more"><a class="text-btn" href={JOURNAL_PATH}>{ar ? "كل المقالات" : "All guides"}</a></p>
+    <p class="guides-more"><a class="text-btn" href={journalPath(lang)}>{ar ? "كل المقالات" : "All guides"}</a></p>
   </section>
 )}

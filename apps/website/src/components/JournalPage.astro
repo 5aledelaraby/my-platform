@@ -1,0 +1,63 @@
+---
+// The journal's index: every style guide in the page's language, newest first, and a link to the guides in the other
+// one. English at /journal/style-guides/, Arabic at /ar/journal/style-guides/ (ADR 0028); the guides themselves share
+// /journal/style-guides/<slug>/. Linked from the footer, the belts pages and the guides, not from the main menu.
+import { breadcrumbJsonLd, serializeJsonLd } from "@platform/seo";
+import Base from "../layouts/Base.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import { articlesIn, articleUrl, coverSrcset, formatDate } from "../lib/articles.ts";
+import { journalPath, langPath, site } from "../site.ts";
+import type { Lang } from "../site.ts";
+import { beltsUrl } from "../store.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ar = lang === "ar";
+const t = ar
+  ? {
+      title: "مقالات أحزمة الوسط: اختيار وتنسيق وربط | فيكونا",
+      description: "مقالات فيكونا عن أحزمة الوسط الحريمي: إزاي تختاري الحزام لشكل جسمك، وتربطيه فيونكة، وتلبسيه مع فستان السواريه والخطوبة والعباية ولبس العيد.",
+      home: "الرئيسية", belts: "أحزمة الخصر", name: "المقالات", h1: "مقالات أحزمة الوسط",
+      lede: "إزاي تختاري حزام الوسط وتربطيه وتنسقيه مع الفستان والعباية وكل مناسبة.",
+      list: "كل المقالات", shop: "تسوّقي أحزمة الخصر", other: "Style guides in English",
+    }
+  : {
+      title: "Journal | Waist belt style guides | Vicuna",
+      description: "How to choose, tie and style a waist belt with evening and engagement dresses, abayas, coats and jackets: practical guides from Vicuna in Cairo.",
+      home: "Home", belts: "Waist belts", name: "Journal", h1: "Journal",
+      lede: "How to choose, tie and style a waist belt.",
+      list: "Style guides", shop: "Shop all waist belts", other: "مقالات بالعربي",
+    };
+const other: Lang = ar ? "en" : "ar";
+const list = articlesIn(lang);
+const crumbs = [{ name: t.home, href: langPath(lang, "/") }, { name: t.belts, href: beltsUrl(lang) }, { name: t.name }];
+const jsonLd = serializeJsonLd(
+  breadcrumbJsonLd([
+    { name: t.home, url: `${site.url}${langPath(lang, "/")}` },
+    { name: t.belts, url: `${site.url}${beltsUrl(lang)}` },
+    { name: t.name, url: `${site.url}${journalPath(lang)}` },
+  ]),
+);
+---
+
+<Base title={t.title} description={t.description} lang={lang} jsonLd={jsonLd}>
+  <Breadcrumbs items={crumbs} lang={lang} />
+  <div class="wrap page-head">
+    <h1>{t.h1}</h1>
+    <p class="muted lede">{t.lede}</p>
+  </div>
+  <section class="wrap journal-group">
+    <h2 class="section-title">{t.list}</h2>
+    <div class="posts">
+      {list.map((a, i) => (
+        <a class="post" href={articleUrl(a.slug)}>
+          <img src={a.image} srcset={coverSrcset(a.image) || undefined} sizes="(min-width: 760px) 30vw, calc(100vw - 40px)" alt={a.imageAlt} width={a.imageWidth} height={a.imageHeight} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} decoding="async" />
+          <time datetime={a.datePublished} class="muted">{formatDate(a.datePublished, a.lang)}</time>
+          <h3>{a.title}</h3>
+          <p class="muted">{a.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+  <p class="wrap article-links"><a class="text-btn" href={beltsUrl(lang)}>{t.shop}</a> <a class="text-btn" href={journalPath(other)} hreflang={other} lang={other}>{t.other}</a></p>
+</Base>

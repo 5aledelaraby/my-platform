@@ -6,7 +6,7 @@ import { occasions } from "../lib/occasions.ts";
 import { NATURAL_LEATHER_ID } from "../lib/natural-leather.ts";
 import { WHOLESALE_PATH } from "../lib/wholesale.ts";
 import { CAIRO_PATH } from "../lib/cairo.ts";
-import { JOURNAL_PATH, langPath, site } from "../site.ts";
+import { journalPath, langPath, site } from "../site.ts";
 import { ARABIC_POLICIES, POLICY_IDS, policyPath } from "../policies/index.ts";
 import type { CatalogProduct } from "@platform/commerce";
 
@@ -40,7 +40,8 @@ export function GET(): Response {
     // The policies: English, plus Arabic pages for shipping and returns (ADR 0023).
     ...POLICY_IDS.map((id) => policyPath("en", id)),
     ...ARABIC_POLICIES.map((id) => policyPath("ar", id)),
-    JOURNAL_PATH,
+    journalPath("en"),
+    journalPath("ar"),
     ...articles.map((a) => {
       images.set(articleUrl(a.slug), [abs(a.image)]);
       return articleUrl(a.slug);

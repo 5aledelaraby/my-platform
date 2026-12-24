@@ -91,26 +91,28 @@ export const AR_PREFIX = "/ar";
 
 /**
  * The address of `path` (site-relative, starting with "/") in `lang`: English at the root, Arabic under /ar/. Only the
- * store pages exist in both languages (see `otherLanguagePath`); the policy pages and the journal are shared.
+ * store pages and the journal's index exist in both languages (see `otherLanguagePath`); most policy pages are shared.
  */
 export function langPath(lang: Lang, path: string): string {
   const p = path.startsWith("/") ? path : `/${path}`;
   return lang === "ar" ? `${AR_PREFIX}${p}` : p;
 }
 
-/** Pages that exist in English and Arabic. Everything else (policies, journal, files) is one page for both. */
+/** Pages that exist in English and Arabic. Everything else (policies, single guides, files) is one page for both. */
 const TRANSLATED = ["/about/", "/contact/", "/faq/", "/favorites/", "/thanks/", "/review/", "/collections/vicuna-belts/", "/wholesale/", "/cairo/", "/shipping/", "/returns/"];
 
 /**
  * The same page in the other language, for the language switch and hreflang: Arabic pages sit under /ar/, English ones
- * at the root. null for a page that has only one version (policies, journal, 404).
+ * at the root. null for a page that has only one version (policies, 404) and for a guide, which names its own pair.
  */
 export function otherLanguagePath(pathname: string): { lang: Lang; path: string } | null {
   const arabic = pathname === AR_PREFIX || pathname.startsWith(`${AR_PREFIX}/`);
   const base = arabic ? pathname.slice(AR_PREFIX.length) || "/" : pathname;
-  if (base !== "/" && !TRANSLATED.some((t) => base.startsWith(t))) return null;
+  if (base !== "/" && base !== JOURNAL_PATH && !TRANSLATED.some((t) => base.startsWith(t))) return null;
   return arabic ? { lang: "en", path: base } : { lang: "ar", path: langPath("ar", base) };
 }
 
-/** The articles index (Arabic only for now). */
+/** The journal: its English index, and the folder every guide lives in, in either language (lib/articles.ts). */
 export const JOURNAL_PATH = "/journal/style-guides/";
+/** The index of the guides in `lang` (ADR 0028). */
+export const journalPath = (lang: Lang): string => langPath(lang, JOURNAL_PATH);
