@@ -111,14 +111,17 @@ for (const [name, make] of [
 
 describe("two sends that arrive together", () => {
   it("store one order", async () => {
-    const repository = d1Repository(sqliteD1());
+    const stored = d1Repository(sqliteD1());
+    // Each send looks twice (today and yesterday) before it stores: both sends look before either is stored.
+    let looks = 0;
+    const repository: OrderRepository = { ...stored, getOrder: (id) => (++looks <= 4 ? Promise.resolve(null) : stored.getOrder(id)) };
     const { send, told } = shop(repository);
-    // Both look for an earlier order before either is stored.
     const [a, b] = await Promise.all([send(order()), send(order())]);
     assert.equal(a.status, 201);
     assert.deepEqual(a, b);
     assert.equal((await repository.listOrders({ limit: 10 })).length, 1);
     assert.equal(told.length, 1);
+    assert.ok(looks > 4);
   });
 });
 
