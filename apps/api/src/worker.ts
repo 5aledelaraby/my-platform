@@ -7,8 +7,12 @@ import { metaPurchaseReporter } from "./meta.ts";
 import { SITE_CHECKS, backupFileName, backupJson, backupKey, failedChecks, telegramDocumentSender, watch } from "./scheduled.ts";
 import type { BucketLike } from "./scheduled.ts";
 import { STAGING_TAG, formatOrderMessage, formatPaymentMessage, formatStatusMessage, tagged, telegramSender } from "./notify.ts";
+import type { MessageSender } from "./notify.ts";
 import { formatReviewMessage } from "./reviews.ts";
+import { reconcilePayments } from "./payments.ts";
+import type { PaymentDeps } from "./payments.ts";
 import { paypalApi } from "./paypal.ts";
+import { errorLabel } from "./http.ts";
 import { d1Repository } from "./repository.ts";
 import type { D1Like } from "./repository.ts";
 
@@ -55,6 +59,21 @@ interface Env {
   PAYPAL_CLIENT_SECRET?: string;
   PAYPAL_SANDBOX_CLIENT_ID?: string;
   PAYPAL_SANDBOX_CLIENT_SECRET?: string;
+  /**
+   * PayPal's ids for the two webhooks (ADR 0026), set in the dashboard as Text (not secret): the live app's and the
+   * sandbox app's. Without one, that site's webhook answers 503 and the hourly check does the work alone.
+   */
+  PAYPAL_WEBHOOK_ID?: string;
+  PAYPAL_SANDBOX_WEBHOOK_ID?: string;
+}
+
+/** This site's PayPal app, or null when it is not set up. Staging only ever gets the sandbox. */
+function paypalFor(env: Env, onStaging: boolean) {
+  const clientId = (onStaging ? env.PAYPAL_SANDBOX_CLIENT_ID : env.PAYPAL_CLIENT_ID)?.trim();
+  const secret = (onStaging ? env.PAYPAL_SANDBOX_CLIENT_SECRET : env.PAYPAL_CLIENT_SECRET)?.trim();
+  const webhookId = (onStaging ? env.PAYPAL_SANDBOX_WEBHOOK_ID : env.PAYPAL_WEBHOOK_ID)?.trim();
+  if (!clientId || !secret) return null;
+  return { api: paypalApi({ clientId, secret, environment: onStaging ? "sandbox" : "live" }), clientId, ...(webhookId ? { webhookId } : {}) };
 }
 
 /** The slice of the Workers rate limiting binding this app uses. */
@@ -94,9 +113,42 @@ async function relayActivity(request: Request, token: string | undefined, chatId
 /** Cron schedules (wrangler.toml [triggers]); scheduled.ts has the jobs. */
 export const DAILY_BACKUP_CRON = "0 1 * * *";
 export const HOURLY_WATCH_CRON = "0 * * * *";
+/** PayPal orders the hourly check reads per run (ADR 0026): with the site watch, under Workers Free's 50 outside requests. */
+const LIVE_PAYMENTS_PER_RUN = 15;
+const STAGING_PAYMENTS_PER_RUN = 5;
+
+/** The name of the PayPal check in the owner's "site has a problem" message. */
+const PAYMENTS_CHECK = "مراجعة دفعات PayPal";
+
+/**
+ * The hourly PayPal check (ADR 0026), for the live site and then for staging (its own database and the sandbox). It
+ * never throws, so the site watch always runs after it. False when the live site's payments could not be checked.
+ */
+async function checkPayments(env: Env, now: Date, send: MessageSender | null, report: (name: string) => void): Promise<boolean> {
+  let ok = true;
+  for (const site of [
+    { live: true, db: env.DB, paypal: paypalFor(env, false), send, limit: LIVE_PAYMENTS_PER_RUN },
+    { live: false, db: env.DB_STAGING, paypal: paypalFor(env, true), send: send && tagged(send, STAGING_TAG), limit: STAGING_PAYMENTS_PER_RUN },
+  ]) {
+    const { db, paypal, send: tell } = site;
+    if (!db || !paypal) continue;
+    const deps: PaymentDeps = {
+      repository: d1Repository(db),
+      now: () => now,
+      reportError: report,
+      ...(tell ? { notifyPayment: (order, news) => tell(formatPaymentMessage(order, news, now)) } : {}),
+    };
+    const done = await reconcilePayments(deps, paypal.api, site.limit).catch((error: unknown) => {
+      report(`paypal_check:${errorLabel(error)}`);
+      return null;
+    });
+    if (site.live && (!done || done.failed > 0)) ok = false;
+  }
+  return ok;
+}
 
 export default {
-  /** Cron Triggers: the daily backup and the hourly site watch, both reported to the owner's Telegram chat. */
+  /** Cron Triggers: the daily backup, the hourly site watch and the hourly PayPal check, reported to the owner's Telegram chat. */
   async scheduled(event: { cron: string; scheduledTime: number }, env: Env): Promise<void> {
     const token = env.TELEGRAM_BOT_TOKEN?.trim();
     const chatId = env.TELEGRAM_CHAT_ID?.trim();
@@ -113,9 +165,11 @@ export default {
         await telegramDocumentSender(token, chatId)(backupFileName(now), backup, `💾 نسخة احتياطية من قاعدة بيانات فيكونا (${now.toISOString().slice(0, 10)})`).catch((e: unknown) => report(`backup_telegram:${label(e)}`));
       } else report("backup_telegram:not_configured");
     } else if (event.cron === HOURLY_WATCH_CRON) {
+      const paymentsOk = await checkPayments(env, now, token && chatId ? telegramSender(token, chatId) : null, report);
       if (!token || !chatId || !env.BACKUPS) return report("watch:not_configured");
       try {
-        await watch(await failedChecks(SITE_CHECKS), env.BACKUPS, telegramSender(token, chatId), now);
+        const failedNow = [...(await failedChecks(SITE_CHECKS)), ...(paymentsOk ? [] : [PAYMENTS_CHECK])];
+        await watch(failedNow, env.BACKUPS, telegramSender(token, chatId), now);
       } catch (error) {
         report(`watch:${label(error)}`);
       }
@@ -146,10 +200,7 @@ export default {
     const capiToken = env.META_TOKEN?.trim();
     const testCode = env.META_TEST_EVENT_CODE?.trim();
     const reportPurchase = pixelId && capiToken && (!onStaging || testCode) ? metaPurchaseReporter(pixelId, capiToken, onStaging ? testCode : undefined) : null;
-    const paypalId = (onStaging ? env.PAYPAL_SANDBOX_CLIENT_ID : env.PAYPAL_CLIENT_ID)?.trim();
-    const paypalSecret = (onStaging ? env.PAYPAL_SANDBOX_CLIENT_SECRET : env.PAYPAL_CLIENT_SECRET)?.trim();
-    const paypal =
-      paypalId && paypalSecret ? { api: paypalApi({ clientId: paypalId, secret: paypalSecret, environment: onStaging ? "sandbox" : "live" }), clientId: paypalId } : null;
+    const paypal = paypalFor(env, onStaging);
     const waitUntil = ctx ? { waitUntil: (work: Promise<unknown>) => ctx.waitUntil(work) } : {};
     // The store this API serves (the review links in delivered-order messages): staging's or the live site's origin from
     // ALLOWED_ORIGINS, the live site when none matches.
@@ -192,7 +243,7 @@ export default {
       ...(send ? { notify: (order) => send(formatOrderMessage(order)) } : {}),
       ...(reportPurchase ? { reportPurchase } : {}),
       ...(paypal ? { paypal } : {}),
-      ...(send ? { notifyPayment: (order, state) => send(formatPaymentMessage(order, state, now())) } : {}),
+      ...(send ? { notifyPayment: (order, news) => send(formatPaymentMessage(order, news, now())) } : {}),
       ...(send ? { notifyReview: (review, productName, via) => send(formatReviewMessage(review, productName, via)) } : {}),
       ...waitUntil,
     });

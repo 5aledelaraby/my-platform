@@ -2,6 +2,7 @@
 // change is stored; a failure here never fails the order or the change.
 import { formatEgp, formatUsd } from "@platform/commerce";
 import type { Order, OrderStatus } from "@platform/commerce";
+import type { PaymentNews } from "./payments.ts";
 
 export type Notifier = (order: Order) => Promise<void>;
 export type StatusNotifier = (order: Order, from: OrderStatus, to: OrderStatus) => Promise<void>;
@@ -67,23 +68,49 @@ export function formatStatusMessage(order: Order, from: OrderStatus, to: OrderSt
   return capped(lines.join("\n"));
 }
 
-/** A PayPal payment for an order (ADR 0014): taken ("paid"), or held by PayPal for a check ("pending"). */
+const PAYMENT_TITLE: Record<PaymentNews, (id: string) => string> = {
+  paid: (id) => `✅ اتدفع بـ PayPal: الطلب ${id}`,
+  pending: (id) => `⏳ PayPal لسه بيراجع دفع الطلب ${id}`,
+  declined: (id) => `❌ PayPal رفض دفع الطلب ${id}، ومفيش فلوس وصلت`,
+  unpaid: (id) => `⌛ العميلة ما كملتش دفع الطلب ${id} على PayPal`,
+  partly_refunded: (id) => `↩️ رجع جزء من فلوس الطلب ${id} على PayPal`,
+  refunded: (id) => `↩️ فلوس الطلب ${id} رجعت للعميلة على PayPal`,
+  reversed: (id) => `⚠️ PayPal سحب فلوس الطلب ${id} (اعتراض أو مشكلة في الدفع)`,
+  unmatched: (id) => `⚠️ وصل دفع على PayPal للطلب ${id} بعملية غير المتسجلة عندنا`,
+};
+const STOCK_HELD = "الأحزمة لسه محجوزة للطلب ده. اتفق معاها على طريقة دفع تانية، أو الغي الطلب من الإدارة علشان الكمية ترجع للمخزون.";
+const CHECK_PAYPAL = "افتح حساب PayPal وشوف العملية.";
+
+/** What the owner has to do about it, if anything. The order's status and the stock never change by themselves. */
+function paymentNextStep(news: PaymentNews, status: OrderStatus): string | null {
+  if (news === "paid") {
+    return status === "cancelled" ? "⚠️ الطلب ده ملغي وكميته رجعت للمخزون، والفلوس وصلت بعد الإلغاء. رجّع الفلوس من حساب PayPal، أو كلّم العميلة." : null;
+  }
+  if (news === "pending") return "افتح حساب PayPal وشوف العملية قبل ما تشحن. هتوصلك رسالة أول ما PayPal يخلص.";
+  if (news === "declined" || news === "unpaid") return STOCK_HELD;
+  if (news === "refunded" || news === "partly_refunded") return status === "new" || status === "confirmed" ? "لو الطلب مش هيتشحن، الغيه من الإدارة علشان الكمية ترجع للمخزون." : null;
+  if (news === "unmatched") return `${CHECK_PAYPAL} الطلب ما اتعلّمش مدفوع لوحده.`;
+  return `${CHECK_PAYPAL} لو الطلب لسه ما اتشحنش، ما تشحنهوش قبل ما تتأكد.`;
+}
+
+/** What became of an order's PayPal payment (ADR 0014, ADR 0026). */
 export function formatPaymentMessage(
   order: Order & { paypal?: { usdCents: number | null; captureId: string | null } },
-  state: "paid" | "pending",
+  news: PaymentNews,
   at: Date,
 ): string {
   const c = order.customer;
   const usd = order.paypal?.usdCents;
+  const next = paymentNextStep(news, order.status);
   const lines = [
-    state === "paid" ? `✅ اتدفع بـ PayPal: الطلب ${order.id}` : `⏳ PayPal لسه بيراجع دفع الطلب ${order.id}`,
+    PAYMENT_TITLE[news](order.id),
     cairoTime(at),
     "",
     `الاسم: ${c.name}`,
     `الموبايل: ${c.phone}`,
     `المبلغ: ${usd ? `$${formatUsd(usd)}` : "-"} (الطلب ${formatEgp(order.totals.total)} ج)`,
-    ...(state === "paid" && order.paypal?.captureId ? [`رقم العملية في PayPal: ${order.paypal.captureId}`] : []),
-    ...(state === "pending" ? ["", "افتح حساب PayPal وشوف العملية قبل ما تشحن."] : []),
+    ...(news !== "unpaid" && order.paypal?.captureId ? [`رقم العملية في PayPal: ${order.paypal.captureId}`] : []),
+    ...(next ? ["", next] : []),
   ];
   return capped(lines.join("\n"));
 }

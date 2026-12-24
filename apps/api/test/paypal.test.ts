@@ -38,6 +38,12 @@ function fakePaypal() {
       orders.set(id, next);
       return Promise.resolve({ ...next });
     },
+    getCapture(captureId) {
+      calls.push(`payment:${captureId}`);
+      const o = [...orders.values()].find((x) => x.capture?.id === captureId);
+      return o ? Promise.resolve({ ...o }) : Promise.reject(new Error("paypal_http_404"));
+    },
+    verifyWebhook: () => Promise.resolve(false),
   };
   return {
     api,

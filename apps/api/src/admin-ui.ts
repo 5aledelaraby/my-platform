@@ -154,6 +154,10 @@ export const ADMIN_JS = `
   var STATUS = { "new": "جديد", confirmed: "اتأكد", shipped: "اتشحن", delivered: "اتسلم", cancelled: "ملغي" };
   var ACTION = { confirmed: "تأكيد الطلب", shipped: "اتشحن", delivered: "اتسلم", cancelled: "إلغاء الطلب" };
   var PAY = { cod: "الدفع عند الاستلام", instapay: "InstaPay", paypal: "PayPal" };
+  var PAYPAL = {
+    COMPLETED: "اتدفع ✓", PENDING: "بيراجع الدفع", DECLINED: "اترفض", ABANDONED: "العميلة ما كملتش الدفع",
+    PARTIALLY_REFUNDED: "اتدفع ✓ ورجع جزء", REFUNDED: "الفلوس رجعت للعميلة", REVERSED: "PayPal سحب الفلوس"
+  };
   var SHIP = { standard: "عادي", express: "سريع", pickup: "استلام من المقر" };
 
   function el(tag, cls, text) {
@@ -239,7 +243,7 @@ export const ADMIN_JS = `
     card.dataset.id = o.id;
     var head = el("div", "row");
     head.append(el("span", "id", o.id), el("span", "badge " + o.status, STATUS[o.status] || o.status));
-    if (o.paymentMethod === "paypal") head.append(el("span", "badge " + (o.paid ? "paid" : "unpaid"), o.paid ? "PayPal: اتدفع ✓" : "PayPal: لسه ما اتدفعش"));
+    if (o.paymentMethod === "paypal") head.append(el("span", "badge " + (o.paid ? "paid" : "unpaid"), "PayPal: " + (PAYPAL[o.paypalStatus] || (o.paid ? "اتدفع ✓" : "لسه ما اتدفعش"))));
     var who = el("div", "row");
     who.append(el("b", null, o.customerName), el("span", "muted", o.shippingMethod === "pickup" ? "استلام من المقر" : o.governorate));
     var meta = el("div", "row");
@@ -285,6 +289,7 @@ export const ADMIN_JS = `
       box.append(el("div", pp.paidAt ? null : "muted", pp.paidAt
         ? "اتدفع بـ PayPal " + usd(pp.usdCents) + " · " + when(pp.paidAt) + " · رقم العملية " + pp.captureId
         : "لسه ما اتدفعش بـ PayPal" + (pp.usdCents ? " (آخر مبلغ اتعرض: " + usd(pp.usdCents) + ")" : "")));
+      if (pp.status && pp.status !== "COMPLETED") box.append(el("div", null, "حالة الدفع: " + (PAYPAL[pp.status] || pp.status) + (pp.status === "PENDING" ? "، ما تشحنش قبل ما يخلص" : "")));
     }
     var actions = el("div", "actions");
     var msg = el("p", "msg");
@@ -293,7 +298,7 @@ export const ADMIN_JS = `
       var b = el("button", to === "cancelled" ? "danger" : "btn", ACTION[to] || to);
       b.type = "button";
       b.addEventListener("click", function () {
-        var refund = order.paypal && order.paypal.paidAt ? " الطلب ده مدفوع بـ PayPal: رجّع الفلوس من حساب PayPal بنفسك." : "";
+        var refund = order.paypal && order.paypal.paidAt && order.paypal.status !== "REFUNDED" && order.paypal.status !== "REVERSED" ? " الطلب ده مدفوع بـ PayPal: رجّع الفلوس من حساب PayPal بنفسك." : "";
         if (to === "cancelled" && !window.confirm("إلغاء الطلب " + order.id + "؟ الكميات هترجع للمخزون." + refund)) return;
         actions.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
         call("POST", "/orders/" + encodeURIComponent(order.id) + "/status", { to: to, version: order.version })
