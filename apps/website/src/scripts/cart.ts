@@ -478,6 +478,20 @@ function clientErrors(): Record<string, string> {
   return e;
 }
 
+/**
+ * The number of the order being sent. The same order sent again (its answer got lost on a weak connection) keeps the
+ * number, and the API answers with the order it already stored instead of storing a second one; anything changed in the
+ * order gives a new number. Kept in memory only.
+ */
+let lastSent: { order: string; id: string } | null = null;
+function requestId(order: string): string {
+  if (lastSent?.order !== order) {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    lastSent = { order, id };
+  }
+  return lastSent.id;
+}
+
 async function submit(event: SubmitEvent): Promise<void> {
   event.preventDefault();
   if (!form || !submitBtn || !statusEl || lines.length === 0 || submitBtn.disabled) return;
@@ -520,7 +534,7 @@ async function submit(event: SubmitEvent): Promise<void> {
   submitBtn.disabled = true;
   submitBtn.textContent = T.sending;
   try {
-    const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, requestId: requestId(JSON.stringify(body)) }) });
     const data = (await res.json().catch(() => ({}))) as {
       order?: unknown;
       errors?: Record<string, string>;

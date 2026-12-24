@@ -9,6 +9,7 @@ import type { PaymentNotifier } from "./payments.ts";
 import { PAYPAL_ORDER_ID, PaypalDeclined } from "./paypal.ts";
 import type { PaypalApi, PaypalOrderInfo } from "./paypal.ts";
 import type { NewReview, OrderRepository } from "./repository.ts";
+import { earlierOrder, orderSeed } from "./resend.ts";
 import { canReview, canReviewByInvite, parseReview, publicReviews } from "./reviews.ts";
 import { MAX_WEBHOOK_BYTES, behindMessage, readWebhookEvent, webhookHeaders } from "./webhook.ts";
 
@@ -112,7 +113,7 @@ function browserSignal(request: Request, origin: string | null): BrowserSignal {
  *   GET     /stock    tracked products' availability (capped), for the store pages and the cart
  *   GET     /promo?code=X  whether a promo code can be used, and its amount (the cart's preview)
  *   OPTIONS /orders   CORS preflight
- *   POST    /orders   create an order
+ *   POST    /orders   create an order; the same order sent again with the same `requestId` returns the first (resend.ts)
  *   GET     /paypal/config   whether PayPal is on, its public client id and the dollar rate (ADR 0014)
  *   POST    /paypal/orders   {orderId}: a PayPal order for a stored PayPal order's total, in dollars
  *   POST    /paypal/capture  {orderId, paypalOrderId}: takes the approved payment and marks the order paid
@@ -438,6 +439,14 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
     if (!result.ok) return json(422, { error: "validation_failed", errors: result.errors }, cors);
 
     try {
+      // The answer to an earlier send of this order got lost: give her that order, and store nothing.
+      const seed = await orderSeed(isRecord(body) ? body["requestId"] : undefined);
+      const resent = async (): Promise<Response | null> => {
+        const earlier = seed && (await earlierOrder(deps.repository, seed, result.value, deps.now()));
+        return earlier ? json(201, { order: publicOrder(earlier) }, cors) : null;
+      };
+      const first = await resent();
+      if (first) return first;
       // Promo code: the API decides, whatever the cart showed.
       let promo: { code: string; amount: number } | undefined;
       if (result.value.promoCode) {
@@ -452,7 +461,7 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       for (let attempt = 0; attempt < ID_ATTEMPTS; attempt++) {
         const now = deps.now();
         const order = buildOrder(result.value, deps.lookup, deps.shipping, {
-          id: generateOrderId(now, deps.randomBytes(8)),
+          id: generateOrderId(now, attempt === 0 && seed ? seed : deps.randomBytes(8)),
           now,
           ...(promo ? { promo } : {}),
         });
@@ -468,6 +477,11 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
             if (deps.waitUntil) deps.waitUntil(reported);
           }
           return json(201, { order: publicOrder(order) }, cors);
+        }
+        if (stored === "conflict" && attempt === 0) {
+          // Both sends arrived together, and the other one was stored first.
+          const twin = await resent();
+          if (twin) return twin;
         }
         if (stored === "promo_used_up") {
           return json(422, { error: "validation_failed", errors: { promoCode: "promo_used_up" } }, cors);
