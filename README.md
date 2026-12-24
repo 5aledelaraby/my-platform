@@ -71,7 +71,7 @@ pnpm test                                                    # الاختبار�
 | CodeQL | GitHub | فحص أمان للكود |
 | Dependabot | `.github/dependabot.yml` | كل أسبوع بيفتح Pull Requests لتحديث المكتبات وGitHub Actions |
 | فحص كل ساعة | `apps/api/src/scheduled.ts` | بيفتح الموقع و`/api/health`، ولو فيه مشكلة بيبعتلك على Telegram |
-| نسخة احتياطية يومية | `apps/api/src/scheduled.ts` | نسخة من قاعدة البيانات في R2 (`vicuna-backups`) وعلى Telegram |
+| نسخة احتياطية يومية | `apps/api/src/scheduled.ts` | نسخة من قاعدة البيانات في مخزن خاص على R2 (`vicuna-backups`) بس، وسطر واحد على Telegram من غير بيانات عملاء (ADR 0027) |
 | إخفاء الحزام اللي خلص | `apps/website/src/worker.ts` | أي حزام مخزونه صفر بيختفي من الموقع والكتالوج وsitemap، ويرجع لوحده لما تزوّد الكمية |
 
 ## أخطاء شائعة وإزاي بنمنعها
