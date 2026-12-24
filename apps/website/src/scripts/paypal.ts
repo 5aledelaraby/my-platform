@@ -97,6 +97,8 @@ export async function startPaypal(orderId: string, total: number, lang: Lang): P
     }
     document.getElementById("t-usd")!.textContent = `$${formatUsd(cents)}`;
     const sdk = await loadSdk(config.clientId, lang);
+    // PayPal already holds a payment for this order (the page was opened again): say so instead of "went wrong".
+    let held = false;
     await sdk
       .Buttons({
         style: { layout: "vertical", shape: "pill", label: "pay" },
@@ -104,6 +106,7 @@ export async function startPaypal(orderId: string, total: number, lang: Lang): P
           msg.textContent = "";
           const { status, data } = await post("/paypal/orders", { orderId });
           if (status === 409 && data["error"] === "already_paid") showPaid();
+          held = status === 202;
           if (status !== 201 || typeof data["id"] !== "string") throw new Error(String(data["error"] ?? status));
           return data["id"];
         },
@@ -126,6 +129,10 @@ export async function startPaypal(orderId: string, total: number, lang: Lang): P
         },
         onError(error) {
           // A short reason after the message, so a failure can be traced (no personal data in it).
+          if (held) {
+            msg.textContent = t.pending;
+            return;
+          }
           const reason = error instanceof Error ? error.message : String(error);
           if (paidEl.hidden) msg.textContent = `${t.failed} (${reason.slice(0, 80)})`;
         },

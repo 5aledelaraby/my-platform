@@ -244,6 +244,8 @@ describe("schema check and status guard", () => {
     db.migrate("0007_reviews.sql");
     assert.equal((await health()).status, 503, "0008 (review links) still missing");
     db.migrate("0008_review_invites.sql");
+    assert.equal((await health()).status, 503, "0009 (PayPal payment state) still missing");
+    db.migrate("0009_paypal_status.sql");
     assert.equal((await health()).status, 200);
   });
 
