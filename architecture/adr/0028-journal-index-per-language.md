@@ -1,6 +1,6 @@
 # ADR 0028: The journal has an index in each language
 
-Status: proposed (2026-12-25, waiting for the owner). Amends ADR 0016 and ADR 0017 for the index only.
+Status: accepted with the owner's merge of its pull request (December 2026). Amends ADR 0016 and ADR 0017 for the index only.
 
 ## Context
 Guides in both languages were listed on one page, `/journal/style-guides/`, with an English title and text. The Arabic
