@@ -2,6 +2,8 @@
 
 The owner is Khaled Elaraby (Vicuna, women's waist belts, Egypt). **Always reply to the owner in Arabic.** Keep code, comments and commit messages in English.
 
+**Before a job, read [STATUS.md](STATUS.md)**: what is live, which branches are behind, what waits for the owner, what changed last. How to see from GitHub whether Cloudflare published a commit: [README.md](README.md#إزاي-تعرف-من-github-إن-النشر-تم).
+
 ## What this repo is
 
 A modular-monolith monorepo (pnpm workspaces) for the Vicuna store: storefront, content/SEO, and later admin and workers. Not microservices. Read `architecture/adr/` before changing structure.

@@ -1,6 +1,6 @@
 # apps/website
 
-الموقع: Astro بيطلع صفحات HTML ثابتة، والسلة سكربت TypeScript صغير من غير أي framework. الموقع إنجليزي (ADR 0015)، والمقالات عربي وإنجليزي (ADR 0016).
+الموقع: Astro بيطلع صفحات HTML ثابتة، والسلة سكربت TypeScript صغير من غير أي framework. الموقع إنجليزي على الجذر (ADR 0015) ونسخة عربي كاملة تحت `/ar/` (ADR 0017)، والمقالات عربي وإنجليزي (ADR 0016).
 
 ## الصفحات
 
@@ -12,7 +12,7 @@
 | `/collections/vicuna-belts/<product-id>/` | `components/ProductPage.astro` | صفحة الحزام: صور على الموديل، الألوان، السلة، "Style guides" |
 | `/journal/style-guides/` و`/journal/style-guides/<slug>/` | `pages/journal/style-guides/` | المقالات من `content/articles/`، الإنجليزي الأول وبعده العربي |
 | `/about/` `/contact/` `/faq/` `/favorites/` `/thanks/` | `components/*Page.astro` | المفضلة وصفحة الشكر noindex |
-| `/shipping/` `/returns/` `/terms/` `/privacy/` `/privacy/cookies/` | `src/policies/` | إنجليزي بس، والأرقام كلها من `site.ts` و`@platform/commerce` |
+| `/shipping/` `/returns/` `/terms/` `/privacy/` `/privacy/cookies/` | `src/policies/` | إنجليزي، والشحن والاسترجاع كمان بالعربي تحت `/ar/` (ADR 0023)، والأرقام كلها من `site.ts` و`@platform/commerce` |
 | `/catalog/products.csv` و`/catalog/local-inventory.csv` | `pages/catalog/` | كتالوج Meta وGoogle Merchant Center |
 | `/sitemap.xml` و`/robots.txt` | `pages/` | |
 
