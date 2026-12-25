@@ -3,6 +3,7 @@
 منصة **Vicuna (فيكونا)**: متجر أحزمة الخصر على [vicuna-eg.com](https://vicuna-eg.com)، والـ API بتاع الطلبات، وصفحة الإدارة. كله في ريبو واحد (monorepo) مبني كـ **Modular Monolith**: كل جزء في مكانه وبحدود واضحة، من غير microservices.
 
 - القواعد لأي مبرمج أو AI: [`AGENTS.md`](AGENTS.md) (أهم ملف في الريبو)
+- إيه المنشور، وإيه المعلّق، وآخر التعديلات: [`STATUS.md`](STATUS.md)
 - قرارات المعمارية: [`architecture/adr/`](architecture/adr)
 - إزاي تضيف أي حاجة جديدة: [`architecture/HOW-TO-ADD.md`](architecture/HOW-TO-ADD.md)
 - خريطة التوسع (كل مجال مستقبلي: فين يعيش وإمتى يتبني): [`architecture/ROADMAP.md`](architecture/ROADMAP.md)
@@ -59,9 +60,29 @@ pnpm test                                                    # الاختبار�
 1. الشغل كله بيروح على فرع **`pending`**.
 2. **"انشر"** = نقل `pending` لـ **`staging`**. Cloudflare بيبني `staging.vicuna-eg.com` لوحده، والـ CI بيفحص نفس الكود.
 3. نراجع على الموبايل في `staging.vicuna-eg.com`.
-4. **"انشر على العام"** = Pull Request من `pending` لـ `main`، ونستنى الفحوصات `guards-and-tests` و`full` و`CodeQL` تخضر، وبعدها `main` بياخد الكود و`vicuna-eg.com` بيتبني لوحده.
+4. **"انشر على العام"** = Pull Request من `pending` لـ `main`، ونستنى الفحوصات `guards-and-tests` و`full` تخضر، وبعدها `main` بياخد الكود و`vicuna-eg.com` بيتبني لوحده.
 
 `main` محمي (Ruleset «Protect main»): ما بيقبلش كود من غير ما الفحوصات تنجح.
+
+## إزاي تعرف من GitHub إن النشر تم
+
+GitHub فيه الملفات، وCloudflare هو اللي بيبنيها وينشرها. مفيش حد بيدوس على زرار: أول ما `main` يتغير، Cloudflare بياخده ويبني. والنتيجة بترجع علامة على نفس الـ commit في GitHub:
+
+| العلامة على آخر commit | معناها |
+|---|---|
+| `Workers Builds: vicuna-site-production` | الموقع العام. خضرا = الـ commit ده على `vicuna-eg.com` |
+| `Workers Builds: vicuna-api` | الـ API وصفحة الإدارة. خضرا = اتنشروا |
+| `Workers Builds: vicuna-site` (على فرع `staging`) | النسخة التجريبية |
+| `guards-and-tests` و`full` | اختبارات GitHub. من غيرهم `main` ما بيقبلش الدمج |
+| `Vercel` حمرا | مالهاش علاقة بالمتجر: مشروع قديم مربوط بالريبو، والمتجر مش بيتنشر منه |
+
+علامة حمرا من `Workers Builds` = النشر وقف، والمتجر بيفضل على النسخة اللي قبلها. اللوج الكامل في Cloudflare بس، والمالك يقدر يفتحه. البناء بياخد من 3 لـ 8 دقايق، لأن Cloudflare بيبني مشروع واحد في المرة، ومعاه موقع كنوز المحراب في نفس الحساب.
+
+```bash
+gh api repos/5aledelaraby/my-platform/commits/main/check-runs --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
+```
+
+اللي شغال في Cloudflare للمتجر: 3 Workers (اللي فوق)، وقاعدتين D1 (`vicuna-db` للموقع العام و`vicuna-db-staging` للتجريبي)، ومخزن خاص `vicuna-backups`، ومهمتين بمواعيد جوه `vicuna-api` (فحص كل ساعة، ونسخة احتياطية الساعة 01:00 UTC). فيه Worker رابع اسمه `vicuna-capi` من الموقع القديم، والمتجر مش بيستخدمه. الأسرار كلها في Cloudflare، ومش مكتوبة هنا.
 
 ## إيه اللي بيشتغل لوحده
 

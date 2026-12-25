@@ -1,6 +1,6 @@
 # ADR 0026: Following PayPal payments until they are settled
 
-Date: 2026-12-25. Status: proposed (owner asked for it on 2026-12-24).
+Date: 2026-12-25. Status: accepted with the owner's merge of #85 (2026-12-24).
 
 ## Context
 
